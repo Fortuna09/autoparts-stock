@@ -15,7 +15,11 @@ import { createEmployeesModule } from './modules/employees/employees-module.js';
 async function bootstrap() {
   const env = loadEnv();
 
-  const db = new Database({ connectionString: env.DATABASE_URL, maxConnections: env.DB_POOL_MAX });
+  const db = new Database({
+    connectionString: env.DATABASE_URL,
+    maxConnections: env.DB_POOL_MAX,
+    timezone: env.APP_TIMEZONE,
+  });
   await db.ping();
 
   const tokens = new JoseTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN_MINUTES);

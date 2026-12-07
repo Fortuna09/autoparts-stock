@@ -6,6 +6,10 @@ const envSchema = z.object({
 
   DATABASE_URL: z.string().startsWith('postgres', 'DATABASE_URL deve ser uma URL postgres://'),
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
+  APP_TIMEZONE: z
+    .string()
+    .regex(/^[A-Za-z_]+(\/[A-Za-z_]+)*$/, 'APP_TIMEZONE deve ser um fuso IANA, ex.: America/Sao_Paulo')
+    .default('America/Sao_Paulo'),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET deve ter pelo menos 32 caracteres'),
   JWT_EXPIRES_IN_MINUTES: z.coerce.number().int().positive().default(480),

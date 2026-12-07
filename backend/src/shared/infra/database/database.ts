@@ -12,6 +12,8 @@ pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 export interface DatabaseOptions {
   connectionString: string;
   maxConnections?: number;
+  /** Fuso da sessão: define como `::date` e `date_trunc('day', ...)` enxergam "um dia". */
+  timezone?: string;
 }
 
 /**
@@ -26,8 +28,12 @@ export class Database {
   private readonly pool: pg.Pool;
   private readonly transactionContext = new AsyncLocalStorage<PoolClient>();
 
-  constructor({ connectionString, maxConnections = 10 }: DatabaseOptions) {
-    this.pool = new pg.Pool({ connectionString, max: maxConnections });
+  constructor({ connectionString, maxConnections = 10, timezone = 'UTC' }: DatabaseOptions) {
+    this.pool = new pg.Pool({
+      connectionString,
+      max: maxConnections,
+      options: `-c TimeZone=${timezone}`,
+    });
     this.pool.on('error', (error) => console.error('[pg-pool] erro em conexão ociosa', error));
   }
 
