@@ -1,6 +1,202 @@
 # AutoParts Stock
 
-Sistema de gestão de estoque e vendas para uma loja de peças automotivas de customização.
+Sistema de gestão de **estoque e vendas** para uma loja de peças automotivas de customização,
+com controle de acesso por perfil, relatórios gerenciais e **comissão por funcionário**.
 
-- `backend/` — API em Node.js + TypeScript (Clean Architecture, monólito modular, PostgreSQL)
-- `frontend/` — SPA em Angular 22 (Signal Forms, signals, standalone components)
+| Camada   | Tecnologia                                                                 |
+| -------- | -------------------------------------------------------------------------- |
+| Backend  | Node.js 22+ · TypeScript · Express 5 · Zod · JWT (jose) · `pg`             |
+| Banco    | PostgreSQL 17 (Docker) · migrations em SQL puro                            |
+| Frontend | Angular 22 · **Signal Forms** · signals · `httpResource` · standalone/zoneless |
+| Testes   | Vitest (backend e frontend)                                                |
+
+```
+autoparts-stock/
+├── docker-compose.yml   # PostgreSQL
+├── backend/             # API REST (Clean Architecture, monólito modular)
+└── frontend/            # SPA Angular
+```
+
+---
+
+## Como rodar
+
+**Pré-requisitos:** Node.js 22.12+ e Docker (ou um PostgreSQL 15+ local).
+
+```bash
+# 1) Banco de dados
+docker compose up -d
+
+# 2) Backend  (http://localhost:3333/api)
+cd backend
+cp .env.example .env          # ajuste JWT_SECRET!
+npm install
+npm run db:migrate            # cria as tabelas
+npm run db:seed               # usuários, funcionários, produtos e ~60 dias de vendas simuladas
+npm run dev
+
+# 3) Frontend (http://localhost:4200) — em outro terminal
+cd frontend
+npm install
+npm start
+```
+
+O `ng serve` usa um **proxy** (`frontend/proxy.conf.json`) que encaminha `/api` para `localhost:3333`,
+então front e API ficam na mesma origem e o cookie de sessão funciona sem configuração extra.
+
+**Usuários de demonstração:** criados pelo seed a partir das variáveis `SEED_ADMIN_*` e
+`SEED_STANDARD_*` do `backend/.env` (veja os valores padrão em `backend/.env.example`).
+Troque-os em qualquer ambiente que não seja a sua máquina.
+
+### Scripts úteis
+
+| Onde     | Comando              | O que faz                                   |
+| -------- | -------------------- | ------------------------------------------- |
+| backend  | `npm run dev`        | API com reload automático (tsx watch)       |
+| backend  | `npm test`           | testes unitários (domínio + casos de uso)   |
+| backend  | `npm run build`      | compila para `dist/` (`npm start` executa)  |
+| backend  | `npm run typecheck`  | checagem de tipos sem gerar arquivos        |
+| frontend | `npm start`          | dev server com proxy para a API             |
+| frontend | `npm test`           | testes (Vitest)                             |
+| frontend | `npm run build`      | build de produção em `dist/`                |
+
+---
+
+## Perfis e permissões
+
+| Funcionalidade                                    | Padrão (`STANDARD`) | Admin (`ADMIN`) |
+| ------------------------------------------------- | :-----------------: | :-------------: |
+| Consultar produtos e estoque                      | ✅ (sem custo)       | ✅ (com custo)   |
+| Registrar venda                                   | ✅                  | ✅              |
+| Ver vendas                                        | só as próprias      | todas           |
+| Cancelar venda (estorna estoque)                  | ❌                  | ✅              |
+| Cadastrar/editar produtos, entradas e saídas      | ❌                  | ✅              |
+| Cadastrar funcionários e taxas de comissão        | ❌                  | ✅              |
+| Dashboard, relatório de vendas, estoque, comissões | ❌                  | ✅              |
+| Gerenciar usuários e perfis                       | ❌                  | ✅              |
+
+O cadastro público (`/register`) **sempre** cria usuário `STANDARD` — o perfil nunca vem do cliente.
+Pode ser desligado com `ALLOW_PUBLIC_SIGNUP=false`.
+
+**Funcionários × usuários:** *usuário* é quem acessa o sistema; *funcionário* é o vendedor que recebe
+comissão. Toda venda registra os dois: quem lançou (`created_by`) e quem vendeu (`employee_id`).
+
+---
+
+## Arquitetura do backend
+
+Monólito modular com **Clean Architecture** — cada módulo é um candidato natural a microserviço.
+
+```
+src/
+├── main.ts                  # composition root: único lugar que conhece as implementações
+├── app.ts                   # Express: helmet, CORS, JSON, cookies, rotas, error handler
+├── config/env.ts            # variáveis de ambiente validadas com zod (fail fast)
+├── shared/                  # "shared kernel"
+│   ├── domain/              # erros de domínio, perfis de usuário
+│   ├── application/         # portas (UnitOfWork, TokenService), paginação
+│   └── infra/               # Database (pg + AsyncLocalStorage), migrator, JWT, guards HTTP
+├── modules/
+│   ├── identity/            # usuários, cadastro, login, perfis
+│   ├── inventory/           # produtos e movimentações de estoque
+│   ├── employees/           # vendedores e taxa de comissão
+│   ├── sales/               # vendas, itens, cancelamento
+│   └── reports/             # leitura agregada (CQRS "lite")
+└── scripts/                 # migrate e seed (CLI)
+database/migrations/         # SQL versionado, um arquivo por módulo
+```
+
+Dentro de cada módulo:
+
+```
+modules/sales/
+├── domain/          # Entidades e regras puras (Sale, cálculo de comissão) + interface do repositório
+├── application/     # Casos de uso, DTOs e PORTAS que o módulo precisa de outros módulos
+├── infra/           # Implementações: repositório PostgreSQL, rotas Express, schemas zod
+└── sales-module.ts  # Fábrica: monta tudo e expõe o router
+```
+
+**Regra de dependência:** `infra → application → domain`. O domínio não importa Express, `pg` nem zod.
+
+**Comunicação entre módulos:** vendas não acessa tabelas nem repositórios de estoque/funcionários.
+Ela declara as portas `InventoryGateway` e `SellerGateway`, e o `main.ts` injeta as APIs públicas
+`InventoryFacade` e `SellerDirectory`. Para extrair um microserviço, basta trocar essas
+implementações por clients HTTP/gRPC (e a transação local por uma saga).
+
+### Decisões importantes
+
+- **Concorrência no estoque:** a venda roda numa transação que faz `SELECT ... FOR UPDATE ORDER BY id`
+  nos produtos. Dois pedidos simultâneos pela última unidade nunca vendem duas vezes, e a ordenação
+  evita *deadlock*. A constraint `CHECK (stock_quantity >= 0)` é a última linha de defesa.
+- **Tudo ou nada:** se um item não tem estoque, nenhuma baixa e nenhuma venda são gravadas.
+  A API devolve **todos** os problemas de uma vez (`details.problems`).
+- **Transação sem "prop drilling":** o `Database` usa `AsyncLocalStorage`; repositórios chamados dentro
+  de `uow.run()` usam automaticamente a mesma conexão/transação.
+- **Dinheiro em centavos (`INTEGER`/`BIGINT`)**: sem erros de ponto flutuante. Conversão só na borda (front).
+- **Preço vem do banco**, nunca do cliente. Itens guardam **snapshot** de nome, SKU e preço; a venda
+  guarda a **taxa de comissão vigente** — mudar o cadastro não altera o histórico.
+- **Estoque é um livro-razão:** o saldo só muda por movimentações (`IN`, `OUT`, `SALE`, `SALE_CANCEL`),
+  cada uma com o saldo resultante. O `PUT` de produto não aceita estoque.
+- **Relatórios (CQRS lite):** consultas SQL agregadas, sem entidades. Datas respeitam `APP_TIMEZONE`.
+
+### Segurança
+
+- Senhas com **scrypt** (nativo do Node) + sal aleatório; comparação em tempo constante.
+- JWT (HS256, algoritmo fixo) em **cookie `httpOnly` + `SameSite=Strict`** — o JavaScript do front
+  nunca vê o token (protege de XSS) e o navegador não o envia a partir de outros sites (CSRF).
+- Login com mensagem genérica e tempo de resposta uniforme (dificulta descobrir e-mails cadastrados).
+- *Rate limit* no login/cadastro, `helmet`, CORS restrito, corpo JSON limitado a 100 kB.
+- Validação de entrada com **zod** em toda rota; erros internos nunca vazam stack trace.
+- Autorização sempre no backend — os guards do Angular são apenas UX.
+
+---
+
+## Arquitetura do frontend
+
+```
+src/app/
+├── core/        # api (modelos, erros), auth (service com signals, guards, interceptor), layout
+├── shared/      # componentes e utilitários (FieldErrors, paginação, filtro de período, pipe de moeda)
+└── features/    # uma pasta por domínio, carregada sob demanda (lazy loading)
+    ├── auth/  inventory/  sales/  employees/  reports/  users/
+```
+
+- **Interfaces** tipam todos os contratos da API (`*.models.ts`), espelhando os DTOs do backend.
+- **Signal Forms** (`@angular/forms/signals`) em todos os formulários:
+  - `form(model, schema, { submission })` + `[formRoot]` no `<form>` e `[formField]` nos inputs;
+  - validadores declarativos (`required`, `email`, `min`, `pattern`...), `validate` para regras entre
+    campos (confirmação de senha), `applyEach` para listas (itens da venda), `hidden`/`readonly`
+    condicionais e `debounce` nos filtros de busca;
+  - erros da API voltam como erros do formulário (`toServerError`).
+- **`httpResource`** para leituras reativas (refaz a requisição quando um signal de filtro muda) e
+  **`linkedSignal`** para voltar à página 1 quando os filtros mudam ou para carregar o modelo de edição.
+
+---
+
+## Endpoints
+
+| Método | Rota                                   | Acesso   |
+| ------ | -------------------------------------- | -------- |
+| POST   | `/api/auth/register` · `/login` · `/logout` | público |
+| GET    | `/api/auth/me`                         | logado   |
+| GET    | `/api/products` · `/categories` · `/:id` | logado |
+| POST/PUT | `/api/products` · `/api/products/:id` | admin   |
+| GET/POST | `/api/products/:id/stock-movements`  | admin    |
+| GET    | `/api/employees` · `/:id`              | logado   |
+| POST/PUT | `/api/employees` · `/:id`            | admin    |
+| GET/POST | `/api/sales` · `/api/sales/:id`      | logado (padrão vê só as próprias) |
+| POST   | `/api/sales/:id/cancel`                | admin    |
+| GET    | `/api/reports/sales` · `/commissions` · `/stock` (`?from=YYYY-MM-DD&to=...`) | admin |
+| GET/POST/PATCH | `/api/users` · `/api/users/:id`  | admin    |
+
+Erros seguem sempre o formato `{ "error": { "code", "message", "details?" } }`.
+
+---
+
+## Próximos passos sugeridos
+
+- Testes de integração da API contra PostgreSQL real (ex.: Testcontainers ou PGlite).
+- Refresh token / revogação de sessão e auditoria de ações administrativas.
+- Categorias e fornecedores como entidades; pedidos de compra gerando entradas de estoque.
+- Eventos de domínio (`SaleCompleted`, `StockLow`) — primeiro passo para microserviços e notificações.
+- CI (GitHub Actions) rodando typecheck, testes e build dos dois projetos.
