@@ -1,0 +1,84 @@
+import { randomUUID } from 'node:crypto';
+import { ValidationError } from '../../../shared/domain/errors.js';
+
+export interface EmployeeProps {
+  id: string;
+  name: string;
+  email: string | null;
+  /** Percentual de comissão sobre o valor vendido (ex.: 5 = 5%). */
+  commissionRate: number;
+  active: boolean;
+  /** Data de admissão no formato YYYY-MM-DD. */
+  hiredAt: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CreateEmployeeProps {
+  name: string;
+  email?: string | null;
+  commissionRate: number;
+  hiredAt?: string;
+}
+
+export type UpdateEmployeeProps = Partial<Pick<EmployeeProps, 'name' | 'email' | 'commissionRate' | 'active'>>;
+
+function normalizeName(name: string): string {
+  const value = name.trim();
+  if (value.length < 2 || value.length > 120) {
+    throw new ValidationError('O nome do funcionário deve ter entre 2 e 120 caracteres.');
+  }
+  return value;
+}
+
+function normalizeEmail(email: string | null | undefined): string | null {
+  const value = email?.trim().toLowerCase();
+  return value ? value : null;
+}
+
+function assertCommissionRate(rate: number): number {
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+    throw new ValidationError('A comissão deve ser um percentual entre 0 e 100.');
+  }
+  // Duas casas decimais, igual ao NUMERIC(5,2) do banco.
+  return Math.round(rate * 100) / 100;
+}
+
+export class Employee {
+  private constructor(private props: EmployeeProps) {}
+
+  static create(input: CreateEmployeeProps): Employee {
+    const now = new Date();
+    return new Employee({
+      id: randomUUID(),
+      name: normalizeName(input.name),
+      email: normalizeEmail(input.email),
+      commissionRate: assertCommissionRate(input.commissionRate),
+      active: true,
+      hiredAt: input.hiredAt ?? now.toISOString().slice(0, 10),
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  static restore(props: EmployeeProps): Employee {
+    return new Employee({ ...props });
+  }
+
+  get id() { return this.props.id; }
+  get name() { return this.props.name; }
+  get email() { return this.props.email; }
+  get commissionRate() { return this.props.commissionRate; }
+  get active() { return this.props.active; }
+  get hiredAt() { return this.props.hiredAt; }
+  get createdAt() { return this.props.createdAt; }
+  get updatedAt() { return this.props.updatedAt; }
+
+  update(changes: UpdateEmployeeProps): void {
+    if (changes.name !== undefined) this.props.name = normalizeName(changes.name);
+    if (changes.email !== undefined) this.props.email = normalizeEmail(changes.email);
+    if (changes.commissionRate !== undefined) this.props.commissionRate = assertCommissionRate(changes.commissionRate);
+    if (changes.active !== undefined) this.props.active = changes.active;
+    this.props.updatedAt = new Date();
+  }
+}

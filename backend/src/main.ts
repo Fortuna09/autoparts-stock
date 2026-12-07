@@ -6,6 +6,7 @@ import { JoseTokenService } from './shared/infra/security/jose-token-service.js'
 import { PgUnitOfWork } from './shared/infra/database/pg-unit-of-work.js';
 import { createIdentityModule } from './modules/identity/identity-module.js';
 import { createInventoryModule } from './modules/inventory/inventory-module.js';
+import { createEmployeesModule } from './modules/employees/employees-module.js';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações concretas.
@@ -30,10 +31,11 @@ async function bootstrap() {
 
   const uow = new PgUnitOfWork(db);
   const inventory = createInventoryModule({ db, uow, guards });
+  const employees = createEmployeesModule({ db, guards });
 
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
-    modules: [...identity, ...inventory.http],
+    modules: [...identity, ...inventory.http, ...employees.http],
   });
 
   const server = app.listen(env.PORT, () => {

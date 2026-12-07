@@ -6,6 +6,8 @@ import type { PoolClient, QueryResultRow } from 'pg';
 // precisão. Nossos valores (centavos e percentuais) cabem com folga em um Number do JS.
 pg.types.setTypeParser(pg.types.builtins.INT8, (value) => Number(value));
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (value) => Number(value));
+// DATE (sem hora) vira Date no fuso local por padrão — mantemos como string 'YYYY-MM-DD'.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 export interface DatabaseOptions {
   connectionString: string;
