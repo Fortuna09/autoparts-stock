@@ -2,6 +2,7 @@ import type { HttpModule } from '../../app.js';
 import type { UnitOfWork } from '../../shared/application/ports/unit-of-work.js';
 import type { Database } from '../../shared/infra/database/database.js';
 import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
+import { InventoryFacade } from './application/inventory-facade.js';
 import { CreateProductUseCase } from './application/use-cases/create-product.js';
 import { GetProductUseCase } from './application/use-cases/get-product.js';
 import { ListProductsUseCase } from './application/use-cases/list-products.js';
@@ -20,6 +21,8 @@ export interface InventoryModuleDeps {
 
 export interface InventoryModule {
   http: HttpModule[];
+  /** API pública consumida pelo módulo de vendas. */
+  facade: InventoryFacade;
 }
 
 export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps): InventoryModule {
@@ -36,5 +39,8 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
     guards,
   });
 
-  return { http: [{ basePath: '/products', router }] };
+  return {
+    http: [{ basePath: '/products', router }],
+    facade: new InventoryFacade(products, movements),
+  };
 }
