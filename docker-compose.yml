@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: autoparts-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: autoparts
+      POSTGRES_PASSWORD: autoparts
+      POSTGRES_DB: autoparts
+    ports:
+      - "5432:5432"
+    volumes:
+      - autoparts-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoparts -d autoparts"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  autoparts-pgdata:
