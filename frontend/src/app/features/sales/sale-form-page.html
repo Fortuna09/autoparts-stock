@@ -1,0 +1,89 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Nova venda</h1>
+      <p>O preço é sempre o do cadastro; o estoque é baixado no momento da confirmação.</p>
+    </div>
+    <a class="btn" routerLink="/sales">Ver vendas</a>
+  </header>
+
+  <form class="grid sale-layout" [formRoot]="saleForm">
+    <div class="card">
+      <h2>Dados da venda</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="employeeId">Vendedor</label>
+          <select id="employeeId" [formField]="saleForm.employeeId">
+            <option value="">Selecione...</option>
+            @if (sellers.hasValue()) {
+              @for (seller of sellers.value().items; track seller.id) {
+                <option [value]="seller.id">{{ seller.name }} ({{ seller.commissionRate }}%)</option>
+              }
+            }
+          </select>
+          <app-field-errors [state]="saleForm.employeeId()" />
+        </div>
+        <div class="field">
+          <label for="customerName">Cliente (opcional)</label>
+          <input id="customerName" [formField]="saleForm.customerName" />
+          <app-field-errors [state]="saleForm.customerName()" />
+        </div>
+      </div>
+
+      <h2 style="margin-top: 1.5rem">Itens</h2>
+      <div class="items">
+        @for (item of saleForm.items; track item; let index = $index) {
+          <div class="item-row">
+            <div class="field">
+              <label [for]="'product-' + index">Produto</label>
+              <select [id]="'product-' + index" [formField]="item.productId">
+                <option value="">Selecione...</option>
+                @for (product of products(); track product.id) {
+                  <option [value]="product.id" [disabled]="product.stockQuantity === 0">
+                    {{ product.name }} — {{ product.priceCents | cents }} ({{ product.stockQuantity }} em estoque)
+                  </option>
+                }
+              </select>
+              <app-field-errors [state]="item.productId()" />
+            </div>
+            <div class="field qty">
+              <label [for]="'qty-' + index">Qtd.</label>
+              <input [id]="'qty-' + index" type="number" step="1" [formField]="item.quantity" />
+              <app-field-errors [state]="item.quantity()" />
+            </div>
+            <div class="subtotal">
+              <span class="muted">Subtotal</span>
+              <strong>{{ subtotalCents(item().value()) | cents }}</strong>
+            </div>
+            <button class="btn btn-sm btn-danger" type="button" (click)="removeItem(index)">Remover</button>
+          </div>
+        }
+      </div>
+      <app-field-errors [state]="saleForm.items()" />
+
+      <button class="btn" type="button" style="margin-top: 0.75rem" (click)="addItem()">+ Adicionar item</button>
+    </div>
+
+    <aside class="card summary">
+      <h2>Resumo</h2>
+      <dl>
+        <dt>Itens</dt>
+        <dd>{{ model().items.length }}</dd>
+        <dt>Comissão do vendedor</dt>
+        <dd>{{ commissionPreviewCents() | cents }}</dd>
+      </dl>
+      <div class="total">
+        <span>Total</span>
+        <strong>{{ totalCents() | cents }}</strong>
+      </div>
+
+      @for (error of saleForm().errors(); track error.kind) {
+        <div class="alert alert-error" role="alert">{{ error.message }}</div>
+      }
+
+      <button class="btn btn-primary btn-block" type="submit" [disabled]="saleForm().submitting()">
+        {{ saleForm().submitting() ? 'Registrando...' : 'Confirmar venda' }}
+      </button>
+    </aside>
+  </form>
+</section>
