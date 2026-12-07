@@ -1,19 +1,8 @@
 import { loadEnv } from './config/env.js';
-import { createApp } from './app.js';
+import { composeApp } from './compose-app.js';
 import { PgDatabase } from './shared/infra/database/database.js';
-import { createAuthGuards } from './shared/infra/http/auth-guards.js';
-import { JoseTokenService } from './shared/infra/security/jose-token-service.js';
-import { PgUnitOfWork } from './shared/infra/database/pg-unit-of-work.js';
-import { createIdentityModule } from './modules/identity/identity-module.js';
-import { createInventoryModule } from './modules/inventory/inventory-module.js';
-import { createEmployeesModule } from './modules/employees/employees-module.js';
-import { createSalesModule } from './modules/sales/sales-module.js';
-import { createReportsModule } from './modules/reports/reports-module.js';
 
-/**
- * Composition root: o ÚNICO lugar que conhece todas as implementações concretas.
- * Aqui instanciamos infraestrutura e injetamos nos módulos.
- */
+/** Ponto de entrada: lê o ambiente, abre o banco, monta a aplicação e sobe o servidor HTTP. */
 async function bootstrap() {
   const env = loadEnv();
 
@@ -24,34 +13,13 @@ async function bootstrap() {
   });
   await db.ping();
 
-  const tokens = new JoseTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN_MINUTES);
-  const guards = createAuthGuards(tokens);
-
-  const identity = createIdentityModule({
-    db,
-    tokens,
-    guards,
+  const app = composeApp(db, {
+    corsOrigin: env.CORS_ORIGIN,
+    timezone: env.APP_TIMEZONE,
+    jwtSecret: env.JWT_SECRET,
+    jwtExpiresInMinutes: env.JWT_EXPIRES_IN_MINUTES,
     allowPublicSignup: env.ALLOW_PUBLIC_SIGNUP,
     secureCookies: env.NODE_ENV === 'production',
-  });
-
-  const uow = new PgUnitOfWork(db);
-  const inventory = createInventoryModule({ db, uow, guards });
-  const employees = createEmployeesModule({ db, guards });
-  // Vendas recebe as APIs públicas dos outros módulos — nunca os repositórios deles.
-  const sales = createSalesModule({
-    db,
-    uow,
-    guards,
-    inventory: inventory.facade,
-    sellers: employees.sellerDirectory,
-  });
-
-  const reports = createReportsModule({ db, guards, timezone: env.APP_TIMEZONE });
-
-  const app = createApp({
-    corsOrigin: env.CORS_ORIGIN,
-    modules: [...identity, ...inventory.http, ...employees.http, ...sales, ...reports],
   });
 
   const server = app.listen(env.PORT, () => {
