@@ -15,6 +15,7 @@ import { USER_ROLE_LABELS, type User } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldErrors } from '../../shared/field-errors';
 import { Pagination } from '../../shared/pagination';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '../../shared/validation';
 import type { CreateUserPayload } from './user.models';
 import { UsersService } from './users.service';
 
@@ -55,9 +56,10 @@ export class UserListPage {
       minLength(path.name, 2, { message: 'Mínimo de 2 caracteres.' });
       required(path.email, { message: 'Informe o e-mail.' });
       email(path.email, { message: 'E-mail inválido.' });
+      pattern(path.email, EMAIL_PATTERN, { message: EMAIL_PATTERN_MESSAGE });
       required(path.password, { message: 'Defina uma senha inicial.' });
       minLength(path.password, 8, { message: 'Mínimo de 8 caracteres.' });
-      pattern(path.password, /^(?=.*[A-Za-z])(?=.*\d).+$/, { message: 'Use letras e números.' });
+      pattern(path.password, PASSWORD_PATTERN, { message: 'Use letras e números.' });
     },
     {
       submission: {

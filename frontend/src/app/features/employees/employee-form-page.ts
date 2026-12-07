@@ -9,12 +9,14 @@ import {
   maxLength,
   min,
   minLength,
+  pattern,
   readonly,
   required,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage, toServerError } from '../../core/api/api-error';
 import { FieldErrors } from '../../shared/field-errors';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE } from '../../shared/validation';
 import type { Employee } from './employee.models';
 import { EmployeesService } from './employees.service';
 
@@ -70,6 +72,7 @@ export class EmployeeFormPage {
       maxLength(path.name, 120, { message: 'Máximo de 120 caracteres.' });
       // E-mail é opcional, mas se preenchido precisa ser válido.
       email(path.email, { message: 'E-mail inválido.' });
+      pattern(path.email, EMAIL_PATTERN, { message: EMAIL_PATTERN_MESSAGE });
 
       required(path.commissionRate, { message: 'Informe a comissão.' });
       min(path.commissionRate, 0, { message: 'Mínimo 0%.' });

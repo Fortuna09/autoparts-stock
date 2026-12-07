@@ -15,6 +15,7 @@ import { toServerError } from '../../core/api/api-error';
 import type { RegisterPayload } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { FieldErrors } from '../../shared/field-errors';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '../../shared/validation';
 
 /** Modelo do FORMULÁRIO (tem confirmação de senha), diferente do payload enviado à API. */
 interface RegisterFormModel extends RegisterPayload {
@@ -47,10 +48,11 @@ export class RegisterPage {
 
       required(path.email, { message: 'Informe o e-mail.' });
       email(path.email, { message: 'E-mail inválido.' });
+      pattern(path.email, EMAIL_PATTERN, { message: EMAIL_PATTERN_MESSAGE });
 
       required(path.password, { message: 'Crie uma senha.' });
       minLength(path.password, 8, { message: 'A senha deve ter ao menos 8 caracteres.' });
-      pattern(path.password, /^(?=.*[A-Za-z])(?=.*\d).+$/, { message: 'Use letras e números.' });
+      pattern(path.password, PASSWORD_PATTERN, { message: 'Use letras e números.' });
 
       // Validação entre campos: `valueOf` lê o valor de OUTRO campo e cria dependência reativa,
       // então a confirmação é revalidada automaticamente quando a senha muda.
