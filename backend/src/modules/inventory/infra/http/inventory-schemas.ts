@@ -27,6 +27,12 @@ export const updateProductSchema = z.object({
   active: z.boolean().optional(),
 });
 
+export const stockMovementSchema = z.object({
+  type: z.enum(['IN', 'OUT']),
+  quantity: z.number().int().min(1, 'Quantidade deve ser maior que zero.').max(100_000),
+  reason: z.string().trim().min(3, 'Informe o motivo da movimentação.').max(255),
+});
+
 export const listProductsQuerySchema = pageQuerySchema.extend({
   search: z.string().trim().max(100).optional(),
   category: z.string().trim().max(80).optional(),

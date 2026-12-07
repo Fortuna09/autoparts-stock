@@ -1,17 +1,26 @@
 import { Router } from 'express';
 import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
-import { idParamSchema } from '../../../../shared/infra/http/schemas.js';
+import { idParamSchema, pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 import type { CreateProductUseCase } from '../../application/use-cases/create-product.js';
 import type { GetProductUseCase } from '../../application/use-cases/get-product.js';
 import type { ListProductsUseCase } from '../../application/use-cases/list-products.js';
+import type { ListStockMovementsUseCase } from '../../application/use-cases/list-stock-movements.js';
+import type { RegisterStockMovementUseCase } from '../../application/use-cases/register-stock-movement.js';
 import type { UpdateProductUseCase } from '../../application/use-cases/update-product.js';
-import { createProductSchema, listProductsQuerySchema, updateProductSchema } from './inventory-schemas.js';
+import {
+  createProductSchema,
+  listProductsQuerySchema,
+  stockMovementSchema,
+  updateProductSchema,
+} from './inventory-schemas.js';
 
 export interface ProductsRoutesDeps {
   createProduct: CreateProductUseCase;
   updateProduct: UpdateProductUseCase;
   getProduct: GetProductUseCase;
   listProducts: ListProductsUseCase;
+  registerStockMovement: RegisterStockMovementUseCase;
+  listStockMovements: ListStockMovementsUseCase;
   guards: AuthGuards;
 }
 
@@ -49,6 +58,23 @@ export function createProductsRouter(deps: ProductsRoutesDeps): Router {
   router.put('/:id', adminOnly, async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await deps.updateProduct.execute(id, updateProductSchema.parse(req.body)));
+  });
+
+  // Movimentações manuais de estoque (entrada de mercadoria, perda, avaria...).
+  router.get('/:id/stock-movements', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.json(await deps.listStockMovements.execute(id, pageQuerySchema.parse(req.query)));
+  });
+
+  router.post('/:id/stock-movements', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    const input = stockMovementSchema.parse(req.body);
+    const result = await deps.registerStockMovement.execute({
+      ...input,
+      productId: id,
+      userId: currentUser(req).id,
+    });
+    res.status(201).json(result);
   });
 
   return router;

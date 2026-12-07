@@ -5,6 +5,8 @@ import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
 import { CreateProductUseCase } from './application/use-cases/create-product.js';
 import { GetProductUseCase } from './application/use-cases/get-product.js';
 import { ListProductsUseCase } from './application/use-cases/list-products.js';
+import { ListStockMovementsUseCase } from './application/use-cases/list-stock-movements.js';
+import { RegisterStockMovementUseCase } from './application/use-cases/register-stock-movement.js';
 import { UpdateProductUseCase } from './application/use-cases/update-product.js';
 import { createProductsRouter } from './infra/http/products-routes.js';
 import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
@@ -29,6 +31,8 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
     updateProduct: new UpdateProductUseCase(products),
     getProduct: new GetProductUseCase(products),
     listProducts: new ListProductsUseCase(products),
+    registerStockMovement: new RegisterStockMovementUseCase(uow, products, movements),
+    listStockMovements: new ListStockMovementsUseCase(products, movements),
     guards,
   });
 
