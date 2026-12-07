@@ -1,6 +1,9 @@
 import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
 import { Database } from './shared/infra/database/database.js';
+import { createAuthGuards } from './shared/infra/http/auth-guards.js';
+import { JoseTokenService } from './shared/infra/security/jose-token-service.js';
+import { createIdentityModule } from './modules/identity/identity-module.js';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações concretas.
@@ -12,7 +15,18 @@ async function bootstrap() {
   const db = new Database({ connectionString: env.DATABASE_URL, maxConnections: env.DB_POOL_MAX });
   await db.ping();
 
-  const app = createApp({ corsOrigin: env.CORS_ORIGIN, modules: [] });
+  const tokens = new JoseTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN_MINUTES);
+  const guards = createAuthGuards(tokens);
+
+  const identity = createIdentityModule({
+    db,
+    tokens,
+    guards,
+    allowPublicSignup: env.ALLOW_PUBLIC_SIGNUP,
+    secureCookies: env.NODE_ENV === 'production',
+  });
+
+  const app = createApp({ corsOrigin: env.CORS_ORIGIN, modules: [...identity] });
 
   const server = app.listen(env.PORT, () => {
     console.log(`API rodando em http://localhost:${env.PORT}/api`);

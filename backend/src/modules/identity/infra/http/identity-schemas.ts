@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { USER_ROLES } from '../../../../shared/domain/auth.js';
+import { pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
+
+const name = z.string().trim().min(2, 'Informe o nome (mín. 2 caracteres).').max(120);
+const email = z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.').max(160));
+const password = z.string().min(8, 'A senha deve ter ao menos 8 caracteres.').max(72);
+
+export const registerSchema = z.object({ name, email, password });
+
+export const loginSchema = z.object({
+  email: z.string().trim().min(1, 'Informe o e-mail.'),
+  password: z.string().min(1, 'Informe a senha.'),
+});
+
+export const createUserSchema = registerSchema.extend({
+  role: z.enum(USER_ROLES),
+});
+
+export const updateUserSchema = z
+  .object({
+    name: name.optional(),
+    role: z.enum(USER_ROLES).optional(),
+    active: z.boolean().optional(),
+  })
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: 'Informe ao menos um campo para atualizar.',
+  });
+
+export const listUsersQuerySchema = pageQuerySchema.extend({
+  search: z.string().trim().max(100).optional(),
+});
