@@ -54,6 +54,8 @@ Troque-os em qualquer ambiente que não seja a sua máquina.
 | -------- | -------------------- | ------------------------------------------- |
 | backend  | `npm run dev`        | API com reload automático (tsx watch)       |
 | backend  | `npm test`           | testes unitários (domínio + casos de uso)   |
+| backend  | `npm run test:integration` | testes de integração (API + PostgreSQL em memória) |
+| backend  | `npm run test:all`   | unitários + integração                      |
 | backend  | `npm run build`      | compila para `dist/` (`npm start` executa)  |
 | backend  | `npm run typecheck`  | checagem de tipos sem gerar arquivos        |
 | frontend | `npm start`          | dev server com proxy para a API             |
@@ -89,7 +91,8 @@ Monólito modular com **Clean Architecture** — cada módulo é um candidato na
 
 ```
 src/
-├── main.ts                  # composition root: único lugar que conhece as implementações
+├── main.ts                  # entrada: lê o .env, abre o PostgreSQL e sobe o servidor
+├── compose-app.ts           # composition root: único lugar que conhece as implementações
 ├── app.ts                   # Express: helmet, CORS, JSON, cookies, rotas, error handler
 ├── config/env.ts            # variáveis de ambiente validadas com zod (fail fast)
 ├── shared/                  # "shared kernel"
@@ -104,6 +107,7 @@ src/
 │   └── reports/             # leitura agregada (CQRS "lite")
 └── scripts/                 # migrate e seed (CLI)
 database/migrations/         # SQL versionado, um arquivo por módulo
+test/integration/            # testes da API completa contra PostgreSQL em memória (PGlite)
 ```
 
 Dentro de cada módulo:
@@ -130,8 +134,10 @@ implementações por clients HTTP/gRPC (e a transação local por uma saga).
   evita *deadlock*. A constraint `CHECK (stock_quantity >= 0)` é a última linha de defesa.
 - **Tudo ou nada:** se um item não tem estoque, nenhuma baixa e nenhuma venda são gravadas.
   A API devolve **todos** os problemas de uma vez (`details.problems`).
-- **Transação sem "prop drilling":** o `Database` usa `AsyncLocalStorage`; repositórios chamados dentro
+- **Transação sem "prop drilling":** o `PgDatabase` usa `AsyncLocalStorage`; repositórios chamados dentro
   de `uow.run()` usam automaticamente a mesma conexão/transação.
+- **`Database` é uma interface:** repositórios, migrator e seed dependem dela, não do pool do `pg`.
+  Produção usa `PgDatabase`; os testes de integração usam `PgliteDatabase` sem mudar nenhum módulo.
 - **Dinheiro em centavos (`INTEGER`/`BIGINT`)**: sem erros de ponto flutuante. Conversão só na borda (front).
 - **Preço vem do banco**, nunca do cliente. Itens guardam **snapshot** de nome, SKU e preço; a venda
   guarda a **taxa de comissão vigente** — mudar o cadastro não altera o histórico.
@@ -148,6 +154,33 @@ implementações por clients HTTP/gRPC (e a transação local por uma saga).
 - *Rate limit* no login/cadastro, `helmet`, CORS restrito, corpo JSON limitado a 100 kB.
 - Validação de entrada com **zod** em toda rota; erros internos nunca vazam stack trace.
 - Autorização sempre no backend — os guards do Angular são apenas UX.
+
+---
+
+## Testes
+
+| Tipo                  | Onde / comando                         | O que cobre                                              |
+| --------------------- | -------------------------------------- | -------------------------------------------------------- |
+| Unitários             | backend · `npm test`                   | entidades e casos de uso com *fakes* em memória (sem banco, < 1 s) |
+| Integração            | backend · `npm run test:integration`   | API HTTP completa + PostgreSQL real em memória, ponta a ponta |
+| Frontend              | frontend · `npm test`                  | formulários (Signal Forms) e utilitários                 |
+
+**Como funcionam os testes de integração** (`backend/test/integration/`):
+
+1. `startTestApp()` cria um banco novo com o [PGlite](https://pglite.dev), que é o PostgreSQL compilado
+   para WebAssembly e roda dentro do processo do Node. **Não precisa de Docker.**
+2. Aplica as migrations de verdade e roda o seed (os mesmos casos de uso de produção).
+3. Monta a API com o **mesmo `composeApp` do `main.ts`**, sobe numa porta livre e conversa por HTTP
+   com `fetch`, guardando o cookie de sessão como um navegador.
+
+Cada arquivo tem o próprio banco, então as suítes rodam em paralelo sem interferir umas nas outras.
+Elas cobrem migrations e constraints, login/cadastro/rate limit, produtos e livro-razão de estoque,
+vendas (tudo ou nada, comissão, cancelamento, permissões) e os relatórios conferidos contra o banco.
+
+**Limite conhecido:** o PGlite tem uma única conexão, então as transações rodam em fila. O teste de
+pedidos simultâneos garante a regra (nunca vender sem saldo), mas a disputa de *locks* do
+`SELECT ... FOR UPDATE` entre conexões só acontece num PostgreSQL com pool. Para isso, basta trocar o
+`PgliteDatabase` por um `PgDatabase` apontando para o Postgres do Docker (ex.: no CI).
 
 ---
 
@@ -195,7 +228,7 @@ Erros seguem sempre o formato `{ "error": { "code", "message", "details?" } }`.
 
 ## Próximos passos sugeridos
 
-- Testes de integração da API contra PostgreSQL real (ex.: Testcontainers ou PGlite).
+- Rodar as suítes de integração também contra o PostgreSQL do Docker (ex.: Testcontainers no CI).
 - Refresh token / revogação de sessão e auditoria de ações administrativas.
 - Categorias e fornecedores como entidades; pedidos de compra gerando entradas de estoque.
 - Eventos de domínio (`SaleCompleted`, `StockLow`) — primeiro passo para microserviços e notificações.
