@@ -1,0 +1,128 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Usuários</h1>
+      <p>Controle de acesso: perfil Administrador vê relatórios e gerencia estoque, funcionários e usuários.</p>
+    </div>
+  </header>
+
+  <form class="card" [formRoot]="userForm">
+    <h2>Novo usuário</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="new-name">Nome</label>
+        <input id="new-name" [formField]="userForm.name" />
+        <app-field-errors [state]="userForm.name()" />
+      </div>
+      <div class="field">
+        <label for="new-email">E-mail</label>
+        <input id="new-email" type="email" autocomplete="off" [formField]="userForm.email" />
+        <app-field-errors [state]="userForm.email()" />
+      </div>
+      <div class="field">
+        <label for="new-password">Senha inicial</label>
+        <input id="new-password" type="password" autocomplete="new-password" [formField]="userForm.password" />
+        <app-field-errors [state]="userForm.password()" />
+      </div>
+      <div class="field">
+        <label for="new-role">Perfil</label>
+        <select id="new-role" [formField]="userForm.role">
+          <option value="STANDARD">Padrão</option>
+          <option value="ADMIN">Administrador</option>
+        </select>
+      </div>
+    </div>
+    @for (error of userForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>
+    }
+    <button class="btn btn-primary" type="submit" style="margin-top: 1rem" [disabled]="userForm().submitting()">
+      {{ userForm().submitting() ? 'Criando...' : 'Criar usuário' }}
+    </button>
+  </form>
+
+  @if (feedback(); as feedback) {
+    <div class="alert" [class.alert-success]="feedback.type === 'success'" [class.alert-error]="feedback.type === 'error'">
+      {{ feedback.message }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="toolbar" style="margin-bottom: 1rem">
+      <div class="field">
+        <label for="search">Buscar</label>
+        <input id="search" type="search" placeholder="Nome ou e-mail" [formField]="filtersForm.search" />
+      </div>
+    </div>
+
+    @if (listError(); as message) {
+      <div class="alert alert-error">{{ message }}</div>
+    } @else if (usersResource.hasValue()) {
+      @let result = usersResource.value();
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+              <th>Status</th>
+              <th>Criado em</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of result.items; track user.id) {
+              @let isSelf = user.id === auth.user()?.id;
+              <tr>
+                <td>
+                  <strong>{{ user.name }}</strong>
+                  @if (isSelf) {
+                    <span class="badge badge-primary">você</span>
+                  }
+                </td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="badge" [class.badge-primary]="user.role === 'ADMIN'">{{ roleLabels[user.role] }}</span>
+                </td>
+                <td>
+                  @if (user.active) {
+                    <span class="badge badge-success">Ativo</span>
+                  } @else {
+                    <span class="badge badge-danger">Desativado</span>
+                  }
+                </td>
+                <td>{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+                <td>
+                  @if (!isSelf) {
+                    <div class="actions">
+                      <button class="btn btn-sm" type="button" [disabled]="busyUserId() === user.id" (click)="toggleRole(user)">
+                        {{ user.role === 'ADMIN' ? 'Tornar padrão' : 'Tornar admin' }}
+                      </button>
+                      <button
+                        class="btn btn-sm"
+                        [class.btn-danger]="user.active"
+                        type="button"
+                        [disabled]="busyUserId() === user.id"
+                        (click)="toggleActive(user)"
+                      >
+                        {{ user.active ? 'Desativar' : 'Reativar' }}
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [page]="result.page"
+        [totalPages]="result.totalPages"
+        [total]="result.total"
+        (pageChange)="page.set($event)"
+      />
+    } @else {
+      <p class="empty-state">Carregando usuários...</p>
+    }
+  </div>
+</section>

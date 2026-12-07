@@ -57,6 +57,12 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadChildren: () => import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
       },
+      {
+        path: 'users',
+        canActivate: [adminGuard],
+        title: 'Usuários · AutoParts',
+        loadComponent: () => import('./features/users/user-list-page').then((m) => m.UserListPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
