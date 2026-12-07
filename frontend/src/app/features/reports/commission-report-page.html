@@ -1,0 +1,80 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Comissões por funcionário</h1>
+      <p>Comissão calculada com a taxa vigente no momento de cada venda. Vendas canceladas não entram.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <app-period-filter [(period)]="period" />
+  </div>
+
+  @if (errorMessage(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  } @else if (report(); as report) {
+    <div class="stats">
+      <div class="stat">
+        <span>Vendas no período</span>
+        <strong>{{ report.totals.salesCount }}</strong>
+      </div>
+      <div class="stat">
+        <span>Faturamento</span>
+        <strong>{{ report.totals.revenueCents | cents }}</strong>
+      </div>
+      <div class="stat">
+        <span>Total de comissões</span>
+        <strong>{{ report.totals.commissionCents | cents }}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      @if (report.employees.length === 0) {
+        <p class="empty-state">Nenhum funcionário cadastrado.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Funcionário</th>
+                <th class="text-right">Vendas</th>
+                <th class="text-right">Faturamento</th>
+                <th class="text-right">Ticket médio</th>
+                <th class="text-right">Taxa atual</th>
+                <th class="text-right">Comissão</th>
+                <th>Participação</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of report.employees; track employee.employeeId; let position = $index) {
+                <tr>
+                  <td>{{ position + 1 }}º</td>
+                  <td>
+                    <strong>{{ employee.employeeName }}</strong>
+                    @if (!employee.active) {
+                      <span class="badge">inativo</span>
+                    }
+                  </td>
+                  <td class="text-right">{{ employee.salesCount }}</td>
+                  <td class="text-right">{{ employee.revenueCents | cents }}</td>
+                  <td class="text-right">{{ employee.averageTicketCents | cents }}</td>
+                  <td class="text-right">{{ employee.currentCommissionRate / 100 | percent: '1.0-2' }}</td>
+                  <td class="text-right"><strong>{{ employee.commissionCents | cents }}</strong></td>
+                  <td style="min-width: 160px">
+                    <div class="share">
+                      <div class="share-bar" [style.width.%]="(employee.revenueCents / topRevenue()) * 100"></div>
+                      <span>{{ employee.shareOfRevenue | percent: '1.0-1' }}</span>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="empty-state">Carregando relatório...</p>
+  }
+</section>

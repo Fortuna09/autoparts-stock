@@ -38,6 +38,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/reports/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'reports/commissions',
+        canActivate: [adminGuard],
+        title: 'Comissões · AutoParts',
+        loadComponent: () =>
+          import('./features/reports/commission-report-page').then((m) => m.CommissionReportPage),
+      },
+      {
         path: 'products',
         loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
       },

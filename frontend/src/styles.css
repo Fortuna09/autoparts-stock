@@ -335,6 +335,25 @@ tbody tr:hover {
   text-align: right;
 }
 
+/* ---------- Barra de participação (relatórios) ---------- */
+.share {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-bar {
+  height: 8px;
+  min-width: 2px;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+.share span {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
 /* ---------- Badges ---------- */
 .badge {
   display: inline-block;
