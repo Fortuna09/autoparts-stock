@@ -1,6 +1,6 @@
 import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
-import { Database } from './shared/infra/database/database.js';
+import { PgDatabase } from './shared/infra/database/database.js';
 import { createAuthGuards } from './shared/infra/http/auth-guards.js';
 import { JoseTokenService } from './shared/infra/security/jose-token-service.js';
 import { PgUnitOfWork } from './shared/infra/database/pg-unit-of-work.js';
@@ -17,7 +17,7 @@ import { createReportsModule } from './modules/reports/reports-module.js';
 async function bootstrap() {
   const env = loadEnv();
 
-  const db = new Database({
+  const db = new PgDatabase({
     connectionString: env.DATABASE_URL,
     maxConnections: env.DB_POOL_MAX,
     timezone: env.APP_TIMEZONE,

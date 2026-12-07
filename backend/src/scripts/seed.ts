@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { loadEnv } from '../config/env.js';
-import { Database } from '../shared/infra/database/database.js';
+import { PgDatabase } from '../shared/infra/database/database.js';
 import { runSeed } from './seed-runner.js';
 
 const seedEnvSchema = z.object({
@@ -17,7 +17,7 @@ async function main() {
   }
   const seedEnv = seedEnvSchema.parse(process.env);
 
-  const db = new Database({ connectionString: env.DATABASE_URL, timezone: env.APP_TIMEZONE });
+  const db = new PgDatabase({ connectionString: env.DATABASE_URL, timezone: env.APP_TIMEZONE });
   try {
     console.log('Executando seed...');
     await runSeed(db, {

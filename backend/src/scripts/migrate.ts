@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { loadEnv } from '../config/env.js';
-import { Database } from '../shared/infra/database/database.js';
+import { PgDatabase } from '../shared/infra/database/database.js';
 import { runMigrations } from '../shared/infra/database/migrator.js';
 
 // src/scripts e dist/scripts estão na mesma profundidade, então o caminho funciona nos dois casos.
@@ -8,7 +8,7 @@ const MIGRATIONS_DIR = resolve(import.meta.dirname, '../../database/migrations')
 
 async function main() {
   const env = loadEnv();
-  const db = new Database({ connectionString: env.DATABASE_URL });
+  const db = new PgDatabase({ connectionString: env.DATABASE_URL });
 
   try {
     console.log('Executando migrations...');

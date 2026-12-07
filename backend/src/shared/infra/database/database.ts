@@ -9,7 +9,24 @@ pg.types.setTypeParser(pg.types.builtins.NUMERIC, (value) => Number(value));
 // DATE (sem hora) vira Date no fuso local por padrão — mantemos como string 'YYYY-MM-DD'.
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
-export interface DatabaseOptions {
+/**
+ * Contrato de acesso a SQL usado por repositórios, migrator e seed.
+ *
+ * Os módulos dependem desta interface, não do pool do `pg`: em produção entra o `PgDatabase`;
+ * nos testes de integração entra um adaptador PGlite (Postgres em WebAssembly), sem mudar
+ * nenhuma linha dos módulos.
+ */
+export interface Database {
+  /** Sem `params`, aceita vários comandos separados por `;` (usado pelas migrations). */
+  query<R extends QueryResultRow = QueryResultRow>(text: string, params?: readonly unknown[]): Promise<R[]>;
+  queryOne<R extends QueryResultRow = QueryResultRow>(text: string, params?: readonly unknown[]): Promise<R | null>;
+  /** Executa `work` em uma transação. Chamadas aninhadas reaproveitam a transação externa. */
+  transaction<T>(work: () => Promise<T>): Promise<T>;
+  ping(): Promise<void>;
+  close(): Promise<void>;
+}
+
+export interface PgDatabaseOptions {
   connectionString: string;
   maxConnections?: number;
   /** Fuso da sessão: define como `::date` e `date_trunc('day', ...)` enxergam "um dia". */
@@ -17,18 +34,18 @@ export interface DatabaseOptions {
 }
 
 /**
- * Wrapper fino sobre o pool do `pg`.
+ * Implementação de produção: wrapper fino sobre o pool do `pg`.
  *
  * O truque está no AsyncLocalStorage: quando um caso de uso abre uma transação, o client
  * da transação fica "pendurado" no contexto assíncrono. Todo repositório que chamar
  * `db.query()` dentro desse fluxo usa automaticamente a mesma conexão/transação — sem
  * precisar passar `client` de mão em mão pelas camadas.
  */
-export class Database {
+export class PgDatabase implements Database {
   private readonly pool: pg.Pool;
   private readonly transactionContext = new AsyncLocalStorage<PoolClient>();
 
-  constructor({ connectionString, maxConnections = 10, timezone = 'UTC' }: DatabaseOptions) {
+  constructor({ connectionString, maxConnections = 10, timezone = 'UTC' }: PgDatabaseOptions) {
     this.pool = new pg.Pool({
       connectionString,
       max: maxConnections,
@@ -54,7 +71,6 @@ export class Database {
     return rows[0] ?? null;
   }
 
-  /** Executa `work` em uma transação. Chamadas aninhadas reaproveitam a transação externa. */
   async transaction<T>(work: () => Promise<T>): Promise<T> {
     if (this.transactionContext.getStore()) {
       return work();
