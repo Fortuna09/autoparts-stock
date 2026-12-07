@@ -1,0 +1,33 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark">AP</span>
+      <span>AutoParts <small>Stock</small></span>
+    </a>
+
+    <nav>
+      @for (item of navItems(); track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/sales' }"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    @if (auth.user(); as user) {
+      <div class="user-box">
+        <strong>{{ user.name }}</strong>
+        <span>{{ roleLabels[user.role] }}</span>
+        <button class="btn btn-sm btn-block" type="button" (click)="logout()">Sair</button>
+      </div>
+    }
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
