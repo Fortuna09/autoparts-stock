@@ -1,0 +1,49 @@
+<div class="auth-page">
+  <form class="card auth-card" [formRoot]="registerForm">
+    <header>
+      <span class="brand-mark">AP</span>
+      <h1>Criar conta</h1>
+      <p>Novas contas têm perfil padrão. Um administrador pode promover seu acesso.</p>
+    </header>
+
+    <div class="field">
+      <label for="name">Nome</label>
+      <input id="name" autocomplete="name" [formField]="registerForm.name" />
+      <app-field-errors [state]="registerForm.name()" />
+    </div>
+
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" [formField]="registerForm.email" />
+      <app-field-errors [state]="registerForm.email()" />
+    </div>
+
+    <div class="field">
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="new-password" [formField]="registerForm.password" />
+      <span class="hint">Mínimo de 8 caracteres, com letras e números.</span>
+      <app-field-errors [state]="registerForm.password()" />
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirmar senha</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        [formField]="registerForm.confirmPassword"
+      />
+      <app-field-errors [state]="registerForm.confirmPassword()" />
+    </div>
+
+    @for (error of registerForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert">{{ error.message }}</div>
+    }
+
+    <button class="btn btn-primary btn-block" type="submit" [disabled]="registerForm().submitting()">
+      {{ registerForm().submitting() ? 'Criando conta...' : 'Criar conta' }}
+    </button>
+
+    <p class="switch">Já tem conta? <a routerLink="/login">Entrar</a></p>
+  </form>
+</div>

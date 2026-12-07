@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <form class="card auth-card" [formRoot]="loginForm">
+    <header>
+      <span class="brand-mark">AP</span>
+      <h1>Entrar</h1>
+      <p>Gestão de estoque e vendas da AutoParts.</p>
+    </header>
+
+    @if (expired()) {
+      <div class="alert alert-info">Sua sessão expirou. Entre novamente.</div>
+    }
+    @if (registered()) {
+      <div class="alert alert-success">Conta criada com sucesso! Faça login para continuar.</div>
+    }
+
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username" [formField]="loginForm.email" />
+      <app-field-errors [state]="loginForm.email()" />
+    </div>
+
+    <div class="field">
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" [formField]="loginForm.password" />
+      <app-field-errors [state]="loginForm.password()" />
+    </div>
+
+    @for (error of loginForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert">{{ error.message }}</div>
+    }
+
+    <button class="btn btn-primary btn-block" type="submit" [disabled]="loginForm().submitting()">
+      {{ loginForm().submitting() ? 'Entrando...' : 'Entrar' }}
+    </button>
+
+    <p class="switch">Ainda não tem conta? <a routerLink="/register">Cadastre-se</a></p>
+  </form>
+</div>

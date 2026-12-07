@@ -1,3 +1,37 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import type { Routes } from '@angular/router';
+import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guards';
+import { AuthService } from './core/auth/auth.service';
+import { Shell } from './core/layout/shell';
 
-export const routes: Routes = [];
+/**
+ * Cada feature é carregada sob demanda (lazy loading): o bundle inicial fica pequeno e
+ * cada área (estoque, vendas, relatórios) poderia, no futuro, virar um micro-frontend.
+ */
+export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    title: 'Entrar · AutoParts',
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    title: 'Criar conta · AutoParts',
+    loadComponent: () => import('./features/auth/register-page').then((m) => m.RegisterPage),
+  },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => (inject(AuthService).isAdmin() ? 'dashboard' : 'products'),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];
