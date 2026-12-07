@@ -3,7 +3,9 @@ import { createApp } from './app.js';
 import { Database } from './shared/infra/database/database.js';
 import { createAuthGuards } from './shared/infra/http/auth-guards.js';
 import { JoseTokenService } from './shared/infra/security/jose-token-service.js';
+import { PgUnitOfWork } from './shared/infra/database/pg-unit-of-work.js';
 import { createIdentityModule } from './modules/identity/identity-module.js';
+import { createInventoryModule } from './modules/inventory/inventory-module.js';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações concretas.
@@ -26,7 +28,13 @@ async function bootstrap() {
     secureCookies: env.NODE_ENV === 'production',
   });
 
-  const app = createApp({ corsOrigin: env.CORS_ORIGIN, modules: [...identity] });
+  const uow = new PgUnitOfWork(db);
+  const inventory = createInventoryModule({ db, uow, guards });
+
+  const app = createApp({
+    corsOrigin: env.CORS_ORIGIN,
+    modules: [...identity, ...inventory.http],
+  });
 
   const server = app.listen(env.PORT, () => {
     console.log(`API rodando em http://localhost:${env.PORT}/api`);

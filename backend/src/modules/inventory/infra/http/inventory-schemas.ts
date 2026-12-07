@@ -1,0 +1,35 @@
+import { z } from 'zod';
+import { pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
+
+const cents = z.number().int('Valor deve estar em centavos (inteiro).').min(0).max(100_000_000);
+const optionalText = (max: number) => z.string().trim().max(max).nullish();
+
+export const createProductSchema = z.object({
+  sku: z.string().trim().min(3).max(40),
+  name: z.string().trim().min(2).max(160),
+  description: optionalText(2000),
+  category: z.string().trim().min(2).max(80),
+  brand: optionalText(80),
+  priceCents: cents,
+  costCents: cents,
+  minStock: z.number().int().min(0),
+  initialStock: z.number().int().min(0).default(0),
+});
+
+export const updateProductSchema = z.object({
+  name: z.string().trim().min(2).max(160).optional(),
+  description: optionalText(2000),
+  category: z.string().trim().min(2).max(80).optional(),
+  brand: optionalText(80),
+  priceCents: cents.optional(),
+  costCents: cents.optional(),
+  minStock: z.number().int().min(0).optional(),
+  active: z.boolean().optional(),
+});
+
+export const listProductsQuerySchema = pageQuerySchema.extend({
+  search: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(80).optional(),
+  lowStock: z.stringbool().optional(),
+  includeInactive: z.stringbool().optional(),
+});

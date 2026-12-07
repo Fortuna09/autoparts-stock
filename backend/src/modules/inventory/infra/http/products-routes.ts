@@ -1,0 +1,55 @@
+import { Router } from 'express';
+import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
+import { idParamSchema } from '../../../../shared/infra/http/schemas.js';
+import type { CreateProductUseCase } from '../../application/use-cases/create-product.js';
+import type { GetProductUseCase } from '../../application/use-cases/get-product.js';
+import type { ListProductsUseCase } from '../../application/use-cases/list-products.js';
+import type { UpdateProductUseCase } from '../../application/use-cases/update-product.js';
+import { createProductSchema, listProductsQuerySchema, updateProductSchema } from './inventory-schemas.js';
+
+export interface ProductsRoutesDeps {
+  createProduct: CreateProductUseCase;
+  updateProduct: UpdateProductUseCase;
+  getProduct: GetProductUseCase;
+  listProducts: ListProductsUseCase;
+  guards: AuthGuards;
+}
+
+export function createProductsRouter(deps: ProductsRoutesDeps): Router {
+  const router = Router();
+  const { authenticate, authorize } = deps.guards;
+  const adminOnly = authorize('ADMIN');
+
+  router.use(authenticate);
+
+  // Leitura: qualquer usuário autenticado (vendedor precisa consultar o estoque).
+  router.get('/', async (req, res) => {
+    const filter = listProductsQuerySchema.parse(req.query);
+    const includeCost = currentUser(req).role === 'ADMIN';
+    res.json(await deps.listProducts.execute(filter, { includeCost }));
+  });
+
+  router.get('/categories', async (_req, res) => {
+    res.json(await deps.listProducts.listCategories());
+  });
+
+  router.get('/:id', async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    const includeCost = currentUser(req).role === 'ADMIN';
+    res.json(await deps.getProduct.execute(id, { includeCost }));
+  });
+
+  // Escrita: somente administradores.
+  router.post('/', adminOnly, async (req, res) => {
+    const input = createProductSchema.parse(req.body);
+    const product = await deps.createProduct.execute({ ...input, userId: currentUser(req).id });
+    res.status(201).json(product);
+  });
+
+  router.put('/:id', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.json(await deps.updateProduct.execute(id, updateProductSchema.parse(req.body)));
+  });
+
+  return router;
+}

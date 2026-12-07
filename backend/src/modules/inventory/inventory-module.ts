@@ -1,0 +1,36 @@
+import type { HttpModule } from '../../app.js';
+import type { UnitOfWork } from '../../shared/application/ports/unit-of-work.js';
+import type { Database } from '../../shared/infra/database/database.js';
+import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
+import { CreateProductUseCase } from './application/use-cases/create-product.js';
+import { GetProductUseCase } from './application/use-cases/get-product.js';
+import { ListProductsUseCase } from './application/use-cases/list-products.js';
+import { UpdateProductUseCase } from './application/use-cases/update-product.js';
+import { createProductsRouter } from './infra/http/products-routes.js';
+import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
+import { PgStockMovementRepository } from './infra/persistence/pg-stock-movement-repository.js';
+
+export interface InventoryModuleDeps {
+  db: Database;
+  uow: UnitOfWork;
+  guards: AuthGuards;
+}
+
+export interface InventoryModule {
+  http: HttpModule[];
+}
+
+export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps): InventoryModule {
+  const products = new PgProductRepository(db);
+  const movements = new PgStockMovementRepository(db);
+
+  const router = createProductsRouter({
+    createProduct: new CreateProductUseCase(uow, products, movements),
+    updateProduct: new UpdateProductUseCase(products),
+    getProduct: new GetProductUseCase(products),
+    listProducts: new ListProductsUseCase(products),
+    guards,
+  });
+
+  return { http: [{ basePath: '/products', router }] };
+}
