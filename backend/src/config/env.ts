@@ -8,7 +8,7 @@ const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET deve ter pelo menos 32 caracteres'),
-  JWT_EXPIRES_IN: z.string().default('8h'),
+  JWT_EXPIRES_IN_MINUTES: z.coerce.number().int().positive().default(480),
 
   CORS_ORIGIN: z.string().default('http://localhost:4200'),
   ALLOW_PUBLIC_SIGNUP: z.stringbool().default(true),
