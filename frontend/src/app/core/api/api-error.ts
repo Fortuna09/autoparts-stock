@@ -28,7 +28,8 @@ function detailMessages(details: unknown): string[] {
 /** Converte qualquer erro de requisição em uma mensagem amigável. */
 export function getErrorMessage(error: unknown, fallback = 'Não foi possível concluir a operação.'): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) {
+    // 0 = sem resposta (CORS/rede); 502/503/504 = proxy do dev server sem backend atrás.
+    if ([0, 502, 503, 504].includes(error.status)) {
       return 'Não foi possível conectar à API. Verifique se o backend está em execução.';
     }
     if (isApiErrorBody(error.error)) {
