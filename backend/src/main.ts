@@ -7,6 +7,7 @@ import { PgUnitOfWork } from './shared/infra/database/pg-unit-of-work.js';
 import { createIdentityModule } from './modules/identity/identity-module.js';
 import { createInventoryModule } from './modules/inventory/inventory-module.js';
 import { createEmployeesModule } from './modules/employees/employees-module.js';
+import { createSalesModule } from './modules/sales/sales-module.js';
 
 /**
  * Composition root: o ÚNICO lugar que conhece todas as implementações concretas.
@@ -36,10 +37,18 @@ async function bootstrap() {
   const uow = new PgUnitOfWork(db);
   const inventory = createInventoryModule({ db, uow, guards });
   const employees = createEmployeesModule({ db, guards });
+  // Vendas recebe as APIs públicas dos outros módulos — nunca os repositórios deles.
+  const sales = createSalesModule({
+    db,
+    uow,
+    guards,
+    inventory: inventory.facade,
+    sellers: employees.sellerDirectory,
+  });
 
   const app = createApp({
     corsOrigin: env.CORS_ORIGIN,
-    modules: [...identity, ...inventory.http, ...employees.http],
+    modules: [...identity, ...inventory.http, ...employees.http, ...sales],
   });
 
   const server = app.listen(env.PORT, () => {
