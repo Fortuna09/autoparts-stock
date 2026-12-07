@@ -1,0 +1,25 @@
+import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { AuthService } from './auth.service';
+
+/**
+ * - `withCredentials`: envia o cookie de sessão mesmo se front e API estiverem em origens diferentes.
+ * - 401 fora das rotas de auth = sessão expirou: limpa o estado e volta para o login.
+ */
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  return next(request.clone({ withCredentials: true })).pipe(
+    catchError((error: unknown) => {
+      const isAuthEndpoint = request.url.includes('/auth/');
+      if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthEndpoint) {
+        auth.clearSession();
+        void router.navigate(['/login'], { queryParams: { expired: true } });
+      }
+      return throwError(() => error);
+    }),
+  );
+};

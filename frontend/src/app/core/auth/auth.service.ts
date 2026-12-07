@@ -1,0 +1,58 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { API_URL } from '../api/api.models';
+import type { LoginCredentials, LoginResponse, RegisterPayload, User } from './auth.models';
+
+/**
+ * Estado de autenticação baseado em signals.
+ *
+ * O token JWT fica num cookie httpOnly que o JavaScript NÃO consegue ler (proteção contra XSS).
+ * Por isso o front nunca guarda token: ele só guarda "quem está logado", obtido da API.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly baseUrl = `${API_URL}/auth`;
+
+  private readonly currentUser = signal<User | null>(null);
+
+  readonly user = this.currentUser.asReadonly();
+  readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
+
+  /** Executado na inicialização do app: se o cookie ainda for válido, a sessão é restaurada. */
+  async restoreSession(): Promise<void> {
+    try {
+      this.currentUser.set(await firstValueFrom(this.http.get<User>(`${this.baseUrl}/me`)));
+    } catch {
+      this.currentUser.set(null);
+    }
+  }
+
+  async login(credentials: LoginCredentials): Promise<User> {
+    const response = await firstValueFrom(this.http.post<LoginResponse>(`${this.baseUrl}/login`, credentials));
+    this.currentUser.set(response.user);
+    return response.user;
+  }
+
+  register(payload: RegisterPayload): Promise<User> {
+    return firstValueFrom(this.http.post<User>(`${this.baseUrl}/register`, payload));
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post<void>(`${this.baseUrl}/logout`, {}));
+    } finally {
+      this.clearSession();
+      await this.router.navigate(['/login']);
+    }
+  }
+
+  /** Limpa o estado local (ex.: quando a API responde 401 por sessão expirada). */
+  clearSession(): void {
+    this.currentUser.set(null);
+  }
+}
