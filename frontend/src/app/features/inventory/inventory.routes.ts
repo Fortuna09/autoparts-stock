@@ -19,4 +19,10 @@ export const INVENTORY_ROUTES: Routes = [
     title: 'Editar produto · AutoParts',
     loadComponent: () => import('./product-form-page').then((m) => m.ProductFormPage),
   },
+  {
+    path: ':id/stock',
+    canActivate: [adminGuard],
+    title: 'Movimentação de estoque · AutoParts',
+    loadComponent: () => import('./product-stock-page').then((m) => m.ProductStockPage),
+  },
 ];

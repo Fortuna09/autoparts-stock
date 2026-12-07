@@ -1,0 +1,103 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Movimentação de estoque</h1>
+      @if (product(); as product) {
+        <p>
+          <code>{{ product.sku }}</code> · {{ product.name }} — saldo atual:
+          <strong>{{ product.stockQuantity }} un.</strong>
+          @if (product.lowStock) {
+            <span class="badge badge-warning">estoque baixo</span>
+          }
+        </p>
+      }
+    </div>
+    <a class="btn" routerLink="/products">Voltar</a>
+  </header>
+
+  @if (loadError(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  } @else {
+    <div class="grid grid-2">
+      <form class="card" [formRoot]="movementForm">
+        <h2>Registrar entrada ou saída</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="type">Tipo</label>
+            <select id="type" [formField]="movementForm.type">
+              <option value="IN">Entrada (compra / reposição)</option>
+              <option value="OUT">Saída (avaria / perda / ajuste)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quantity">Quantidade</label>
+            <input id="quantity" type="number" step="1" [formField]="movementForm.quantity" />
+            <app-field-errors [state]="movementForm.quantity()" />
+          </div>
+          <div class="field field-full">
+            <label for="reason">Motivo</label>
+            <input id="reason" [formField]="movementForm.reason" placeholder="Ex.: NF 1234 do fornecedor" />
+            <app-field-errors [state]="movementForm.reason()" />
+          </div>
+        </div>
+
+        @if (successMessage(); as message) {
+          <div class="alert alert-success" style="margin-top: 1rem">{{ message }}</div>
+        }
+        @for (error of movementForm().errors(); track error.kind) {
+          <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>
+        }
+
+        <button class="btn btn-primary" type="submit" style="margin-top: 1rem" [disabled]="movementForm().submitting()">
+          {{ movementForm().submitting() ? 'Registrando...' : 'Registrar movimentação' }}
+        </button>
+      </form>
+
+      <div class="card">
+        <h2>Histórico</h2>
+        @if (movements.error()) {
+          <div class="alert alert-error">Não foi possível carregar o histórico.</div>
+        } @else if (movements.hasValue()) {
+          @if (movements.value().items.length === 0) {
+            <p class="empty-state">Nenhuma movimentação registrada.</p>
+          } @else {
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th class="text-right">Qtd.</th>
+                    <th class="text-right">Saldo</th>
+                    <th>Motivo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (movement of movements.value().items; track movement.id) {
+                    <tr>
+                      <td>{{ movement.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+                      <td>{{ labels[movement.type] }}</td>
+                      <td class="text-right" [style.color]="movement.quantity > 0 ? 'var(--color-success)' : 'var(--color-danger)'">
+                        {{ movement.quantity > 0 ? '+' : '' }}{{ movement.quantity }}
+                      </td>
+                      <td class="text-right">{{ movement.balanceAfter }}</td>
+                      <td class="muted">{{ movement.reason ?? '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <app-pagination
+              [page]="movements.value().page"
+              [totalPages]="movements.value().totalPages"
+              [total]="movements.value().total"
+              (pageChange)="page.set($event)"
+            />
+          }
+        } @else {
+          <p class="empty-state">Carregando...</p>
+        }
+      </div>
+    </div>
+  }
+</section>
