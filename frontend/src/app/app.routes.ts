@@ -32,6 +32,12 @@ export const routes: Routes = [
         redirectTo: () => (inject(AuthService).isAdmin() ? 'dashboard' : 'products'),
       },
       {
+        path: 'dashboard',
+        canActivate: [adminGuard],
+        title: 'Dashboard · AutoParts',
+        loadComponent: () => import('./features/reports/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
         path: 'products',
         loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
       },

@@ -1,0 +1,154 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Vendas, faturamento e saúde do estoque.</p>
+    </div>
+    <a class="btn" routerLink="/reports/commissions">Ver comissões</a>
+  </header>
+
+  <div class="card">
+    <app-period-filter [(period)]="period" />
+  </div>
+
+  @if (errorMessage(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  }
+
+  @if (sales(); as report) {
+    <div class="stats">
+      <div class="stat">
+        <span>Faturamento</span>
+        <strong>{{ report.totals.revenueCents | cents }}</strong>
+      </div>
+      <div class="stat">
+        <span>Vendas concluídas</span>
+        <strong>{{ report.totals.salesCount }}</strong>
+      </div>
+      <div class="stat">
+        <span>Ticket médio</span>
+        <strong>{{ report.totals.averageTicketCents | cents }}</strong>
+      </div>
+      <div class="stat">
+        <span>Itens vendidos</span>
+        <strong>{{ report.totals.itemsSold }}</strong>
+      </div>
+      <div class="stat">
+        <span>Comissões a pagar</span>
+        <strong>{{ report.totals.commissionCents | cents }}</strong>
+      </div>
+      <div class="stat">
+        <span>Vendas canceladas</span>
+        <strong>{{ report.totals.cancelledCount }}</strong>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>
+          Faturamento diário
+          <small class="muted">
+            ({{ report.period.from | date: 'dd/MM' : 'UTC' }} a {{ report.period.to | date: 'dd/MM' : 'UTC' }})
+          </small>
+        </h2>
+        <app-daily-sales-chart [data]="report.daily" />
+      </div>
+
+      <div class="card">
+        <h2>Produtos mais vendidos</h2>
+        @if (report.topProducts.length === 0) {
+          <p class="empty-state">Nenhuma venda no período.</p>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th class="text-right">Qtd.</th>
+                  <th class="text-right">Faturamento</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (product of report.topProducts; track product.productId) {
+                  <tr>
+                    <td>
+                      {{ product.productName }}
+                      <div class="muted"><code>{{ product.sku }}</code></div>
+                    </td>
+                    <td class="text-right">{{ product.quantity }}</td>
+                    <td class="text-right"><strong>{{ product.revenueCents | cents }}</strong></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (salesReport.isLoading()) {
+    <p class="empty-state">Carregando relatório de vendas...</p>
+  }
+
+  @if (stock(); as stock) {
+    <h2>Estoque</h2>
+    <div class="stats">
+      <div class="stat">
+        <span>Produtos ativos</span>
+        <strong>{{ stock.totals.totalProducts }}</strong>
+      </div>
+      <div class="stat">
+        <span>Unidades em estoque</span>
+        <strong>{{ stock.totals.totalUnits }}</strong>
+      </div>
+      <div class="stat">
+        <span>Valor em estoque (custo)</span>
+        <strong>{{ stock.totals.inventoryCostCents | cents }}</strong>
+      </div>
+      <div class="stat">
+        <span>Lucro potencial</span>
+        <strong>{{ stock.totals.potentialProfitCents | cents }}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Estoque baixo
+        <span class="badge badge-warning">{{ stock.totals.lowStockCount }}</span>
+      </h2>
+      @if (stock.lowStock.length === 0) {
+        <p class="empty-state">Nenhum produto abaixo do mínimo. 🎉</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th class="text-right">Estoque</th>
+                <th class="text-right">Mínimo</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of stock.lowStock; track product.id) {
+                <tr>
+                  <td><code>{{ product.sku }}</code></td>
+                  <td>{{ product.name }}</td>
+                  <td>{{ product.category }}</td>
+                  <td class="text-right">
+                    <span class="badge" [class.badge-danger]="product.stockQuantity === 0" [class.badge-warning]="product.stockQuantity > 0">
+                      {{ product.stockQuantity }}
+                    </span>
+                  </td>
+                  <td class="text-right">{{ product.minStock }}</td>
+                  <td><a class="btn btn-sm" [routerLink]="['/products', product.id, 'stock']">Repor</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+</section>
