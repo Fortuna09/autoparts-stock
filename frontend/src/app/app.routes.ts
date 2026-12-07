@@ -31,6 +31,10 @@ export const routes: Routes = [
         pathMatch: 'full',
         redirectTo: () => (inject(AuthService).isAdmin() ? 'dashboard' : 'products'),
       },
+      {
+        path: 'products',
+        loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

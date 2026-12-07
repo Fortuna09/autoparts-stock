@@ -1,0 +1,117 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Produtos</h1>
+      <p>Catálogo de peças e níveis de estoque.</p>
+    </div>
+    @if (auth.isAdmin()) {
+      <a class="btn btn-primary" routerLink="/products/new">Novo produto</a>
+    }
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="field">
+        <label for="search">Buscar</label>
+        <input id="search" type="search" placeholder="Nome, SKU ou marca" [formField]="filtersForm.search" />
+      </div>
+      <div class="field">
+        <label for="category">Categoria</label>
+        <select id="category" [formField]="filtersForm.category">
+          <option value="">Todas</option>
+          @if (categories.hasValue()) {
+            @for (category of categories.value(); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          }
+        </select>
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" [formField]="filtersForm.lowStock" />
+        Somente estoque baixo
+      </label>
+      @if (auth.isAdmin()) {
+        <label class="checkbox">
+          <input type="checkbox" [formField]="filtersForm.includeInactive" />
+          Incluir inativos
+        </label>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    @if (errorMessage(); as message) {
+      <div class="alert alert-error">{{ message }}</div>
+    } @else if (productsResource.isLoading() && !productsResource.hasValue()) {
+      <p class="empty-state">Carregando produtos...</p>
+    } @else if (productsResource.value(); as result) {
+      @if (result.items.length === 0) {
+        <p class="empty-state">Nenhum produto encontrado com esses filtros.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th class="text-right">Preço</th>
+                @if (auth.isAdmin()) {
+                  <th class="text-right">Custo</th>
+                }
+                <th class="text-right">Estoque</th>
+                <th>Status</th>
+                @if (auth.isAdmin()) {
+                  <th></th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of result.items; track product.id) {
+                <tr>
+                  <td><code>{{ product.sku }}</code></td>
+                  <td>
+                    <strong>{{ product.name }}</strong>
+                    <div class="muted">{{ product.brand ?? '—' }}</div>
+                  </td>
+                  <td>{{ product.category }}</td>
+                  <td class="text-right">{{ product.priceCents | cents }}</td>
+                  @if (auth.isAdmin()) {
+                    <td class="text-right muted">{{ product.costCents | cents }}</td>
+                  }
+                  <td class="text-right">
+                    <span class="badge" [class.badge-warning]="product.lowStock" [class.badge-success]="!product.lowStock">
+                      {{ product.stockQuantity }} un.
+                    </span>
+                    <div class="muted">mín. {{ product.minStock }}</div>
+                  </td>
+                  <td>
+                    @if (product.active) {
+                      <span class="badge badge-success">Ativo</span>
+                    } @else {
+                      <span class="badge">Inativo</span>
+                    }
+                  </td>
+                  @if (auth.isAdmin()) {
+                    <td>
+                      <div class="actions">
+                        <a class="btn btn-sm" [routerLink]="['/products', product.id, 'edit']">Editar</a>
+                        <a class="btn btn-sm" [routerLink]="['/products', product.id, 'stock']">Estoque</a>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="result.page"
+          [totalPages]="result.totalPages"
+          [total]="result.total"
+          (pageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+</section>

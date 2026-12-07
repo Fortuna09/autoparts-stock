@@ -1,0 +1,106 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ isEdit() ? 'Editar produto' : 'Novo produto' }}</h1>
+      <p>
+        @if (isEdit()) {
+          O estoque não é alterado aqui — use a tela de movimentações.
+        } @else {
+          O estoque inicial gera automaticamente uma movimentação de entrada.
+        }
+      </p>
+    </div>
+    <a class="btn" routerLink="/products">Voltar</a>
+  </header>
+
+  @if (loadError(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  } @else if (isEdit() && productResource.isLoading()) {
+    <p class="empty-state">Carregando produto...</p>
+  } @else {
+    <form class="card" [formRoot]="productForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="sku">SKU</label>
+          <input id="sku" [formField]="productForm.sku" placeholder="RODA-ARO18-BK" />
+          <app-field-errors [state]="productForm.sku()" />
+        </div>
+
+        <div class="field">
+          <label for="name">Nome</label>
+          <input id="name" [formField]="productForm.name" />
+          <app-field-errors [state]="productForm.name()" />
+        </div>
+
+        <div class="field">
+          <label for="category">Categoria</label>
+          <input id="category" list="category-options" [formField]="productForm.category" />
+          <datalist id="category-options">
+            @if (categories.hasValue()) {
+              @for (category of categories.value(); track category) {
+                <option [value]="category"></option>
+              }
+            }
+          </datalist>
+          <app-field-errors [state]="productForm.category()" />
+        </div>
+
+        <div class="field">
+          <label for="brand">Marca</label>
+          <input id="brand" [formField]="productForm.brand" />
+        </div>
+
+        <div class="field">
+          <label for="price">Preço de venda (R$)</label>
+          <input id="price" type="number" step="0.01" [formField]="productForm.price" />
+          <app-field-errors [state]="productForm.price()" />
+        </div>
+
+        <div class="field">
+          <label for="cost">Custo (R$)</label>
+          <input id="cost" type="number" step="0.01" [formField]="productForm.cost" />
+          <app-field-errors [state]="productForm.cost()" />
+        </div>
+
+        <div class="field">
+          <label for="minStock">Estoque mínimo</label>
+          <input id="minStock" type="number" step="1" [formField]="productForm.minStock" />
+          <span class="hint">Abaixo disso o produto aparece como "estoque baixo".</span>
+          <app-field-errors [state]="productForm.minStock()" />
+        </div>
+
+        @if (!productForm.initialStock().hidden()) {
+          <div class="field">
+            <label for="initialStock">Estoque inicial</label>
+            <input id="initialStock" type="number" step="1" [formField]="productForm.initialStock" />
+            <app-field-errors [state]="productForm.initialStock()" />
+          </div>
+        }
+
+        <div class="field field-full">
+          <label for="description">Descrição</label>
+          <textarea id="description" rows="3" [formField]="productForm.description"></textarea>
+          <app-field-errors [state]="productForm.description()" />
+        </div>
+
+        @if (!productForm.active().hidden()) {
+          <label class="checkbox field-full">
+            <input type="checkbox" [formField]="productForm.active" />
+            Produto ativo (disponível para venda)
+          </label>
+        }
+      </div>
+
+      @for (error of productForm().errors(); track error.kind) {
+        <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>
+      }
+
+      <div class="actions" style="margin-top: 1.25rem">
+        <button class="btn btn-primary" type="submit" [disabled]="productForm().submitting()">
+          {{ productForm().submitting() ? 'Salvando...' : 'Salvar produto' }}
+        </button>
+        <a class="btn" routerLink="/products">Cancelar</a>
+      </div>
+    </form>
+  }
+</section>
