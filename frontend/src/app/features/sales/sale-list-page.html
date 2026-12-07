@@ -1,0 +1,104 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ auth.isAdmin() ? 'Vendas' : 'Minhas vendas' }}</h1>
+      <p>
+        {{ auth.isAdmin() ? 'Todas as vendas da loja.' : 'Vendas registradas por você.' }}
+      </p>
+    </div>
+    <a class="btn btn-primary" routerLink="/sales/new">Nova venda</a>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="field">
+        <label for="from">De</label>
+        <input id="from" type="date" [formField]="filtersForm.from" />
+      </div>
+      <div class="field">
+        <label for="to">Até</label>
+        <input id="to" type="date" [formField]="filtersForm.to" />
+      </div>
+      <div class="field">
+        <label for="employeeId">Vendedor</label>
+        <select id="employeeId" [formField]="filtersForm.employeeId">
+          <option value="">Todos</option>
+          @if (sellers.hasValue()) {
+            @for (seller of sellers.value().items; track seller.id) {
+              <option [value]="seller.id">{{ seller.name }}</option>
+            }
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Status</label>
+        <select id="status" [formField]="filtersForm.status">
+          <option value="">Todos</option>
+          <option value="COMPLETED">Concluídas</option>
+          <option value="CANCELLED">Canceladas</option>
+        </select>
+      </div>
+      <button class="btn" type="button" (click)="clearFilters()">Limpar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    @if (errorMessage(); as message) {
+      <div class="alert alert-error">{{ message }}</div>
+    } @else if (salesResource.hasValue()) {
+      @let result = salesResource.value();
+      @if (result.items.length === 0) {
+        <p class="empty-state">Nenhuma venda encontrada.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Venda</th>
+                <th>Vendedor</th>
+                <th>Cliente</th>
+                <th class="text-right">Itens</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Comissão</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sale of result.items; track sale.id) {
+                <tr>
+                  <td>{{ sale.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+                  <td><code>#{{ sale.id.slice(0, 8) }}</code></td>
+                  <td>{{ sale.sellerName }}</td>
+                  <td class="muted">{{ sale.customerName ?? '—' }}</td>
+                  <td class="text-right">{{ sale.itemsCount }}</td>
+                  <td class="text-right"><strong>{{ sale.totalCents | cents }}</strong></td>
+                  <td class="text-right muted">{{ sale.commissionCents | cents }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge-success]="sale.status === 'COMPLETED'"
+                      [class.badge-danger]="sale.status === 'CANCELLED'"
+                    >
+                      {{ statusLabels[sale.status] }}
+                    </span>
+                  </td>
+                  <td><a class="btn btn-sm" [routerLink]="['/sales', sale.id]">Detalhes</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="result.page"
+          [totalPages]="result.totalPages"
+          [total]="result.total"
+          (pageChange)="page.set($event)"
+        />
+      }
+    } @else {
+      <p class="empty-state">Carregando vendas...</p>
+    }
+  </div>
+</section>
