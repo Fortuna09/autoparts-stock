@@ -1,0 +1,76 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Funcionários</h1>
+      <p>Vendedores e suas taxas de comissão.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/employees/new">Novo funcionário</a>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="field">
+        <label for="search">Buscar</label>
+        <input id="search" type="search" placeholder="Nome ou e-mail" [formField]="filtersForm.search" />
+      </div>
+      <label class="checkbox">
+        <input type="checkbox" [formField]="filtersForm.includeInactive" />
+        Incluir inativos
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    @if (errorMessage(); as message) {
+      <div class="alert alert-error">{{ message }}</div>
+    } @else if (employeesResource.hasValue()) {
+      @let result = employeesResource.value();
+      @if (result.items.length === 0) {
+        <p class="empty-state">Nenhum funcionário encontrado.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th class="text-right">Comissão</th>
+                <th>Admissão</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of result.items; track employee.id) {
+                <tr>
+                  <td><strong>{{ employee.name }}</strong></td>
+                  <td class="muted">{{ employee.email ?? '—' }}</td>
+                  <td class="text-right">{{ employee.commissionRate / 100 | percent: '1.0-2' }}</td>
+                  <td>{{ employee.hiredAt | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td>
+                    @if (employee.active) {
+                      <span class="badge badge-success">Ativo</span>
+                    } @else {
+                      <span class="badge">Inativo</span>
+                    }
+                  </td>
+                  <td>
+                    <a class="btn btn-sm" [routerLink]="['/employees', employee.id, 'edit']">Editar</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="result.page"
+          [totalPages]="result.totalPages"
+          [total]="result.total"
+          (pageChange)="page.set($event)"
+        />
+      }
+    } @else {
+      <p class="empty-state">Carregando funcionários...</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,61 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ isEdit() ? 'Editar funcionário' : 'Novo funcionário' }}</h1>
+      <p>Alterar a comissão vale apenas para vendas futuras — o histórico guarda a taxa da época.</p>
+    </div>
+    <a class="btn" routerLink="/employees">Voltar</a>
+  </header>
+
+  @if (loadError(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  } @else if (isEdit() && employeeResource.isLoading()) {
+    <p class="empty-state">Carregando...</p>
+  } @else {
+    <form class="card" [formRoot]="employeeForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="name">Nome</label>
+          <input id="name" [formField]="employeeForm.name" />
+          <app-field-errors [state]="employeeForm.name()" />
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail (opcional)</label>
+          <input id="email" type="email" [formField]="employeeForm.email" />
+          <app-field-errors [state]="employeeForm.email()" />
+        </div>
+
+        <div class="field">
+          <label for="commissionRate">Comissão (%)</label>
+          <input id="commissionRate" type="number" step="0.5" [formField]="employeeForm.commissionRate" />
+          <app-field-errors [state]="employeeForm.commissionRate()" />
+        </div>
+
+        <div class="field">
+          <label for="hiredAt">Data de admissão</label>
+          <input id="hiredAt" type="date" [formField]="employeeForm.hiredAt" />
+          <app-field-errors [state]="employeeForm.hiredAt()" />
+        </div>
+
+        @if (!employeeForm.active().hidden()) {
+          <label class="checkbox field-full">
+            <input type="checkbox" [formField]="employeeForm.active" />
+            Funcionário ativo (pode ser selecionado em novas vendas)
+          </label>
+        }
+      </div>
+
+      @for (error of employeeForm().errors(); track error.kind) {
+        <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>
+      }
+
+      <div class="actions" style="margin-top: 1.25rem">
+        <button class="btn btn-primary" type="submit" [disabled]="employeeForm().submitting()">
+          {{ employeeForm().submitting() ? 'Salvando...' : 'Salvar' }}
+        </button>
+        <a class="btn" routerLink="/employees">Cancelar</a>
+      </div>
+    </form>
+  }
+</section>

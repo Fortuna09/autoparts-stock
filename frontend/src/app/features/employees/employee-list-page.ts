@@ -1,0 +1,34 @@
+import { DatePipe, PercentPipe } from '@angular/common';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { debounce, form, FormField } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
+import { getErrorMessage } from '../../core/api/api-error';
+import { Pagination } from '../../shared/pagination';
+import type { EmployeeFilters } from './employee.models';
+import { EmployeesService } from './employees.service';
+
+type FilterModel = Pick<EmployeeFilters, 'search' | 'includeInactive'>;
+
+@Component({
+  selector: 'app-employee-list-page',
+  imports: [FormField, RouterLink, Pagination, DatePipe, PercentPipe],
+  templateUrl: './employee-list-page.html',
+})
+export class EmployeeListPage {
+  private readonly employees = inject(EmployeesService);
+
+  protected readonly filters = signal<FilterModel>({ search: '', includeInactive: false });
+  protected readonly filtersForm = form(this.filters, (path) => debounce(path.search, 350));
+  protected readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
+
+  protected readonly employeesResource = this.employees.listResource(() => ({
+    ...this.filters(),
+    page: this.page(),
+    pageSize: 15,
+  }));
+
+  protected readonly errorMessage = computed(() => {
+    const error = this.employeesResource.error();
+    return error ? getErrorMessage(error) : null;
+  });
+}

@@ -35,6 +35,11 @@ export const routes: Routes = [
         path: 'products',
         loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
       },
+      {
+        path: 'employees',
+        canActivate: [adminGuard],
+        loadChildren: () => import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
