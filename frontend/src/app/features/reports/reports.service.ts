@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { API_URL, type Period } from '../../core/api/api.models';
+import { API_URL, type Period } from '@core/api/api.models';
 import type { CommissionReport, SalesReport, StockReport } from './report.models';
 
 @Injectable({ providedIn: 'root' })

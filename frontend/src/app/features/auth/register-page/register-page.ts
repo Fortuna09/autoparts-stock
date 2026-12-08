@@ -11,11 +11,11 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { toServerError } from '../../core/api/api-error';
-import type { RegisterPayload } from '../../core/auth/auth.models';
-import { AuthService } from '../../core/auth/auth.service';
-import { FieldErrors } from '../../shared/field-errors';
-import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '../../shared/validation';
+import { toServerError } from '@core/api/api-error';
+import type { RegisterPayload } from '@core/auth/auth.models';
+import { AuthService } from '@core/auth/auth.service';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/utils/validation';
 
 /** Modelo do FORMULÁRIO (tem confirmação de senha), diferente do payload enviado à API. */
 interface RegisterFormModel extends RegisterPayload {
@@ -26,7 +26,7 @@ interface RegisterFormModel extends RegisterPayload {
   selector: 'app-register-page',
   imports: [FormField, FormRoot, FieldErrors, RouterLink],
   templateUrl: './register-page.html',
-  styleUrl: './auth-page.css',
+  styleUrl: '../auth-page.css',
 })
 export class RegisterPage {
   private readonly auth = inject(AuthService);

@@ -12,8 +12,8 @@ import {
 import { provideSignalFormsConfig } from '@angular/forms/signals';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
-import { authInterceptor } from './core/auth/auth.interceptor';
-import { AuthService } from './core/auth/auth.service';
+import { authInterceptor } from '@core/auth/auth.interceptor';
+import { AuthService } from '@core/auth/auth.service';
 
 registerLocaleData(localePt);
 

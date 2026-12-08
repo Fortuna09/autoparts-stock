@@ -1,0 +1,5 @@
+@if (visible()) {
+  @for (error of state().errors(); track error.kind) {
+    <small class="field-error">{{ error.message ?? 'Valor inválido.' }}</small>
+  }
+}

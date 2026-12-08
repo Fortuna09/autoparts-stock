@@ -1,8 +1,8 @@
 import { Component, linkedSignal, model } from '@angular/core';
 import { form, FormField, FormRoot, required, validate } from '@angular/forms/signals';
-import type { Period } from '../core/api/api.models';
-import { FieldErrors } from './field-errors';
-import { currentMonth, lastDays } from './period';
+import type { Period } from '@core/api/api.models';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { currentMonth, lastDays } from '@shared/utils/period';
 
 /**
  * Filtro de período reutilizável com two-way binding: <app-period-filter [(period)]="period" />.
@@ -11,26 +11,7 @@ import { currentMonth, lastDays } from './period';
 @Component({
   selector: 'app-period-filter',
   imports: [FormField, FormRoot, FieldErrors],
-  template: `
-    <form class="toolbar" [formRoot]="periodForm">
-      <div class="field">
-        <label for="period-from">De</label>
-        <input id="period-from" type="date" [formField]="periodForm.from" />
-        <app-field-errors [state]="periodForm.from()" />
-      </div>
-      <div class="field">
-        <label for="period-to">Até</label>
-        <input id="period-to" type="date" [formField]="periodForm.to" />
-        <app-field-errors [state]="periodForm.to()" />
-      </div>
-      <button class="btn btn-primary" type="submit">Aplicar</button>
-      <div class="actions">
-        <button class="btn btn-sm" type="button" (click)="period.set(presets.last7)">7 dias</button>
-        <button class="btn btn-sm" type="button" (click)="period.set(presets.last30)">30 dias</button>
-        <button class="btn btn-sm" type="button" (click)="period.set(presets.month)">Este mês</button>
-      </div>
-    </form>
-  `,
+  templateUrl: './period-filter.html',
 })
 export class PeriodFilter {
   readonly period = model.required<Period>();

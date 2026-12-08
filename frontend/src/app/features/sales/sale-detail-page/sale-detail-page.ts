@@ -2,12 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage, toServerError } from '../../core/api/api-error';
-import { AuthService } from '../../core/auth/auth.service';
-import { CentsPipe } from '../../shared/cents.pipe';
-import { FieldErrors } from '../../shared/field-errors';
-import { SALE_STATUS_LABELS } from './sale.models';
-import { SalesService } from './sales.service';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { AuthService } from '@core/auth/auth.service';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { SALE_STATUS_LABELS } from '../sale.models';
+import { SalesService } from '../sales.service';
 
 @Component({
   selector: 'app-sale-detail-page',

@@ -1,8 +1,8 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { API_URL, type Page, type PageQuery } from '../../core/api/api.models';
-import { toQueryParams } from '../../core/api/query-params';
+import { API_URL, type Page, type PageQuery } from '@core/api/api.models';
+import { toQueryParams } from '@core/api/query-params';
 import type {
   CreateProductPayload,
   Product,

@@ -14,18 +14,8 @@ export interface FieldStateLike {
  */
 @Component({
   selector: 'app-field-errors',
-  template: `
-    @if (visible()) {
-      @for (error of state().errors(); track error.kind) {
-        <small class="field-error">{{ error.message ?? 'Valor inválido.' }}</small>
-      }
-    }
-  `,
-  styles: `
-    :host {
-      display: contents;
-    }
-  `,
+  templateUrl: './field-errors.html',
+  styleUrl: './field-errors.css',
 })
 export class FieldErrors {
   readonly state = input.required<FieldStateLike>();

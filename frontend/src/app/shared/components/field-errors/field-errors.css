@@ -1,0 +1,4 @@
+/* O componente não cria caixa própria: as mensagens se comportam como filhas diretas do .field. */
+:host {
+  display: contents;
+}
