@@ -1,0 +1,50 @@
+<header class="page-header">
+  <div>
+    <h1>Meus pedidos</h1>
+    <p>Compras feitas aqui na loja online e no balcão da loja física.</p>
+  </div>
+</header>
+
+@if (errorMessage(); as message) {
+  <div class="alert alert-error">{{ message }}</div>
+} @else if (orders.hasValue()) {
+  @let result = orders.value();
+  @if (result.items.length === 0) {
+    <div class="card empty">
+      <p>Você ainda não fez nenhum pedido.</p>
+      <a class="btn btn-primary" routerLink="/store">Começar a comprar</a>
+    </div>
+  } @else {
+    <ul class="orders">
+      @for (order of result.items; track order.id) {
+        <li>
+          <a class="order" [routerLink]="['/store/orders', order.id]">
+            <div class="main">
+              <strong>Pedido #{{ order.id.slice(0, 8) }}</strong>
+              <span class="muted">
+                {{ order.createdAt | date: "dd/MM/yyyy 'às' HH:mm" }} · {{ order.itemsCount }} item(ns) ·
+                {{ channelLabels[order.channel] }}
+              </span>
+            </div>
+            <span
+              class="badge"
+              [class.badge-success]="order.status === 'COMPLETED'"
+              [class.badge-danger]="order.status === 'CANCELLED'"
+            >
+              {{ statusLabels[order.status] }}
+            </span>
+            <strong class="total">{{ order.totalCents | cents }}</strong>
+          </a>
+        </li>
+      }
+    </ul>
+    <app-pagination
+      [page]="result.page"
+      [totalPages]="result.totalPages"
+      [total]="result.total"
+      (pageChange)="page.set($event)"
+    />
+  }
+} @else {
+  <p class="empty-state">Carregando pedidos...</p>
+}

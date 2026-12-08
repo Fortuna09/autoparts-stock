@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.confirmation strong {
+  margin-right: 0.25rem;
+}
+
+.sku {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.total strong {
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+.status {
+  margin-top: 0.5rem;
+}

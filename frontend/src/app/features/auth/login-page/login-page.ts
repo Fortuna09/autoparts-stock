@@ -37,8 +37,8 @@ export class LoginPage {
       submission: {
         action: async (field) => {
           try {
-            await this.auth.login(field().value());
-            await this.router.navigateByUrl(this.safeReturnUrl());
+            const user = await this.auth.login(field().value());
+            await this.router.navigateByUrl(this.safeReturnUrl() ?? this.auth.homeUrl(user));
             return undefined;
           } catch (error) {
             // Erro da API vira erro do formulário (aparece em loginForm().errors()).
@@ -49,9 +49,12 @@ export class LoginPage {
     },
   );
 
-  /** Evita "open redirect": só aceita caminhos internos da aplicação. */
-  private safeReturnUrl(): string {
+  /**
+   * Evita "open redirect": só aceita caminhos internos da aplicação. Sem returnUrl, cada perfil
+   * vai para a própria página inicial (cliente para a loja, equipe para a gestão).
+   */
+  private safeReturnUrl(): string | null {
     const url = this.returnUrl();
-    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/';
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : null;
   }
 }

@@ -7,11 +7,22 @@ export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
   CANCELLED: 'Cancelada',
 };
 
+/** STORE: balcão (com vendedor e comissão). ONLINE: o cliente comprou na loja online. */
+export type SaleChannel = 'STORE' | 'ONLINE';
+
+export const SALE_CHANNEL_LABELS: Record<SaleChannel, string> = {
+  STORE: 'Balcão',
+  ONLINE: 'Loja online',
+};
+
 export interface SaleSummary {
   id: string;
-  employeeId: string;
-  sellerName: string;
+  channel: SaleChannel;
+  /** null nas vendas online. */
+  employeeId: string | null;
+  sellerName: string | null;
   createdBy: string;
+  customerId: string | null;
   customerName: string | null;
   status: SaleStatus;
   totalCents: number;
@@ -39,6 +50,8 @@ export interface SaleDetails extends SaleSummary {
 
 export interface CreateSalePayload {
   employeeId: string;
+  /** Conta do cliente; quando informada, o nome vem da conta. */
+  customerId: string | null;
   customerName: string | null;
   items: Array<{ productId: string; quantity: number }>;
 }
@@ -48,4 +61,5 @@ export interface SaleFilters extends PageQuery {
   to: string;
   employeeId: string;
   status: SaleStatus | '';
+  channel: SaleChannel | '';
 }

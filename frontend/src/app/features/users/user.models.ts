@@ -13,4 +13,5 @@ export interface UpdateUserPayload {
 
 export interface UserFilters extends PageQuery {
   search: string;
+  role: UserRole | '';
 }

@@ -1,12 +1,13 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard } from '@core/auth/auth.guards';
+import { adminGuard, authGuard, customerGuard, guestGuard, staffGuard } from '@core/auth/auth.guards';
 import { AuthService } from '@core/auth/auth.service';
 import { Shell } from '@core/layout/shell/shell';
 
 /**
- * Cada feature é carregada sob demanda (lazy loading): o bundle inicial fica pequeno e
- * cada área (estoque, vendas, relatórios) poderia, no futuro, virar um micro-frontend.
+ * Duas áreas com layouts diferentes, cada uma carregada sob demanda (lazy loading):
+ * - /store: loja online do CLIENTE (StoreShell, cabeçalho com carrinho);
+ * - o resto: gestão para a EQUIPE da loja (Shell, menu lateral) — admin e vendedor.
  */
 export const routes: Routes = [
   {
@@ -22,15 +23,21 @@ export const routes: Routes = [
     loadComponent: () => import('@features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
+    // Cada perfil tem a sua página inicial (cliente → loja, admin → dashboard, vendedor → produtos).
+    path: '',
+    pathMatch: 'full',
+    redirectTo: () => inject(AuthService).homeUrl(),
+  },
+  {
+    path: 'store',
+    canActivate: [authGuard, customerGuard],
+    loadChildren: () => import('@features/store/store.routes').then((m) => m.STORE_ROUTES),
+  },
+  {
     path: '',
     component: Shell,
-    canActivate: [authGuard],
+    canActivate: [authGuard, staffGuard],
     children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: () => (inject(AuthService).isAdmin() ? 'dashboard' : 'products'),
-      },
       {
         path: 'dashboard',
         canActivate: [adminGuard],
