@@ -3,7 +3,14 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '@core/api/api.models';
-import type { LoginCredentials, LoginResponse, RegisterPayload, User } from './auth.models';
+import {
+  STAFF_ROLES,
+  type ChangePasswordPayload,
+  type LoginCredentials,
+  type LoginResponse,
+  type RegisterPayload,
+  type User,
+} from './auth.models';
 
 /**
  * Estado de autenticação baseado em signals.
@@ -22,6 +29,12 @@ export class AuthService {
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
+  readonly isCustomer = computed(() => this.currentUser()?.role === 'CUSTOMER');
+  /** Admin ou vendedor: quem usa a área de gestão. */
+  readonly isStaff = computed(() => {
+    const role = this.currentUser()?.role;
+    return role !== undefined && STAFF_ROLES.includes(role);
+  });
 
   /** Executado na inicialização do app: se o cookie ainda for válido, a sessão é restaurada. */
   async restoreSession(): Promise<void> {
@@ -40,6 +53,19 @@ export class AuthService {
 
   register(payload: RegisterPayload): Promise<User> {
     return firstValueFrom(this.http.post<User>(`${this.baseUrl}/register`, payload));
+  }
+
+  async changePassword(payload: ChangePasswordPayload): Promise<User> {
+    const user = await firstValueFrom(this.http.patch<User>(`${this.baseUrl}/me/password`, payload));
+    this.currentUser.set(user);
+    return user;
+  }
+
+  /** Página inicial de cada perfil: cliente vai para a loja; equipe, para a gestão. */
+  homeUrl(user: User | null = this.currentUser()): string {
+    if (!user) return '/login';
+    if (user.role === 'CUSTOMER') return '/store';
+    return user.role === 'ADMIN' ? '/dashboard' : '/products';
   }
 
   async logout(): Promise<void> {

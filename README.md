@@ -44,8 +44,9 @@ npm start
 O `ng serve` usa um **proxy** (`frontend/proxy.conf.json`) que encaminha `/api` para `localhost:3333`,
 então front e API ficam na mesma origem e o cookie de sessão funciona sem configuração extra.
 
-**Usuários de demonstração:** criados pelo seed a partir das variáveis `SEED_ADMIN_*` e
-`SEED_STANDARD_*` do `backend/.env` (veja os valores padrão em `backend/.env.example`).
+**Usuários de demonstração:** criados pelo seed a partir das variáveis `SEED_ADMIN_*`,
+`SEED_SELLER_*` e `SEED_CUSTOMER_*` do `backend/.env` (veja os valores padrão em `backend/.env.example`).
+O cliente de demonstração já tem alguns pedidos online em "Meus pedidos".
 Troque-os em qualquer ambiente que não seja a sua máquina.
 
 ### Scripts úteis
@@ -66,19 +67,32 @@ Troque-os em qualquer ambiente que não seja a sua máquina.
 
 ## Perfis e permissões
 
-| Funcionalidade                                    | Padrão (`STANDARD`) | Admin (`ADMIN`) |
-| ------------------------------------------------- | :-----------------: | :-------------: |
-| Consultar produtos e estoque                      | ✅ (sem custo)       | ✅ (com custo)   |
-| Registrar venda                                   | ✅                  | ✅              |
-| Ver vendas                                        | só as próprias      | todas           |
-| Cancelar venda (estorna estoque)                  | ❌                  | ✅              |
-| Cadastrar/editar produtos, entradas e saídas      | ❌                  | ✅              |
-| Cadastrar funcionários e taxas de comissão        | ❌                  | ✅              |
-| Dashboard, relatório de vendas, estoque, comissões | ❌                  | ✅              |
-| Gerenciar usuários e perfis                       | ❌                  | ✅              |
+São três perfis, com áreas separadas no front: a **gestão** (menu lateral) para a equipe e a
+**loja online** (`/store`) para o cliente.
 
-O cadastro público (`/register`) **sempre** cria usuário `STANDARD` — o perfil nunca vem do cliente.
-Pode ser desligado com `ALLOW_PUBLIC_SIGNUP=false`.
+| Funcionalidade                                     | Cliente (`CUSTOMER`) | Vendedor (`SELLER`) | Admin (`ADMIN`) |
+| -------------------------------------------------- | :------------------: | :-----------------: | :-------------: |
+| Loja online: catálogo, carrinho e checkout         | ✅                   | ❌                  | ❌              |
+| Meus pedidos (online + balcão vinculados à conta)  | ✅                   | ❌                  | ❌              |
+| Trocar a própria senha                             | ✅                   | ✅                  | ✅              |
+| Consultar produtos e estoque                       | ❌                   | ✅ (sem custo)       | ✅ (com custo)   |
+| Registrar venda de balcão                          | ❌                   | ✅                  | ✅              |
+| Cadastrar cliente na hora da venda (senha temporária) | ❌                | ✅                  | ✅              |
+| Ver vendas                                         | ❌                   | só as próprias      | todas           |
+| Cancelar venda (estorna estoque)                   | ❌                   | ❌                  | ✅              |
+| Cadastrar/editar produtos, entradas e saídas       | ❌                   | ❌                  | ✅              |
+| Cadastrar funcionários e taxas de comissão         | ❌                   | ❌                  | ✅              |
+| Dashboard, relatório de vendas, estoque, comissões | ❌                   | ❌                  | ✅              |
+| Cadastrar vendedores e gerenciar usuários          | ❌                   | ❌                  | ✅              |
+
+- O cadastro público (`/register`) **sempre** cria conta de `CUSTOMER` — o perfil nunca vem do
+  cliente. Pode ser desligado com `ALLOW_PUBLIC_SIGNUP=false`. Vendedores só são criados pelo admin.
+- **Cliente cadastrado no balcão:** o vendedor informa nome e e-mail na tela de venda; a API gera
+  uma senha temporária, mostrada uma única vez, e marca a conta com `mustChangePassword`. O cliente
+  entra na loja com ela e é convidado a trocá-la em *Minha conta*.
+- **Compra online = venda real:** o checkout gera uma venda com canal `ONLINE`, com a mesma baixa de
+  estoque transacional do balcão, mas sem vendedor e sem comissão (garantido também por `CHECK` no banco).
+  O preço é sempre o do cadastro, nunca o do carrinho do navegador.
 
 **Funcionários × usuários:** *usuário* é quem acessa o sistema; *funcionário* é o vendedor que recebe
 comissão. Toda venda registra os dois: quem lançou (`created_by`) e quem vendeu (`employee_id`).
@@ -197,14 +211,25 @@ src/app/
 │   ├── pipes/               # cents.pipe.ts
 │   └── utils/               # money, period, validation
 └── features/                # uma pasta por domínio, carregada sob demanda (lazy loading)
-    └── sales/
-        ├── sale-list-page/      # sale-list-page.ts · .html
-        ├── sale-form-page/      # sale-form-page.ts · .html · .css
-        ├── sale-detail-page/
-        ├── sale.models.ts       # contratos da API do domínio
-        ├── sales.service.ts
-        └── sales.routes.ts
+    ├── sales/
+    │   ├── sale-list-page/      # sale-list-page.ts · .html
+    │   ├── sale-form-page/      # sale-form-page.ts · .html · .css
+    │   ├── sale-detail-page/
+    │   ├── sale.models.ts       # contratos da API do domínio
+    │   ├── sales.service.ts
+    │   └── sales.routes.ts
+    ├── customers/
+    │   └── customer-picker/     # busca/cadastro de cliente na tela de venda
+    └── store/                   # loja online do cliente (layout próprio)
+        ├── store-shell/         # cabeçalho com carrinho e aviso de senha temporária
+        ├── catalog-page/  product-card/  cart-page/
+        ├── orders-page/  order-detail-page/  account-page/
+        ├── cart.service.ts      # carrinho em signals, salvo por usuário no localStorage
+        └── store.routes.ts
 ```
+
+- **Duas áreas, dois layouts:** `Shell` (gestão, guard `staffGuard`) e `StoreShell` (loja, guard
+  `customerGuard`). A rota `/` manda cada perfil para a sua página inicial (`AuthService.homeUrl()`).
 
 - **Um componente = uma pasta** com `.ts`, `.html`, `.css` (quando há estilos) e `.spec.ts` lado a
   lado — nada de `template`/`styles` inline. Models, service e rotas ficam na raiz da feature.
@@ -227,14 +252,18 @@ src/app/
 
 | Método | Rota                                   | Acesso   |
 | ------ | -------------------------------------- | -------- |
-| POST   | `/api/auth/register` · `/login` · `/logout` | público |
+| POST   | `/api/auth/register` · `/login` · `/logout` | público (register cria `CUSTOMER`) |
 | GET    | `/api/auth/me`                         | logado   |
-| GET    | `/api/products` · `/categories` · `/:id` | logado |
+| PATCH  | `/api/auth/me/password`                | logado   |
+| GET    | `/api/store/products` · `/categories` · `/:id` | logado (catálogo sem custo/saldo) |
+| GET/POST | `/api/store/orders` · `/api/store/orders/:id` | cliente (só os próprios pedidos) |
+| GET/POST | `/api/customers`                     | admin, vendedor (POST devolve a senha temporária) |
+| GET    | `/api/products` · `/categories` · `/:id` | admin, vendedor |
 | POST/PUT | `/api/products` · `/api/products/:id` | admin   |
 | GET/POST | `/api/products/:id/stock-movements`  | admin    |
-| GET    | `/api/employees` · `/:id`              | logado   |
+| GET    | `/api/employees` · `/:id`              | admin, vendedor |
 | POST/PUT | `/api/employees` · `/:id`            | admin    |
-| GET/POST | `/api/sales` · `/api/sales/:id`      | logado (padrão vê só as próprias) |
+| GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vê só as próprias) |
 | POST   | `/api/sales/:id/cancel`                | admin    |
 | GET    | `/api/reports/sales` · `/commissions` · `/stock` (`?from=YYYY-MM-DD&to=...`) | admin |
 | GET/POST/PATCH | `/api/users` · `/api/users/:id`  | admin    |

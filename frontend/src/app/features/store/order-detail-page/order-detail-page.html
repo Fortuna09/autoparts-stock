@@ -1,0 +1,67 @@
+<header class="page-header">
+  <div>
+    <h1>Pedido <code>#{{ id().slice(0, 8) }}</code></h1>
+    @if (order(); as order) {
+      <p>{{ order.createdAt | date: "dd/MM/yyyy 'às' HH:mm" }} · {{ channelLabels[order.channel] }}</p>
+    }
+  </div>
+  <a class="btn" routerLink="/store/orders">Meus pedidos</a>
+</header>
+
+@if (placed()) {
+  <div class="alert alert-success confirmation">
+    <strong>Compra confirmada!</strong> Seu pedido foi registrado e os itens já estão reservados para retirada
+    na loja.
+  </div>
+}
+
+@if (loadError(); as message) {
+  <div class="alert alert-error">{{ message }}</div>
+} @else if (order(); as order) {
+  @if (order.status === 'CANCELLED') {
+    <div class="alert alert-error">
+      Pedido cancelado em {{ order.cancelledAt | date: 'dd/MM/yyyy HH:mm' }}.
+    </div>
+  }
+
+  <div class="card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="text-right">Qtd.</th>
+            <th class="text-right">Preço unit.</th>
+            <th class="text-right">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of order.items; track item.productId) {
+            <tr>
+              <td>
+                <strong>{{ item.productName }}</strong>
+                <span class="muted sku"><code>{{ item.sku }}</code></span>
+              </td>
+              <td class="text-right">{{ item.quantity }}</td>
+              <td class="text-right">{{ item.unitPriceCents | cents }}</td>
+              <td class="text-right"><strong>{{ item.subtotalCents | cents }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="total">
+      <span>Total</span>
+      <strong>{{ order.totalCents | cents }}</strong>
+    </div>
+    <span
+      class="badge status"
+      [class.badge-success]="order.status === 'COMPLETED'"
+      [class.badge-danger]="order.status === 'CANCELLED'"
+    >
+      {{ statusLabels[order.status] }}
+    </span>
+  </div>
+} @else {
+  <p class="empty-state">Carregando pedido...</p>
+}

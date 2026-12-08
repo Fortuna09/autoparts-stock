@@ -1,0 +1,80 @@
+<header class="page-header">
+  <div>
+    <h1>Carrinho</h1>
+    <p>Revise os itens antes de finalizar a compra.</p>
+  </div>
+  <a class="btn" routerLink="/store">Continuar comprando</a>
+</header>
+
+@if (cart.isEmpty()) {
+  <div class="card empty">
+    <p>Seu carrinho está vazio.</p>
+    <a class="btn btn-primary" routerLink="/store">Ver produtos</a>
+  </div>
+} @else {
+  <div class="layout">
+    <div class="card lines">
+      @for (line of cart.lines(); track line.productId) {
+        <div class="line">
+          <div class="info">
+            <strong>{{ line.name }}</strong>
+            <span class="muted"><code>{{ line.sku }}</code> · {{ line.priceCents | cents }} cada</span>
+          </div>
+          <div class="qty">
+            <button
+              class="btn btn-sm"
+              type="button"
+              aria-label="Diminuir"
+              [disabled]="line.quantity <= 1"
+              (click)="cart.setQuantity(line.productId, line.quantity - 1)"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              min="1"
+              [max]="line.maxQuantity"
+              [value]="line.quantity"
+              [attr.aria-label]="'Quantidade de ' + line.name"
+              (change)="changeQuantity(line.productId, $any($event.target).value)"
+            />
+            <button
+              class="btn btn-sm"
+              type="button"
+              aria-label="Aumentar"
+              [disabled]="line.quantity >= line.maxQuantity"
+              (click)="cart.setQuantity(line.productId, line.quantity + 1)"
+            >
+              +
+            </button>
+          </div>
+          <strong class="subtotal">{{ line.priceCents * line.quantity | cents }}</strong>
+          <button class="btn btn-sm btn-danger" type="button" (click)="cart.remove(line.productId)">Remover</button>
+        </div>
+      }
+    </div>
+
+    <aside class="card summary">
+      <h2>Resumo do pedido</h2>
+      <dl>
+        <dt>Itens</dt>
+        <dd>{{ cart.itemsCount() }}</dd>
+        <dt>Frete</dt>
+        <dd>Retirada na loja</dd>
+      </dl>
+      <div class="total">
+        <span>Total</span>
+        <strong>{{ cart.totalCents() | cents }}</strong>
+      </div>
+
+      @if (error(); as message) {
+        <div class="alert alert-error" role="alert">{{ message }}</div>
+      }
+
+      <button class="btn btn-primary btn-block" type="button" [disabled]="placing()" (click)="checkout()">
+        {{ placing() ? 'Finalizando...' : 'Finalizar compra' }}
+      </button>
+      <p class="muted note">Preço e disponibilidade são confirmados no momento da finalização.</p>
+    </aside>
+  </div>
+}

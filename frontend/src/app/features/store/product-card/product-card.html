@@ -1,0 +1,30 @@
+@let item = product();
+<article class="product" [class.unavailable]="!item.available">
+  <div class="cover" [style.--tone]="tone()">
+    <span class="category">{{ item.category }}</span>
+    <span class="initials" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+  </div>
+
+  <div class="body">
+    <span class="brand">{{ item.brand ?? 'AutoParts' }} · <code>{{ item.sku }}</code></span>
+    <h3>{{ item.name }}</h3>
+    @if (item.description) {
+      <p class="description">{{ item.description }}</p>
+    }
+  </div>
+
+  <footer class="footer">
+    <strong class="price">{{ item.priceCents | cents }}</strong>
+    @if (!item.available) {
+      <span class="badge badge-danger">Esgotado</span>
+    } @else {
+      <button class="btn btn-primary btn-sm" type="button" [disabled]="reachedLimit()" (click)="addToCart.emit(item)">
+        @if (inCart() > 0) {
+          {{ reachedLimit() ? 'Limite no carrinho' : 'Adicionar mais (' + inCart() + ')' }}
+        } @else {
+          Adicionar ao carrinho
+        }
+      </button>
+    }
+  </footer>
+</article>

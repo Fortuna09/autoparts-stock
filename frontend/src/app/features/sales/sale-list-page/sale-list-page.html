@@ -38,6 +38,16 @@
           <option value="CANCELLED">Canceladas</option>
         </select>
       </div>
+      @if (auth.isAdmin()) {
+        <div class="field">
+          <label for="channel">Canal</label>
+          <select id="channel" [formField]="filtersForm.channel">
+            <option value="">Todos</option>
+            <option value="STORE">Balcão</option>
+            <option value="ONLINE">Loja online</option>
+          </select>
+        </div>
+      }
       <button class="btn" type="button" (click)="clearFilters()">Limpar</button>
     </div>
   </div>
@@ -56,6 +66,7 @@
               <tr>
                 <th>Data</th>
                 <th>Venda</th>
+                <th>Canal</th>
                 <th>Vendedor</th>
                 <th>Cliente</th>
                 <th class="text-right">Itens</th>
@@ -70,7 +81,12 @@
                 <tr>
                   <td>{{ sale.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
                   <td><code>#{{ sale.id.slice(0, 8) }}</code></td>
-                  <td>{{ sale.sellerName }}</td>
+                  <td>
+                    <span class="badge" [class.badge-primary]="sale.channel === 'ONLINE'">
+                      {{ channelLabels[sale.channel] }}
+                    </span>
+                  </td>
+                  <td>{{ sale.sellerName ?? '—' }}</td>
                   <td class="muted">{{ sale.customerName ?? '—' }}</td>
                   <td class="text-right">{{ sale.itemsCount }}</td>
                   <td class="text-right"><strong>{{ sale.totalCents | cents }}</strong></td>

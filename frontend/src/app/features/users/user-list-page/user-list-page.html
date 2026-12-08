@@ -2,12 +2,15 @@
   <header class="page-header">
     <div>
       <h1>Usuários</h1>
-      <p>Controle de acesso: perfil Administrador vê relatórios e gerencia estoque, funcionários e usuários.</p>
+      <p>
+        Somente o administrador cadastra a equipe. Vendedores registram vendas e criam contas de clientes no
+        balcão; clientes acessam apenas a loja online.
+      </p>
     </div>
   </header>
 
   <form class="card" [formRoot]="userForm">
-    <h2>Novo usuário</h2>
+    <h2>Novo membro da equipe</h2>
     <div class="form-grid">
       <div class="field">
         <label for="new-name">Nome</label>
@@ -27,7 +30,7 @@
       <div class="field">
         <label for="new-role">Perfil</label>
         <select id="new-role" [formField]="userForm.role">
-          <option value="STANDARD">Padrão</option>
+          <option value="SELLER">Vendedor</option>
           <option value="ADMIN">Administrador</option>
         </select>
       </div>
@@ -51,6 +54,15 @@
       <div class="field">
         <label for="search">Buscar</label>
         <input id="search" type="search" placeholder="Nome ou e-mail" [formField]="filtersForm.search" />
+      </div>
+      <div class="field">
+        <label for="role-filter">Perfil</label>
+        <select id="role-filter" [formField]="filtersForm.role">
+          <option value="">Todos</option>
+          <option value="ADMIN">Administradores</option>
+          <option value="SELLER">Vendedores</option>
+          <option value="CUSTOMER">Clientes</option>
+        </select>
       </div>
     </div>
 
@@ -82,7 +94,16 @@
                 </td>
                 <td>{{ user.email }}</td>
                 <td>
-                  <span class="badge" [class.badge-primary]="user.role === 'ADMIN'">{{ roleLabels[user.role] }}</span>
+                  <span
+                    class="badge"
+                    [class.badge-primary]="user.role === 'ADMIN'"
+                    [class.badge-success]="user.role === 'SELLER'"
+                  >
+                    {{ roleLabels[user.role] }}
+                  </span>
+                  @if (user.mustChangePassword) {
+                    <span class="badge badge-warning" title="Ainda não trocou a senha temporária">senha temporária</span>
+                  }
                 </td>
                 <td>
                   @if (user.active) {
@@ -95,9 +116,11 @@
                 <td>
                   @if (!isSelf) {
                     <div class="actions">
-                      <button class="btn btn-sm" type="button" [disabled]="busyUserId() === user.id" (click)="toggleRole(user)">
-                        {{ user.role === 'ADMIN' ? 'Tornar padrão' : 'Tornar admin' }}
-                      </button>
+                      @if (user.role !== 'CUSTOMER') {
+                        <button class="btn btn-sm" type="button" [disabled]="busyUserId() === user.id" (click)="toggleRole(user)">
+                          {{ user.role === 'ADMIN' ? 'Tornar vendedor' : 'Tornar admin' }}
+                        </button>
+                      }
                       <button
                         class="btn btn-sm"
                         [class.btn-danger]="user.active"

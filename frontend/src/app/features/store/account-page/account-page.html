@@ -1,0 +1,72 @@
+<header class="page-header">
+  <div>
+    <h1>Minha conta</h1>
+    <p>Seus dados de acesso à loja online.</p>
+  </div>
+</header>
+
+<div class="layout">
+  @if (auth.user(); as user) {
+    <section class="card profile">
+      <span class="avatar" aria-hidden="true">{{ user.name.charAt(0) }}</span>
+      <h2>{{ user.name }}</h2>
+      <dl>
+        <dt>E-mail</dt>
+        <dd>{{ user.email }}</dd>
+        <dt>Cliente desde</dt>
+        <dd>{{ user.createdAt | date: 'dd/MM/yyyy' }}</dd>
+      </dl>
+    </section>
+  }
+
+  <form class="card" [formRoot]="passwordForm">
+    <h2>Alterar senha</h2>
+
+    @if (auth.user()?.mustChangePassword) {
+      <div class="alert alert-info">
+        Sua conta foi criada na loja com uma <strong>senha temporária</strong>. Informe-a em "Senha atual" e
+        escolha uma senha só sua.
+      </div>
+    }
+    @if (changed()) {
+      <div class="alert alert-success" role="status">Senha alterada com sucesso!</div>
+    }
+
+    <div class="fields">
+      <div class="field">
+        <label for="currentPassword">Senha atual</label>
+        <input
+          id="currentPassword"
+          type="password"
+          autocomplete="current-password"
+          [formField]="passwordForm.currentPassword"
+        />
+        <app-field-errors [state]="passwordForm.currentPassword()" />
+      </div>
+      <div class="field">
+        <label for="newPassword">Nova senha</label>
+        <input id="newPassword" type="password" autocomplete="new-password" [formField]="passwordForm.newPassword" />
+        <span class="hint">Mínimo de 8 caracteres, com letras e números.</span>
+        <app-field-errors [state]="passwordForm.newPassword()" />
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirmar nova senha</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          autocomplete="new-password"
+          [formField]="passwordForm.confirmPassword"
+        />
+        <app-field-errors [state]="passwordForm.confirmPassword()" />
+      </div>
+    </div>
+
+    @for (error of passwordForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert">{{ error.message }}</div>
+    }
+
+    <button class="btn btn-primary" type="submit" [disabled]="passwordForm().submitting()">
+      {{ passwordForm().submitting() ? 'Salvando...' : 'Salvar nova senha' }}
+    </button>
+  </form>
+</div>

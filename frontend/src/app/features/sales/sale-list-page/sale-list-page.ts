@@ -7,7 +7,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { Pagination } from '@shared/components/pagination/pagination';
 import { EmployeesService } from '@features/employees/employees.service';
-import { SALE_STATUS_LABELS, type SaleFilters } from '../sale.models';
+import { SALE_CHANNEL_LABELS, SALE_STATUS_LABELS, type SaleFilters } from '../sale.models';
 import { SalesService } from '../sales.service';
 
 type FilterModel = Omit<SaleFilters, 'page' | 'pageSize'>;
@@ -22,9 +22,10 @@ export class SaleListPage {
   protected readonly auth = inject(AuthService);
 
   protected readonly statusLabels = SALE_STATUS_LABELS;
+  protected readonly channelLabels = SALE_CHANNEL_LABELS;
   protected readonly sellers = inject(EmployeesService).activeSellersResource();
 
-  protected readonly filters = signal<FilterModel>({ from: '', to: '', employeeId: '', status: '' });
+  protected readonly filters = signal<FilterModel>(emptyFilters());
   protected readonly filtersForm = form(this.filters);
   protected readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
 
@@ -40,6 +41,10 @@ export class SaleListPage {
   });
 
   protected clearFilters(): void {
-    this.filters.set({ from: '', to: '', employeeId: '', status: '' });
+    this.filters.set(emptyFilters());
   }
+}
+
+function emptyFilters(): FilterModel {
+  return { from: '', to: '', employeeId: '', status: '', channel: '' };
 }
