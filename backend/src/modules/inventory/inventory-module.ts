@@ -3,12 +3,14 @@ import type { UnitOfWork } from '../../shared/application/ports/unit-of-work.js'
 import type { Database } from '../../shared/infra/database/database.js';
 import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
 import { InventoryFacade } from './application/inventory-facade.js';
+import { BrowseCatalogUseCase } from './application/use-cases/browse-catalog.js';
 import { CreateProductUseCase } from './application/use-cases/create-product.js';
 import { GetProductUseCase } from './application/use-cases/get-product.js';
 import { ListProductsUseCase } from './application/use-cases/list-products.js';
 import { ListStockMovementsUseCase } from './application/use-cases/list-stock-movements.js';
 import { RegisterStockMovementUseCase } from './application/use-cases/register-stock-movement.js';
 import { UpdateProductUseCase } from './application/use-cases/update-product.js';
+import { createCatalogRouter } from './infra/http/catalog-routes.js';
 import { createProductsRouter } from './infra/http/products-routes.js';
 import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
 import { PgStockMovementRepository } from './infra/persistence/pg-stock-movement-repository.js';
@@ -39,8 +41,13 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
     guards,
   });
 
+  const catalogRouter = createCatalogRouter({ browseCatalog: new BrowseCatalogUseCase(products), guards });
+
   return {
-    http: [{ basePath: '/products', router }],
+    http: [
+      { basePath: '/products', router },
+      { basePath: '/store/products', router: catalogRouter },
+    ],
     facade: new InventoryFacade(products, movements),
   };
 }

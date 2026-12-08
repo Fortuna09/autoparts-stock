@@ -9,6 +9,8 @@ export interface UserProps {
   passwordHash: string;
   role: UserRole;
   active: boolean;
+  /** Senha temporária (definida pelo balcão): o usuário deve trocá-la no próximo acesso. */
+  mustChangePassword: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +20,7 @@ export interface CreateUserProps {
   email: string;
   passwordHash: string;
   role: UserRole;
+  mustChangePassword?: boolean;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,6 +57,7 @@ export class User {
       passwordHash: input.passwordHash,
       role: input.role,
       active: true,
+      mustChangePassword: input.mustChangePassword ?? false,
       createdAt: now,
       updatedAt: now,
     });
@@ -69,11 +73,19 @@ export class User {
   get passwordHash() { return this.props.passwordHash; }
   get role() { return this.props.role; }
   get active() { return this.props.active; }
+  get mustChangePassword() { return this.props.mustChangePassword; }
   get createdAt() { return this.props.createdAt; }
   get updatedAt() { return this.props.updatedAt; }
 
   get isAdmin(): boolean {
     return this.props.role === 'ADMIN';
+  }
+
+  /** Troca a senha (já com hash) e encerra a pendência de senha temporária. */
+  changePassword(passwordHash: string): void {
+    this.props.passwordHash = passwordHash;
+    this.props.mustChangePassword = false;
+    this.touch();
   }
 
   rename(name: string): void {

@@ -6,7 +6,7 @@ import { getErrorMessage, toServerError } from '@core/api/api-error';
 import { AuthService } from '@core/auth/auth.service';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
-import { SALE_STATUS_LABELS } from '../sale.models';
+import { SALE_CHANNEL_LABELS, SALE_STATUS_LABELS } from '../sale.models';
 import { SalesService } from '../sales.service';
 
 @Component({
@@ -23,6 +23,7 @@ export class SaleDetailPage {
   readonly created = input<string>();
 
   protected readonly statusLabels = SALE_STATUS_LABELS;
+  protected readonly channelLabels = SALE_CHANNEL_LABELS;
   protected readonly saleResource = this.sales.saleResource(() => this.id());
   protected readonly sale = computed(() => (this.saleResource.hasValue() ? this.saleResource.value() : null));
   protected readonly loadError = computed(() => {

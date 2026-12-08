@@ -10,7 +10,7 @@ import { startTestApp, type TestApp } from './support/test-app.js';
 describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   let app: TestApp;
   let admin: ApiClient;
-  let standard: ApiClient;
+  let sellerUser: ApiClient;
   let seller: EmployeeDto;
   let product: ProductDto;
   /** Segundo produto com bastante estoque, para vendas com mais de um item. */
@@ -20,7 +20,7 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   beforeAll(async () => {
     app = await startTestApp();
     admin = await app.loginAsAdmin();
-    standard = await app.loginAsStandard();
+    sellerUser = await app.loginAsSeller();
 
     product = await createProduct('VENDA-TESTE-01', 5_000, 10);
     otherProduct = await createProduct('VENDA-TESTE-02', 1_999, 50);
@@ -60,10 +60,10 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
     });
 
     it('usuário padrão vê a lista de vendedores, mas não cadastra (403)', async () => {
-      const list = await standard.get<Page<EmployeeDto>>('/employees?search=Vendedora de Teste');
+      const list = await sellerUser.get<Page<EmployeeDto>>('/employees?search=Vendedora de Teste');
 
       expect(list.body.items.map((e) => e.id)).toEqual([seller.id]);
-      expect((await standard.post('/employees', { name: 'Intruso', commissionRate: 50 })).status).toBe(403);
+      expect((await sellerUser.post('/employees', { name: 'Intruso', commissionRate: 50 })).status).toBe(403);
     });
   });
 
@@ -202,37 +202,37 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   });
 
   describe('usuário padrão', () => {
-    let standardProfile: UserDto;
-    let standardSale: SaleDetailsDto;
+    let sellerProfile: UserDto;
+    let sellerSale: SaleDetailsDto;
 
     beforeAll(async () => {
-      standardProfile = (await standard.get<UserDto>('/auth/me')).body;
+      sellerProfile = (await sellerUser.get<UserDto>('/auth/me')).body;
     });
 
     it('registra venda em seu nome', async () => {
-      const response = await standard.post<SaleDetailsDto>('/sales', {
+      const response = await sellerUser.post<SaleDetailsDto>('/sales', {
         employeeId: seller.id,
         items: [{ productId: product.id, quantity: 1 }],
       });
 
       expect(response.status).toBe(201);
-      expect(response.body.createdBy).toBe(standardProfile.id);
-      standardSale = response.body;
+      expect(response.body.createdBy).toBe(sellerProfile.id);
+      sellerSale = response.body;
     });
 
     it('só enxerga as próprias vendas', async () => {
-      const response = await standard.get<Page<SaleSummaryDto>>('/sales?pageSize=100');
+      const response = await sellerUser.get<Page<SaleSummaryDto>>('/sales?pageSize=100');
 
       expect(response.body.items.length).toBeGreaterThan(0);
-      expect(response.body.items.every((s) => s.createdBy === standardProfile.id)).toBe(true);
+      expect(response.body.items.every((s) => s.createdBy === sellerProfile.id)).toBe(true);
     });
 
     it('venda de outro usuário responde 404 (não revela que existe)', async () => {
-      expect((await standard.get(`/sales/${sale.id}`)).status).toBe(404);
+      expect((await sellerUser.get(`/sales/${sale.id}`)).status).toBe(404);
     });
 
     it('não cancela venda, nem a própria (403)', async () => {
-      const response = await standard.post(`/sales/${standardSale.id}/cancel`, { reason: 'Quero cancelar' });
+      const response = await sellerUser.post(`/sales/${sellerSale.id}/cancel`, { reason: 'Quero cancelar' });
 
       expect(response.status).toBe(403);
     });

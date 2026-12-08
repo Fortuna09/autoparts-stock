@@ -184,10 +184,10 @@ describe('relatórios gerenciais', () => {
     });
 
     it('usuário padrão não acessa nenhum relatório (403)', async () => {
-      const standard = await app.loginAsStandard();
+      const sellerUser = await app.loginAsSeller();
 
       for (const path of ['/reports/sales', '/reports/commissions', '/reports/stock']) {
-        expect((await standard.get(path)).status).toBe(403);
+        expect((await sellerUser.get(path)).status).toBe(403);
       }
     });
   });

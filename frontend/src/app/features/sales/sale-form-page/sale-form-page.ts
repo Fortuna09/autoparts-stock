@@ -13,6 +13,8 @@ import { Router, RouterLink } from '@angular/router';
 import { toServerError } from '@core/api/api-error';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { CustomerPicker } from '@features/customers/customer-picker/customer-picker';
+import type { CustomerRef } from '@features/customers/customer.models';
 import { EmployeesService } from '@features/employees/employees.service';
 import type { Product } from '@features/inventory/product.models';
 import { ProductsService } from '@features/inventory/products.service';
@@ -33,7 +35,7 @@ const newItem = (): SaleItemModel => ({ productId: '', quantity: 1 });
 
 @Component({
   selector: 'app-sale-form-page',
-  imports: [FormField, FormRoot, FieldErrors, RouterLink, CentsPipe],
+  imports: [FormField, FormRoot, FieldErrors, RouterLink, CentsPipe, CustomerPicker],
   templateUrl: './sale-form-page.html',
   styleUrl: './sale-form-page.css',
 })
@@ -57,6 +59,9 @@ export class SaleFormPage {
   private readonly productById = computed(() => new Map(this.products().map((p) => [p.id, p])));
 
   protected readonly model = signal<SaleFormModel>({ employeeId: '', customerName: '', items: [newItem()] });
+
+  /** Conta do cliente (escolhida ou criada no CustomerPicker). Sem conta, vale o nome livre. */
+  protected readonly customer = signal<CustomerRef | null>(null);
 
   protected readonly saleForm = form(
     this.model,
@@ -95,10 +100,12 @@ export class SaleFormPage {
       submission: {
         action: async (field) => {
           const value = field().value();
+          const customer = this.customer();
           try {
             const sale = await this.sales.create({
               employeeId: value.employeeId,
-              customerName: value.customerName.trim() || null,
+              customerId: customer?.id ?? null,
+              customerName: customer ? null : value.customerName.trim() || null,
               items: value.items.map(({ productId, quantity }) => ({ productId, quantity })),
             });
             await this.router.navigate(['/sales', sale.id], { queryParams: { created: true } });

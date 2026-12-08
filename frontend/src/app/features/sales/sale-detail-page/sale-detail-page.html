@@ -33,8 +33,8 @@
         </strong>
       </div>
       <div class="stat">
-        <span>Vendedor</span>
-        <strong>{{ sale.sellerName }}</strong>
+        <span>{{ sale.channel === 'ONLINE' ? 'Canal' : 'Vendedor' }}</span>
+        <strong>{{ sale.sellerName ?? channelLabels[sale.channel] }}</strong>
       </div>
       <div class="stat">
         <span>Total</span>

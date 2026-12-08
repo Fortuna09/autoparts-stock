@@ -3,14 +3,16 @@ import { rateLimit } from 'express-rate-limit';
 import { ForbiddenError } from '../../../../shared/domain/errors.js';
 import { ACCESS_TOKEN_COOKIE, currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
 import type { AuthenticateUserUseCase } from '../../application/use-cases/authenticate-user.js';
+import type { ChangePasswordUseCase } from '../../application/use-cases/change-password.js';
 import type { GetUserProfileUseCase } from '../../application/use-cases/get-user-profile.js';
 import type { RegisterUserUseCase } from '../../application/use-cases/register-user.js';
-import { loginSchema, registerSchema } from './identity-schemas.js';
+import { changePasswordSchema, loginSchema, registerSchema } from './identity-schemas.js';
 
 export interface AuthRoutesDeps {
   registerUser: RegisterUserUseCase;
   authenticateUser: AuthenticateUserUseCase;
   getUserProfile: GetUserProfileUseCase;
+  changePassword: ChangePasswordUseCase;
   guards: AuthGuards;
   allowPublicSignup: boolean;
   secureCookies: boolean;
@@ -54,8 +56,9 @@ export function createAuthRouter(deps: AuthRoutesDeps): Router {
       throw new ForbiddenError('O cadastro público está desabilitado. Solicite acesso a um administrador.');
     }
     const input = registerSchema.parse(req.body);
-    // O perfil NUNCA vem do cliente: cadastro público sempre cria usuário STANDARD.
-    const user = await deps.registerUser.execute({ ...input, role: 'STANDARD' });
+    // O perfil NUNCA vem do cliente: cadastro público sempre cria uma conta de CLIENTE (loja online).
+    // Vendedores e administradores só são criados por um administrador.
+    const user = await deps.registerUser.execute({ ...input, role: 'CUSTOMER' });
     res.status(201).json(user);
   });
 
@@ -74,6 +77,12 @@ export function createAuthRouter(deps: AuthRoutesDeps): Router {
 
   router.get('/me', deps.guards.authenticate, async (req, res) => {
     res.json(await deps.getUserProfile.execute(currentUser(req).id));
+  });
+
+  // Mesmo limite do login: a senha atual é verificada aqui, então também é alvo de força bruta.
+  router.patch('/me/password', loginLimiter, deps.guards.authenticate, async (req, res) => {
+    const input = changePasswordSchema.parse(req.body);
+    res.json(await deps.changePassword.execute({ ...input, userId: currentUser(req).id }));
   });
 
   return router;

@@ -1,0 +1,62 @@
+<section class="hero">
+  <div>
+    <h1>Peças e acessórios para o seu carro</h1>
+    <p>Rodas, suspensão, iluminação e performance, com estoque conferido na hora da compra.</p>
+  </div>
+  <div class="search">
+    <label class="sr-only" for="store-search">Buscar produtos</label>
+    <input
+      id="store-search"
+      type="search"
+      placeholder="Buscar por nome, marca ou código"
+      [formField]="filtersForm.search"
+    />
+  </div>
+</section>
+
+<div class="chips" role="group" aria-label="Categorias">
+  <button type="button" class="chip" [class.active]="filters().category === ''" (click)="selectCategory('')">
+    Todas
+  </button>
+  @for (category of categories.value(); track category) {
+    <button
+      type="button"
+      class="chip"
+      [class.active]="filters().category === category"
+      (click)="selectCategory(category)"
+    >
+      {{ category }}
+    </button>
+  }
+</div>
+
+@if (lastAdded(); as name) {
+  <div class="added" role="status">
+    <span><strong>{{ name }}</strong> foi adicionado ao carrinho.</span>
+    <a class="btn btn-sm btn-primary" routerLink="/store/cart">Ver carrinho</a>
+  </div>
+}
+
+@if (errorMessage(); as message) {
+  <div class="alert alert-error">{{ message }}</div>
+} @else if (catalog.hasValue()) {
+  @let result = catalog.value();
+  @if (result.items.length === 0) {
+    <p class="empty-state">Nenhum produto encontrado para esta busca.</p>
+  } @else {
+    <p class="muted count">{{ result.total }} produto(s)</p>
+    <div class="grid-products">
+      @for (product of result.items; track product.id) {
+        <app-product-card [product]="product" [inCart]="cart.quantityOf(product.id)" (addToCart)="add($event)" />
+      }
+    </div>
+    <app-pagination
+      [page]="result.page"
+      [totalPages]="result.totalPages"
+      [total]="result.total"
+      (pageChange)="page.set($event)"
+    />
+  }
+} @else {
+  <p class="empty-state">Carregando produtos...</p>
+}

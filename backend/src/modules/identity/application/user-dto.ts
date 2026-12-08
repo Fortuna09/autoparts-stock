@@ -8,6 +8,7 @@ export interface UserDto {
   email: string;
   role: UserRole;
   active: boolean;
+  mustChangePassword: boolean;
   createdAt: string;
 }
 
@@ -18,6 +19,7 @@ export function toUserDto(user: User): UserDto {
     email: user.email,
     role: user.role,
     active: user.active,
+    mustChangePassword: user.mustChangePassword,
     createdAt: user.createdAt.toISOString(),
   };
 }

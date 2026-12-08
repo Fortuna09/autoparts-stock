@@ -11,7 +11,7 @@ import {
   required,
 } from '@angular/forms/signals';
 import { getErrorMessage, toServerError } from '@core/api/api-error';
-import { USER_ROLE_LABELS, type User } from '@core/auth/auth.models';
+import { USER_ROLE_LABELS, type User, type UserRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 import { Pagination } from '@shared/components/pagination/pagination';
@@ -19,7 +19,8 @@ import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/
 import type { CreateUserPayload } from '../user.models';
 import { UsersService } from '../users.service';
 
-const EMPTY_USER: CreateUserPayload = { name: '', email: '', password: '', role: 'STANDARD' };
+/** Só o admin cadastra a equipe; o perfil padrão do formulário é Vendedor. */
+const EMPTY_USER: CreateUserPayload = { name: '', email: '', password: '', role: 'SELLER' };
 
 @Component({
   selector: 'app-user-list-page',
@@ -31,7 +32,7 @@ export class UserListPage {
   protected readonly auth = inject(AuthService);
   protected readonly roleLabels = USER_ROLE_LABELS;
 
-  protected readonly filters = signal({ search: '' });
+  protected readonly filters = signal<{ search: string; role: UserRole | '' }>({ search: '', role: '' });
   protected readonly filtersForm = form(this.filters, (path) => debounce(path.search, 350));
   protected readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
 
@@ -78,8 +79,9 @@ export class UserListPage {
     },
   );
 
+  /** Promove/rebaixa dentro da equipe (Vendedor ⇄ Administrador). Clientes não entram nessa troca. */
   protected async toggleRole(user: User): Promise<void> {
-    await this.runUpdate(user, { role: user.role === 'ADMIN' ? 'STANDARD' : 'ADMIN' });
+    await this.runUpdate(user, { role: user.role === 'ADMIN' ? 'SELLER' : 'ADMIN' });
   }
 
   protected async toggleActive(user: User): Promise<void> {

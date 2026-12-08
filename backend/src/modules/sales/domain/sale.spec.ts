@@ -37,6 +37,21 @@ describe('Sale', () => {
     ).toThrow(/mais de uma vez/);
   });
 
+  it('pedido online não tem vendedor nem comissão e pertence ao cliente', () => {
+    const sale = Sale.createOnline({
+      customer: { id: 'cust-1', name: 'Joana' },
+      items: [item('a', 2, 10_000)],
+    });
+
+    expect(sale.channel).toBe('ONLINE');
+    expect(sale.employeeId).toBeNull();
+    expect(sale.sellerName).toBeNull();
+    expect(sale.commissionCents).toBe(0);
+    expect(sale.totalCents).toBe(20_000);
+    expect(sale.createdBy).toBe('cust-1');
+    expect(sale.customerId).toBe('cust-1');
+  });
+
   it('não permite cancelar duas vezes', () => {
     const sale = Sale.create({ seller, createdBy: 'u', items: [item('a', 1, 100)] });
     sale.cancel('admin', 'Cliente desistiu');

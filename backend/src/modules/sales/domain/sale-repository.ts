@@ -1,21 +1,26 @@
 import type { PageQuery } from '../../../shared/application/pagination.js';
-import type { Sale, SaleStatus } from './sale.js';
+import type { Sale, SaleChannel, SaleStatus } from './sale.js';
 
 export interface SaleListFilter extends PageQuery {
   from?: string;
   to?: string;
   employeeId?: string;
   status?: SaleStatus;
+  channel?: SaleChannel;
   /** Quando informado, restringe às vendas registradas por este usuário. */
   createdBy?: string;
+  /** Quando informado, restringe às compras deste cliente (ex.: "Meus pedidos" na loja). */
+  customerId?: string;
 }
 
 /** Modelo de leitura para listagens (sem carregar todos os itens). */
 export interface SaleSummary {
   id: string;
-  employeeId: string;
-  sellerName: string;
+  channel: SaleChannel;
+  employeeId: string | null;
+  sellerName: string | null;
   createdBy: string;
+  customerId: string | null;
   customerName: string | null;
   status: SaleStatus;
   totalCents: number;

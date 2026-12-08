@@ -1,0 +1,104 @@
+<div class="card picker">
+  <header class="picker-header">
+    <div>
+      <h2>Cliente</h2>
+      <p class="muted">Opcional. Vincule a venda à conta do cliente ou crie a conta agora.</p>
+    </div>
+  </header>
+
+  @if (temporaryPassword(); as password) {
+    <div class="temp-password" role="status">
+      <div>
+        <strong>Conta criada! Senha temporária do cliente:</strong>
+        <code>{{ password }}</code>
+        <p>
+          Passe esta senha ao cliente. Ela só aparece agora. No primeiro acesso à loja online ele será
+          convidado a trocá-la em <em>Minha conta</em>.
+        </p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-sm" type="button" (click)="copyPassword(password)">
+          {{ copied() ? 'Copiada!' : 'Copiar senha' }}
+        </button>
+        <button class="btn btn-sm" type="button" (click)="dismissPassword()">Já repassei</button>
+      </div>
+    </div>
+  }
+
+  @if (customer(); as selected) {
+    <div class="selected">
+      <span class="avatar" aria-hidden="true">{{ selected.name.charAt(0) }}</span>
+      <div>
+        <strong>{{ selected.name }}</strong>
+        <span class="muted">{{ selected.email }}</span>
+      </div>
+      <button class="btn btn-sm" type="button" (click)="clear()">Trocar cliente</button>
+    </div>
+  } @else {
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="mode() === 'search'" (click)="setMode('search')">
+        Buscar cliente
+      </button>
+      <button type="button" role="tab" [class.active]="mode() === 'create'" (click)="setMode('create')">
+        Cadastrar novo cliente
+      </button>
+    </div>
+
+    @if (mode() === 'search') {
+      <div class="field">
+        <label for="customer-search">Nome ou e-mail</label>
+        <input
+          id="customer-search"
+          autocomplete="off"
+          placeholder="Digite ao menos {{ minSearchLength }} letras"
+          [formField]="searchForm.term"
+        />
+      </div>
+
+      @if (results.isLoading()) {
+        <p class="muted">Buscando...</p>
+      } @else if (results.hasValue()) {
+        @if (results.value().items.length === 0) {
+          <p class="muted">
+            Nenhum cliente encontrado.
+            <button class="link" type="button" (click)="setMode('create')">Cadastrar agora</button>
+          </p>
+        } @else {
+          <ul class="results">
+            @for (user of results.value().items; track user.id) {
+              <li>
+                <button type="button" (click)="select(user)">
+                  <strong>{{ user.name }}</strong>
+                  <span class="muted">{{ user.email }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    } @else {
+      <form class="form-grid" [formRoot]="createForm">
+        <div class="field">
+          <label for="new-customer-name">Nome</label>
+          <input id="new-customer-name" [formField]="createForm.name" />
+          <app-field-errors [state]="createForm.name()" />
+        </div>
+        <div class="field">
+          <label for="new-customer-email">E-mail</label>
+          <input id="new-customer-email" type="email" [formField]="createForm.email" />
+          <app-field-errors [state]="createForm.email()" />
+        </div>
+
+        @for (error of createForm().errors(); track error.kind) {
+          <div class="alert alert-error field-full" role="alert">{{ error.message }}</div>
+        }
+
+        <div class="field-full">
+          <button class="btn btn-primary" type="submit" [disabled]="createForm().submitting()">
+            {{ createForm().submitting() ? 'Criando conta...' : 'Criar conta com senha temporária' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</div>
