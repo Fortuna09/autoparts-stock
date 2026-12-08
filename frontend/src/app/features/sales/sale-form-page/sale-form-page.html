@@ -7,6 +7,9 @@
     <a class="btn" routerLink="/sales">Ver vendas</a>
   </header>
 
+  <!-- Fora do <form> da venda: o cadastro de cliente tem o próprio formulário (forms não se aninham). -->
+  <app-customer-picker class="customer-section" [(customer)]="customer" />
+
   <form class="grid sale-layout" [formRoot]="saleForm">
     <div class="card">
       <h2>Dados da venda</h2>
@@ -23,11 +26,18 @@
           </select>
           <app-field-errors [state]="saleForm.employeeId()" />
         </div>
-        <div class="field">
-          <label for="customerName">Cliente (opcional)</label>
-          <input id="customerName" [formField]="saleForm.customerName" />
-          <app-field-errors [state]="saleForm.customerName()" />
-        </div>
+        @if (customer(); as selected) {
+          <div class="field">
+            <span class="field-label">Cliente</span>
+            <span class="linked-customer">{{ selected.name }} <span class="badge badge-primary">conta vinculada</span></span>
+          </div>
+        } @else {
+          <div class="field">
+            <label for="customerName">Nome do cliente sem conta (opcional)</label>
+            <input id="customerName" [formField]="saleForm.customerName" />
+            <app-field-errors [state]="saleForm.customerName()" />
+          </div>
+        }
       </div>
 
       <h2 style="margin-top: 1.5rem">Itens</h2>

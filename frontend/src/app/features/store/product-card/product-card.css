@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.product:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
+}
+
+.product.unavailable {
+  opacity: 0.7;
+}
+
+/* Capa ilustrativa (o catálogo não tem fotos): cor da categoria + inicial do produto. */
+.cover {
+  position: relative;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 80% 20%, rgb(255 255 255 / 0.25), transparent 45%),
+    linear-gradient(135deg, var(--tone), color-mix(in srgb, var(--tone) 60%, #111827));
+}
+
+.initials {
+  font-size: 3rem;
+  font-weight: 800;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.category {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 0.9rem 1rem 0.5rem;
+}
+
+.brand {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+.description {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+/* Preço longo empurra o botão para a linha de baixo em vez de quebrar o texto do botão. */
+.footer .btn {
+  white-space: nowrap;
+}
+
+.price {
+  font-size: 1.2rem;
+  color: var(--color-text);
+}

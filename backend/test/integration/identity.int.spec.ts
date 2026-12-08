@@ -49,15 +49,16 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
 
     it('o token vai num cookie HttpOnly + SameSite=Strict e não aparece no corpo', async () => {
       const response = await app.api.post<{ user: UserDto }>('/auth/login', {
-        email: TEST_USERS.standardEmail,
-        password: TEST_USERS.standardPassword,
+        email: TEST_USERS.sellerEmail,
+        password: TEST_USERS.sellerPassword,
       });
 
       expect(response.status).toBe(200);
       expect(response.setCookie).toMatch(/HttpOnly/i);
       expect(response.setCookie).toMatch(/SameSite=Strict/i);
-      expect(response.body.user.role).toBe('STANDARD');
-      expect(JSON.stringify(response.body)).not.toMatch(/token|password/i);
+      expect(response.body.user.role).toBe('SELLER');
+      // Nem o token nem o hash/senha podem vazar no corpo (o booleano mustChangePassword é público).
+      expect(JSON.stringify(response.body)).not.toMatch(/token|passwordHash|"password"/i);
     });
 
     it('GET /auth/me devolve o usuário da sessão', async () => {
@@ -76,7 +77,7 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
   });
 
   describe('cadastro público', () => {
-    it('sempre cria usuário STANDARD, mesmo que o cliente envie role ADMIN', async () => {
+    it('sempre cria conta de CLIENTE, mesmo que o cliente envie role ADMIN', async () => {
       const response = await app.api.post<UserDto>('/auth/register', {
         name: 'Cliente Curioso',
         email: 'curioso@autoparts.test',
@@ -85,7 +86,8 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
       });
 
       expect(response.status).toBe(201);
-      expect(response.body.role).toBe('STANDARD');
+      expect(response.body.role).toBe('CUSTOMER');
+      expect(response.body.mustChangePassword).toBe(false);
       expect(response.body).not.toHaveProperty('passwordHash');
     });
 
@@ -126,14 +128,14 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
   });
 
   describe('gestão de usuários (somente admin)', () => {
-    it('usuário padrão não acessa a gestão de usuários (403)', async () => {
-      const standard = await app.loginAsStandard();
+    it('vendedor não acessa a gestão de usuários (403)', async () => {
+      const sellerUser = await app.loginAsSeller();
 
-      expect((await standard.get('/users')).status).toBe(403);
+      expect((await sellerUser.get('/users')).status).toBe(403);
     });
 
     it('admin não pode rebaixar o próprio perfil (422)', async () => {
-      const response = await admin.patch(`/users/${adminProfile.id}`, { role: 'STANDARD' });
+      const response = await admin.patch(`/users/${adminProfile.id}`, { role: 'SELLER' });
 
       expect(response.status).toBe(422);
     });

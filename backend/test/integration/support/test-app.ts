@@ -14,8 +14,10 @@ export const TEST_TIMEZONE = 'America/Sao_Paulo';
 export const TEST_USERS: SeedCredentials = {
   adminEmail: 'admin@autoparts.test',
   adminPassword: 'TestAdmin123',
-  standardEmail: 'vendedor@autoparts.test',
-  standardPassword: 'TestVendas123',
+  sellerEmail: 'vendedor@autoparts.test',
+  sellerPassword: 'TestVendas123',
+  customerEmail: 'cliente@autoparts.test',
+  customerPassword: 'TestCliente123',
 };
 
 export interface TestApp {
@@ -23,7 +25,8 @@ export interface TestApp {
   /** Cliente anônimo (sem cookie). */
   api: ApiClient;
   loginAsAdmin(): Promise<ApiClient>;
-  loginAsStandard(): Promise<ApiClient>;
+  loginAsSeller(): Promise<ApiClient>;
+  loginAsCustomer(): Promise<ApiClient>;
   close(): Promise<void>;
 }
 
@@ -56,7 +59,8 @@ export async function startTestApp({ seed = true }: { seed?: boolean } = {}): Pr
     db,
     api,
     loginAsAdmin: () => api.login(TEST_USERS.adminEmail, TEST_USERS.adminPassword),
-    loginAsStandard: () => api.login(TEST_USERS.standardEmail, TEST_USERS.standardPassword),
+    loginAsSeller: () => api.login(TEST_USERS.sellerEmail, TEST_USERS.sellerPassword),
+    loginAsCustomer: () => api.login(TEST_USERS.customerEmail, TEST_USERS.customerPassword),
     async close() {
       server.closeAllConnections();
       await new Promise<void>((done) => server.close(() => done()));

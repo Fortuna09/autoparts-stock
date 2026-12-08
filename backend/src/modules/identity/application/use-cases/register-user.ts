@@ -11,9 +11,14 @@ export interface RegisterUserInput {
   email: string;
   password: string;
   role: UserRole;
+  /** true quando a senha é temporária (cadastro feito pelo vendedor no balcão). */
+  mustChangePassword?: boolean;
 }
 
-/** Usado tanto no cadastro público (perfil forçado a STANDARD) quanto pelo admin. */
+/**
+ * Usado no cadastro público (perfil forçado a CUSTOMER), pelo admin (equipe da loja)
+ * e pelo vendedor no balcão (cliente com senha temporária).
+ */
 export class RegisterUserUseCase {
   constructor(
     private readonly users: UserRepository,
@@ -33,6 +38,7 @@ export class RegisterUserUseCase {
       email,
       passwordHash: await this.hasher.hash(input.password),
       role: input.role,
+      mustChangePassword: input.mustChangePassword ?? false,
     });
     await this.users.create(user);
 

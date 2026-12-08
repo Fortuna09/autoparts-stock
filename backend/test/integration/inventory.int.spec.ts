@@ -8,14 +8,14 @@ import { startTestApp, type TestApp } from './support/test-app.js';
 describe('estoque: produtos e movimentações', () => {
   let app: TestApp;
   let admin: ApiClient;
-  let standard: ApiClient;
+  let sellerUser: ApiClient;
   /** Produto criado pelo próprio teste: saldo conhecido, sem depender dos números do seed. */
   let product: ProductDto;
 
   beforeAll(async () => {
     app = await startTestApp();
     admin = await app.loginAsAdmin();
-    standard = await app.loginAsStandard();
+    sellerUser = await app.loginAsSeller();
   });
 
   afterAll(async () => {
@@ -173,7 +173,7 @@ describe('estoque: produtos e movimentações', () => {
 
   describe('permissões do usuário padrão', () => {
     it('consulta produtos, mas nunca vê o custo', async () => {
-      const response = await standard.get<Page<ProductDto>>('/products?pageSize=100');
+      const response = await sellerUser.get<Page<ProductDto>>('/products?pageSize=100');
 
       expect(response.status).toBe(200);
       expect(response.body.items.length).toBeGreaterThan(0);
@@ -181,11 +181,11 @@ describe('estoque: produtos e movimentações', () => {
     });
 
     it('não cadastra, não edita e não movimenta estoque (403)', async () => {
-      expect((await standard.post('/products', {})).status).toBe(403);
-      expect((await standard.put(`/products/${product.id}`, { priceCents: 1 })).status).toBe(403);
-      expect((await standard.get(`/products/${product.id}/stock-movements`)).status).toBe(403);
+      expect((await sellerUser.post('/products', {})).status).toBe(403);
+      expect((await sellerUser.put(`/products/${product.id}`, { priceCents: 1 })).status).toBe(403);
+      expect((await sellerUser.get(`/products/${product.id}/stock-movements`)).status).toBe(403);
       expect(
-        (await standard.post(`/products/${product.id}/stock-movements`, { type: 'IN', quantity: 1, reason: 'x' }))
+        (await sellerUser.post(`/products/${product.id}/stock-movements`, { type: 'IN', quantity: 1, reason: 'x' }))
           .status,
       ).toBe(403);
     });

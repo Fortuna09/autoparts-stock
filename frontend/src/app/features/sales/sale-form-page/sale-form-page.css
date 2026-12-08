@@ -1,6 +1,24 @@
+.customer-section {
+  display: block;
+  max-width: calc(100% - 300px - 1rem);
+}
+
 .sale-layout {
   grid-template-columns: minmax(0, 1fr) 300px;
   align-items: start;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.linked-customer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  font-weight: 600;
 }
 
 .items {
@@ -61,6 +79,10 @@
 }
 
 @media (max-width: 960px) {
+  .customer-section {
+    max-width: none;
+  }
+
   .sale-layout {
     grid-template-columns: 1fr;
   }
