@@ -10,13 +10,13 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { toServerError } from '../../core/api/api-error';
-import { CentsPipe } from '../../shared/cents.pipe';
-import { FieldErrors } from '../../shared/field-errors';
-import { EmployeesService } from '../employees/employees.service';
-import type { Product } from '../inventory/product.models';
-import { ProductsService } from '../inventory/products.service';
-import { SalesService } from './sales.service';
+import { toServerError } from '@core/api/api-error';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { EmployeesService } from '@features/employees/employees.service';
+import type { Product } from '@features/inventory/product.models';
+import { ProductsService } from '@features/inventory/products.service';
+import { SalesService } from '../sales.service';
 
 interface SaleItemModel {
   productId: string;

@@ -12,11 +12,11 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { getErrorMessage, toServerError } from '../../core/api/api-error';
-import { FieldErrors } from '../../shared/field-errors';
-import { centsToReais, reaisToCents } from '../../shared/money';
-import type { CreateProductPayload, Product, UpdateProductPayload } from './product.models';
-import { ProductsService } from './products.service';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { centsToReais, reaisToCents } from '@shared/utils/money';
+import type { CreateProductPayload, Product, UpdateProductPayload } from '../product.models';
+import { ProductsService } from '../products.service';
 
 /** Modelo do formulário: preços em REAIS (o que o usuário digita); a API recebe centavos. */
 interface ProductFormModel {

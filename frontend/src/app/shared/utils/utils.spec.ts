@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { getErrorMessage } from '../core/api/api-error';
-import { toQueryParams } from '../core/api/query-params';
-import { CentsPipe } from './cents.pipe';
+import { getErrorMessage } from '@core/api/api-error';
+import { toQueryParams } from '@core/api/query-params';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { centsToReais, reaisToCents } from './money';
 
 describe('money', () => {

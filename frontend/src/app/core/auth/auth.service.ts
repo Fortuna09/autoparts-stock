@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { API_URL } from '../api/api.models';
+import { API_URL } from '@core/api/api.models';
 import type { LoginCredentials, LoginResponse, RegisterPayload, User } from './auth.models';
 
 /**

@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { USER_ROLE_LABELS } from '../auth/auth.models';
-import { AuthService } from '../auth/auth.service';
+import { USER_ROLE_LABELS } from '@core/auth/auth.models';
+import { AuthService } from '@core/auth/auth.service';
 
 interface NavItem {
   label: string;

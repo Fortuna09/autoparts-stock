@@ -1,12 +1,12 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { debounce, form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage } from '../../core/api/api-error';
-import { AuthService } from '../../core/auth/auth.service';
-import { CentsPipe } from '../../shared/cents.pipe';
-import { Pagination } from '../../shared/pagination';
-import type { ProductFilters } from './product.models';
-import { ProductsService } from './products.service';
+import { getErrorMessage } from '@core/api/api-error';
+import { AuthService } from '@core/auth/auth.service';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
+import { Pagination } from '@shared/components/pagination/pagination';
+import type { ProductFilters } from '../product.models';
+import { ProductsService } from '../products.service';
 
 type FilterModel = Omit<ProductFilters, 'page' | 'pageSize'>;
 
