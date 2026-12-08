@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, min, minLength, required, validate } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage, toServerError } from '../../core/api/api-error';
-import { FieldErrors } from '../../shared/field-errors';
-import { Pagination } from '../../shared/pagination';
-import { STOCK_MOVEMENT_LABELS, type StockMovementPayload } from './product.models';
-import { ProductsService } from './products.service';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { Pagination } from '@shared/components/pagination/pagination';
+import { STOCK_MOVEMENT_LABELS, type StockMovementPayload } from '../product.models';
+import { ProductsService } from '../products.service';
 
 const INITIAL_MOVEMENT: StockMovementPayload = { type: 'IN', quantity: 1, reason: '' };
 

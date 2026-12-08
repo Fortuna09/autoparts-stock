@@ -10,14 +10,14 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
-import { getErrorMessage, toServerError } from '../../core/api/api-error';
-import { USER_ROLE_LABELS, type User } from '../../core/auth/auth.models';
-import { AuthService } from '../../core/auth/auth.service';
-import { FieldErrors } from '../../shared/field-errors';
-import { Pagination } from '../../shared/pagination';
-import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '../../shared/validation';
-import type { CreateUserPayload } from './user.models';
-import { UsersService } from './users.service';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { USER_ROLE_LABELS, type User } from '@core/auth/auth.models';
+import { AuthService } from '@core/auth/auth.service';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { Pagination } from '@shared/components/pagination/pagination';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/utils/validation';
+import type { CreateUserPayload } from '../user.models';
+import { UsersService } from '../users.service';
 
 const EMPTY_USER: CreateUserPayload = { name: '', email: '', password: '', role: 'STANDARD' };
 

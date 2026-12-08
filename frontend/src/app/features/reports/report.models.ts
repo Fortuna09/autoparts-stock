@@ -1,4 +1,4 @@
-import type { Period } from '../../core/api/api.models';
+import type { Period } from '@core/api/api.models';
 
 export interface SalesTotals {
   salesCount: number;

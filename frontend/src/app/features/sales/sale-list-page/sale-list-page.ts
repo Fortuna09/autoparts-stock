@@ -2,13 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage } from '../../core/api/api-error';
-import { AuthService } from '../../core/auth/auth.service';
-import { CentsPipe } from '../../shared/cents.pipe';
-import { Pagination } from '../../shared/pagination';
-import { EmployeesService } from '../employees/employees.service';
-import { SALE_STATUS_LABELS, type SaleFilters } from './sale.models';
-import { SalesService } from './sales.service';
+import { getErrorMessage } from '@core/api/api-error';
+import { AuthService } from '@core/auth/auth.service';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
+import { Pagination } from '@shared/components/pagination/pagination';
+import { EmployeesService } from '@features/employees/employees.service';
+import { SALE_STATUS_LABELS, type SaleFilters } from '../sale.models';
+import { SalesService } from '../sales.service';
 
 type FilterModel = Omit<SaleFilters, 'page' | 'pageSize'>;
 

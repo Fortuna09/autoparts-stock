@@ -14,11 +14,11 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { getErrorMessage, toServerError } from '../../core/api/api-error';
-import { FieldErrors } from '../../shared/field-errors';
-import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE } from '../../shared/validation';
-import type { Employee } from './employee.models';
-import { EmployeesService } from './employees.service';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
+import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE } from '@shared/utils/validation';
+import type { Employee } from '../employee.models';
+import { EmployeesService } from '../employees.service';
 
 interface EmployeeFormModel {
   name: string;
