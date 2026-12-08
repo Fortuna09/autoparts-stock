@@ -3,7 +3,7 @@ import { BusinessRuleError } from '../../../../shared/domain/errors.js';
 import { FakeUnitOfWork } from '../../../../shared/testing/fakes.js';
 import type { Sale } from '../../domain/sale.js';
 import type { SaleRepository } from '../../domain/sale-repository.js';
-import type { InventoryGateway, SellerGateway, StockItemRequest } from '../ports/gateways.js';
+import type { CustomerGateway, InventoryGateway, SellerGateway, StockItemRequest } from '../ports/gateways.js';
 import { CreateSaleUseCase } from './create-sale.js';
 
 class InMemorySaleRepository implements SaleRepository {
@@ -39,6 +39,10 @@ const activeSeller = { id: 'emp-1', name: 'Carlos', commissionRate: 5 };
 const sellers: SellerGateway = {
   findActiveSeller: async (id) => (id === activeSeller.id ? activeSeller : null),
 };
+const activeCustomer = { id: 'cust-1', name: 'Joana Cliente' };
+const customers: CustomerGateway = {
+  findActiveCustomer: async (id) => (id === activeCustomer.id ? activeCustomer : null),
+};
 
 describe('CreateSaleUseCase', () => {
   let sales: InMemorySaleRepository;
@@ -48,7 +52,7 @@ describe('CreateSaleUseCase', () => {
   beforeEach(() => {
     sales = new InMemorySaleRepository();
     inventory = new FakeInventory({ roda: { price: 489_900, qty: 2 }, led: { price: 28_990, qty: 10 } });
-    useCase = new CreateSaleUseCase(new FakeUnitOfWork(), sales, inventory, sellers);
+    useCase = new CreateSaleUseCase(new FakeUnitOfWork(), sales, inventory, sellers, customers);
   });
 
   it('registra a venda com preço do estoque (não do cliente) e calcula a comissão', async () => {
@@ -68,6 +72,27 @@ describe('CreateSaleUseCase', () => {
     await expect(
       useCase.execute({ employeeId: 'emp-x', userId: 'u', items: [{ productId: 'led', quantity: 1 }] }),
     ).rejects.toThrow(/Vendedor/);
+    expect(inventory.withdrawCalls).toHaveLength(0);
+  });
+
+  it('vincula a venda à conta do cliente, usando o nome da conta', async () => {
+    const sale = await useCase.execute({
+      employeeId: 'emp-1',
+      customerId: 'cust-1',
+      customerName: 'Nome digitado errado',
+      userId: 'user-1',
+      items: [{ productId: 'led', quantity: 1 }],
+    });
+
+    expect(sale.channel).toBe('STORE');
+    expect(sale.customerId).toBe('cust-1');
+    expect(sale.customerName).toBe('Joana Cliente');
+  });
+
+  it('recusa cliente inexistente sem tocar no estoque', async () => {
+    await expect(
+      useCase.execute({ employeeId: 'emp-1', customerId: 'x', userId: 'u', items: [{ productId: 'led', quantity: 1 }] }),
+    ).rejects.toThrow(/Cliente/);
     expect(inventory.withdrawCalls).toHaveLength(0);
   });
 

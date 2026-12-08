@@ -6,8 +6,10 @@ import { runSeed } from './seed-runner.js';
 const seedEnvSchema = z.object({
   SEED_ADMIN_EMAIL: z.email().default('admin@autoparts.local'),
   SEED_ADMIN_PASSWORD: z.string().min(8, 'Defina SEED_ADMIN_PASSWORD no .env'),
-  SEED_STANDARD_EMAIL: z.email().default('vendas@autoparts.local'),
-  SEED_STANDARD_PASSWORD: z.string().min(8, 'Defina SEED_STANDARD_PASSWORD no .env'),
+  SEED_SELLER_EMAIL: z.email().default('vendas@autoparts.local'),
+  SEED_SELLER_PASSWORD: z.string().min(8, 'Defina SEED_SELLER_PASSWORD no .env'),
+  SEED_CUSTOMER_EMAIL: z.email().default('cliente@autoparts.local'),
+  SEED_CUSTOMER_PASSWORD: z.string().min(8, 'Defina SEED_CUSTOMER_PASSWORD no .env'),
 });
 
 async function main() {
@@ -23,8 +25,10 @@ async function main() {
     await runSeed(db, {
       adminEmail: seedEnv.SEED_ADMIN_EMAIL,
       adminPassword: seedEnv.SEED_ADMIN_PASSWORD,
-      standardEmail: seedEnv.SEED_STANDARD_EMAIL,
-      standardPassword: seedEnv.SEED_STANDARD_PASSWORD,
+      sellerEmail: seedEnv.SEED_SELLER_EMAIL,
+      sellerPassword: seedEnv.SEED_SELLER_PASSWORD,
+      customerEmail: seedEnv.SEED_CUSTOMER_EMAIL,
+      customerPassword: seedEnv.SEED_CUSTOMER_PASSWORD,
     });
   } finally {
     await db.close();

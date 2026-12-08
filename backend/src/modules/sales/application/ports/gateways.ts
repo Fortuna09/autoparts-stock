@@ -1,7 +1,7 @@
 /**
  * Portas que o módulo de vendas PRECISA de outros módulos. Quem consome define o contrato;
- * as implementações (InventoryFacade, SellerDirectory) são injetadas no composition root.
- * Hoje são chamadas em memória; amanhã podem ser clients HTTP/gRPC de outros microserviços.
+ * as implementações (InventoryFacade, SellerDirectory, CustomerDirectory) são injetadas no
+ * composition root. Hoje são chamadas em memória; amanhã podem ser clients HTTP/gRPC.
  */
 export interface StockItemRequest {
   productId: string;
@@ -29,4 +29,8 @@ export interface InventoryGateway {
 
 export interface SellerGateway {
   findActiveSeller(employeeId: string): Promise<{ id: string; name: string; commissionRate: number } | null>;
+}
+
+export interface CustomerGateway {
+  findActiveCustomer(userId: string): Promise<{ id: string; name: string } | null>;
 }

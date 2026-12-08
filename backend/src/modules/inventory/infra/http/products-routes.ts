@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { STAFF_ROLES } from '../../../../shared/domain/auth.js';
 import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
 import { idParamSchema, pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 import type { CreateProductUseCase } from '../../application/use-cases/create-product.js';
@@ -29,9 +30,10 @@ export function createProductsRouter(deps: ProductsRoutesDeps): Router {
   const { authenticate, authorize } = deps.guards;
   const adminOnly = authorize('ADMIN');
 
-  router.use(authenticate);
+  // Gestão de estoque é da equipe da loja. Clientes navegam pelo catálogo em /store/products.
+  router.use(authenticate, authorize(...STAFF_ROLES));
 
-  // Leitura: qualquer usuário autenticado (vendedor precisa consultar o estoque).
+  // Leitura: admin e vendedor (o vendedor precisa consultar o estoque).
   router.get('/', async (req, res) => {
     const filter = listProductsQuerySchema.parse(req.query);
     const includeCost = currentUser(req).role === 'ADMIN';

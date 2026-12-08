@@ -47,12 +47,13 @@ export function composeApp(db: Database, config: AppConfig) {
     guards,
     inventory: inventory.facade,
     sellers: employees.sellerDirectory,
+    customers: identity.customerDirectory,
   });
 
   const reports = createReportsModule({ db, guards, timezone: config.timezone });
 
   return createApp({
     corsOrigin: config.corsOrigin,
-    modules: [...identity, ...inventory.http, ...employees.http, ...sales, ...reports],
+    modules: [...identity.http, ...inventory.http, ...employees.http, ...sales, ...reports],
   });
 }

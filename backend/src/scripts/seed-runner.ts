@@ -1,6 +1,8 @@
 import type { Database } from '../shared/infra/database/database.js';
 import { PgUnitOfWork } from '../shared/infra/database/pg-unit-of-work.js';
 import { AppError } from '../shared/domain/errors.js';
+import type { UserRole } from '../shared/domain/auth.js';
+import { CustomerDirectory } from '../modules/identity/application/customer-directory.js';
 import { RegisterUserUseCase } from '../modules/identity/application/use-cases/register-user.js';
 import { PgUserRepository } from '../modules/identity/infra/persistence/pg-user-repository.js';
 import { ScryptPasswordHasher } from '../modules/identity/infra/security/scrypt-password-hasher.js';
@@ -13,6 +15,7 @@ import { PgProductRepository } from '../modules/inventory/infra/persistence/pg-p
 import { PgStockMovementRepository } from '../modules/inventory/infra/persistence/pg-stock-movement-repository.js';
 import { CancelSaleUseCase } from '../modules/sales/application/use-cases/cancel-sale.js';
 import { CreateSaleUseCase } from '../modules/sales/application/use-cases/create-sale.js';
+import { PlaceOnlineOrderUseCase } from '../modules/sales/application/use-cases/place-online-order.js';
 import { PgSaleRepository } from '../modules/sales/infra/persistence/pg-sale-repository.js';
 import { SEED_CUSTOMERS, SEED_EMPLOYEES, SEED_PRODUCTS } from './seed-data.js';
 
@@ -21,8 +24,10 @@ const DAYS_OF_HISTORY = 60;
 export interface SeedCredentials {
   adminEmail: string;
   adminPassword: string;
-  standardEmail: string;
-  standardPassword: string;
+  sellerEmail: string;
+  sellerPassword: string;
+  customerEmail: string;
+  customerPassword: string;
 }
 
 /** PRNG determinístico (mulberry32): o seed gera SEMPRE os mesmos dados — facilita comparar relatórios. */
@@ -67,15 +72,17 @@ export async function runSeed(
   const sales = new PgSaleRepository(db);
   const inventory = new InventoryFacade(products, movements);
 
+  const customers = new CustomerDirectory(users);
   const registerUser = new RegisterUserUseCase(users, new ScryptPasswordHasher());
   const createProduct = new CreateProductUseCase(uow, products, movements);
   const createEmployee = new CreateEmployeeUseCase(employees);
-  const createSale = new CreateSaleUseCase(uow, sales, inventory, new SellerDirectory(employees));
+  const createSale = new CreateSaleUseCase(uow, sales, inventory, new SellerDirectory(employees), customers);
+  const placeOnlineOrder = new PlaceOnlineOrderUseCase(uow, sales, inventory, customers);
   const cancelSale = new CancelSaleUseCase(uow, sales, inventory);
 
   {
     // 1) Usuários ---------------------------------------------------------------
-    const ensureUser = async (name: string, email: string, password: string, role: 'ADMIN' | 'STANDARD') => {
+    const ensureUser = async (name: string, email: string, password: string, role: UserRole) => {
       const existing = await users.findByEmail(email);
       if (existing) return existing.id;
       const created = await registerUser.execute({ name, email, password, role });
@@ -83,7 +90,13 @@ export async function runSeed(
       return created.id;
     };
     const adminId = await ensureUser('Administrador', credentials.adminEmail, credentials.adminPassword, 'ADMIN');
-    const standardId = await ensureUser('Balcão de Vendas', credentials.standardEmail, credentials.standardPassword, 'STANDARD');
+    const sellerId = await ensureUser('Balcão de Vendas', credentials.sellerEmail, credentials.sellerPassword, 'SELLER');
+    const customerId = await ensureUser(
+      'Cliente Demonstração',
+      credentials.customerEmail,
+      credentials.customerPassword,
+      'CUSTOMER',
+    );
 
     // 2) Funcionários -------------------------------------------------------------
     const { total: employeeCount } = await employees.list({ page: 1, pageSize: 1, includeInactive: true });
@@ -134,7 +147,7 @@ export async function runSeed(
               employeeId: random.weighted(sellers, (seller) => seller.weight).id,
               customerName: random.next() < 0.7 ? random.pick(SEED_CUSTOMERS) : null,
               items: [...chosen].map(([productId, quantity]) => ({ productId, quantity })),
-              userId: random.next() < 0.8 ? standardId : adminId,
+              userId: random.next() < 0.8 ? sellerId : adminId,
             });
 
             // Retroage a data da venda e das movimentações para simular o histórico.
@@ -177,6 +190,34 @@ export async function runSeed(
         }
       }
       log(`  ${created} vendas simuladas (${cancelled} canceladas, ${skipped} recusadas por falta de estoque)`);
+
+      // 5) Pedidos da loja online do cliente de demonstração (aparecem em "Meus pedidos").
+      // Rodam DEPOIS das vendas de balcão para não alterar a sequência determinística acima.
+      let online = 0;
+      for (const daysAgo of [20, 9, 3]) {
+        const product = random.pick(catalog.filter((item) => item.priceCents < 100_000));
+        try {
+          const order = await placeOnlineOrder.execute({
+            customerId,
+            items: [{ productId: product.id, quantity: 1 }],
+          });
+          await db.query(
+            `UPDATE sales SET created_at = LEAST(((CURRENT_DATE - $2::int) + INTERVAL '20 hours')::timestamptz, now())
+              WHERE id = $1`,
+            [order.id, daysAgo],
+          );
+          await db.query(
+            `UPDATE stock_movements SET created_at = (SELECT created_at FROM sales WHERE id = $1)
+              WHERE reference_id = $1`,
+            [order.id],
+          );
+          online++;
+        } catch (error) {
+          if (error instanceof AppError && error.kind === 'BUSINESS_RULE') continue;
+          throw error;
+        }
+      }
+      log(`  ${online} pedidos online do cliente de demonstração`);
     }
 
     log('Seed concluído.');

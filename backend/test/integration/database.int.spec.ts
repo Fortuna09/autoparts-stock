@@ -29,10 +29,22 @@ describe('banco de dados: migrations, seed e constraints', () => {
   });
 
   it('o seed gera usuários, funcionários, produtos e vendas simuladas', async () => {
-    expect(await count('SELECT COUNT(*)::int AS n FROM users')).toBe(2);
+    // admin, vendedor e cliente de demonstração
+    expect(await count('SELECT COUNT(*)::int AS n FROM users')).toBe(3);
     expect(await count('SELECT COUNT(*)::int AS n FROM employees')).toBe(5);
     expect(await count('SELECT COUNT(*)::int AS n FROM products')).toBeGreaterThan(10);
     expect(await count('SELECT COUNT(*)::int AS n FROM sales')).toBeGreaterThan(50);
+    expect(await count(`SELECT COUNT(*)::int AS n FROM sales WHERE channel = 'ONLINE'`)).toBeGreaterThan(0);
+  });
+
+  it('constraints impedem venda online com vendedor ou comissão, mesmo com SQL direto', async () => {
+    const online = `(SELECT id FROM sales WHERE channel = 'ONLINE' LIMIT 1)`;
+    await expect(app.db.query(`UPDATE sales SET commission_cents = 10 WHERE id = ${online}`)).rejects.toMatchObject({
+      code: '23514',
+    });
+    await expect(
+      app.db.query(`UPDATE sales SET employee_id = (SELECT id FROM employees LIMIT 1) WHERE id = ${online}`),
+    ).rejects.toMatchObject({ code: '23514' });
   });
 
   it('o seed é idempotente', async () => {

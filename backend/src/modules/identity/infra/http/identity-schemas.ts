@@ -13,6 +13,11 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Informe a senha.'),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Informe a senha atual.'),
+  newPassword: password,
+});
+
 export const createUserSchema = registerSchema.extend({
   role: z.enum(USER_ROLES),
 });
@@ -28,5 +33,13 @@ export const updateUserSchema = z
   });
 
 export const listUsersQuerySchema = pageQuerySchema.extend({
+  search: z.string().trim().max(100).optional(),
+  role: z.enum(USER_ROLES).optional(),
+});
+
+/** Cadastro rápido de cliente no balcão: a senha é gerada pelo sistema, não informada. */
+export const createCustomerSchema = z.object({ name, email });
+
+export const listCustomersQuerySchema = pageQuerySchema.extend({
   search: z.string().trim().max(100).optional(),
 });

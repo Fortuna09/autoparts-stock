@@ -1,13 +1,15 @@
 import { toOffset } from '../../../../shared/application/pagination.js';
 import type { Database } from '../../../../shared/infra/database/database.js';
-import { Sale, type SaleItem, type SaleStatus } from '../../domain/sale.js';
+import { Sale, type SaleChannel, type SaleItem, type SaleStatus } from '../../domain/sale.js';
 import type { SaleListFilter, SaleRepository, SaleSummary } from '../../domain/sale-repository.js';
 
 interface SaleRow {
   id: string;
-  employee_id: string;
-  seller_name: string;
+  channel: SaleChannel;
+  employee_id: string | null;
+  seller_name: string | null;
   created_by: string;
+  customer_id: string | null;
   customer_name: string | null;
   status: SaleStatus;
   total_cents: number;
@@ -30,9 +32,11 @@ interface SaleItemRow {
 
 interface SaleSummaryRow {
   id: string;
-  employee_id: string;
-  seller_name: string;
+  channel: SaleChannel;
+  employee_id: string | null;
+  seller_name: string | null;
   created_by: string;
+  customer_id: string | null;
   customer_name: string | null;
   status: SaleStatus;
   total_cents: number;
@@ -41,8 +45,8 @@ interface SaleSummaryRow {
   created_at: Date;
 }
 
-const SALE_COLUMNS = `id, employee_id, seller_name, created_by, customer_name, status, total_cents,
-  commission_rate, commission_cents, created_at, cancelled_at, cancelled_by, cancel_reason`;
+const SALE_COLUMNS = `id, channel, employee_id, seller_name, created_by, customer_id, customer_name, status,
+  total_cents, commission_rate, commission_cents, created_at, cancelled_at, cancelled_by, cancel_reason`;
 
 function toItem(row: SaleItemRow): SaleItem {
   return {
@@ -58,9 +62,11 @@ function toItem(row: SaleItemRow): SaleItem {
 function toDomain(row: SaleRow, items: SaleItemRow[]): Sale {
   return Sale.restore({
     id: row.id,
+    channel: row.channel,
     employeeId: row.employee_id,
     sellerName: row.seller_name,
     createdBy: row.created_by,
+    customerId: row.customer_id,
     customerName: row.customer_name,
     status: row.status,
     items: items.map(toItem),
@@ -80,11 +86,11 @@ export class PgSaleRepository implements SaleRepository {
   async create(sale: Sale): Promise<void> {
     await this.db.query(
       `INSERT INTO sales (${SALE_COLUMNS})
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
       [
-        sale.id, sale.employeeId, sale.sellerName, sale.createdBy, sale.customerName, sale.status,
-        sale.totalCents, sale.commissionRate, sale.commissionCents, sale.createdAt, sale.cancelledAt,
-        sale.cancelledBy, sale.cancelReason,
+        sale.id, sale.channel, sale.employeeId, sale.sellerName, sale.createdBy, sale.customerId,
+        sale.customerName, sale.status, sale.totalCents, sale.commissionRate, sale.commissionCents,
+        sale.createdAt, sale.cancelledAt, sale.cancelledBy, sale.cancelReason,
       ],
     );
 
@@ -132,14 +138,16 @@ export class PgSaleRepository implements SaleRepository {
     if (filter.to) add(`s.created_at < (?::date + INTERVAL '1 day')`, filter.to);
     if (filter.employeeId) add('s.employee_id = ?', filter.employeeId);
     if (filter.status) add('s.status = ?', filter.status);
+    if (filter.channel) add('s.channel = ?', filter.channel);
     if (filter.createdBy) add('s.created_by = ?', filter.createdBy);
+    if (filter.customerId) add('s.customer_id = ?', filter.customerId);
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows, countRow] = await Promise.all([
       this.db.query<SaleSummaryRow>(
-        `SELECT s.id, s.employee_id, s.seller_name, s.created_by, s.customer_name, s.status,
-                s.total_cents, s.commission_cents, s.created_at,
+        `SELECT s.id, s.channel, s.employee_id, s.seller_name, s.created_by, s.customer_id, s.customer_name,
+                s.status, s.total_cents, s.commission_cents, s.created_at,
                 (SELECT COUNT(*) FROM sale_items i WHERE i.sale_id = s.id) AS items_count
          FROM sales s ${where}
          ORDER BY s.created_at DESC
@@ -152,9 +160,11 @@ export class PgSaleRepository implements SaleRepository {
     return {
       items: rows.map((row) => ({
         id: row.id,
+        channel: row.channel,
         employeeId: row.employee_id,
         sellerName: row.seller_name,
         createdBy: row.created_by,
+        customerId: row.customer_id,
         customerName: row.customer_name,
         status: row.status,
         totalCents: row.total_cents,
