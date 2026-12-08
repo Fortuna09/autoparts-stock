@@ -1,0 +1,18 @@
+<form class="toolbar" [formRoot]="periodForm">
+  <div class="field">
+    <label for="period-from">De</label>
+    <input id="period-from" type="date" [formField]="periodForm.from" />
+    <app-field-errors [state]="periodForm.from()" />
+  </div>
+  <div class="field">
+    <label for="period-to">Até</label>
+    <input id="period-to" type="date" [formField]="periodForm.to" />
+    <app-field-errors [state]="periodForm.to()" />
+  </div>
+  <button class="btn btn-primary" type="submit">Aplicar</button>
+  <div class="actions">
+    <button class="btn btn-sm" type="button" (click)="period.set(presets.last7)">7 dias</button>
+    <button class="btn btn-sm" type="button" (click)="period.set(presets.last30)">30 dias</button>
+    <button class="btn btn-sm" type="button" (click)="period.set(presets.month)">Este mês</button>
+  </div>
+</form>

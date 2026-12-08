@@ -1,0 +1,19 @@
+@if (bars().length === 0) {
+  <p class="empty-state">Sem dados no período.</p>
+} @else {
+  <div class="chart" role="img" aria-label="Faturamento diário">
+    @for (bar of bars(); track bar.date) {
+      <div
+        class="bar-slot"
+        [title]="(bar.date | date: 'dd/MM' : 'UTC') + ' — ' + (bar.revenueCents | cents) + ' (' + bar.salesCount + ' vendas)'"
+      >
+        <div class="bar" [style.height.%]="bar.height"></div>
+      </div>
+    }
+  </div>
+  <div class="axis muted">
+    <span>{{ bars()[0]?.date | date: 'dd/MM' : 'UTC' }}</span>
+    <span>Pico: {{ maxRevenue() | cents }}</span>
+    <span>{{ bars()[bars().length - 1]?.date | date: 'dd/MM' : 'UTC' }}</span>
+  </div>
+}

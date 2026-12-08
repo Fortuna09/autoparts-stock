@@ -188,11 +188,28 @@ pedidos simultâneos garante a regra (nunca vender sem saldo), mas a disputa de 
 
 ```
 src/app/
-├── core/        # api (modelos, erros), auth (service com signals, guards, interceptor), layout
-├── shared/      # componentes e utilitários (FieldErrors, paginação, filtro de período, pipe de moeda)
-└── features/    # uma pasta por domínio, carregada sob demanda (lazy loading)
-    ├── auth/  inventory/  sales/  employees/  reports/  users/
+├── core/
+│   ├── api/                 # modelos, erros, query params
+│   ├── auth/                # service com signals, guards, interceptor
+│   └── layout/shell/        # shell.ts · shell.html · shell.css
+├── shared/
+│   ├── components/          # field-errors/ · pagination/ · period-filter/
+│   ├── pipes/               # cents.pipe.ts
+│   └── utils/               # money, period, validation
+└── features/                # uma pasta por domínio, carregada sob demanda (lazy loading)
+    └── sales/
+        ├── sale-list-page/      # sale-list-page.ts · .html
+        ├── sale-form-page/      # sale-form-page.ts · .html · .css
+        ├── sale-detail-page/
+        ├── sale.models.ts       # contratos da API do domínio
+        ├── sales.service.ts
+        └── sales.routes.ts
 ```
+
+- **Um componente = uma pasta** com `.ts`, `.html`, `.css` (quando há estilos) e `.spec.ts` lado a
+  lado — nada de `template`/`styles` inline. Models, service e rotas ficam na raiz da feature.
+- **Aliases** `@core/*`, `@shared/*` e `@features/*` (em `tsconfig.json`) para imports entre áreas;
+  imports dentro da mesma feature continuam relativos (`../sales.service`).
 
 - **Interfaces** tipam todos os contratos da API (`*.models.ts`), espelhando os DTOs do backend.
 - **Signal Forms** (`@angular/forms/signals`) em todos os formulários:

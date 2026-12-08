@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage } from '../../core/api/api-error';
-import type { Period } from '../../core/api/api.models';
-import { CentsPipe } from '../../shared/cents.pipe';
-import { currentMonth } from '../../shared/period';
-import { PeriodFilter } from '../../shared/period-filter';
-import { DailySalesChart } from './daily-sales-chart';
-import { ReportsService } from './reports.service';
+import { getErrorMessage } from '@core/api/api-error';
+import type { Period } from '@core/api/api.models';
+import { CentsPipe } from '@shared/pipes/cents.pipe';
+import { currentMonth } from '@shared/utils/period';
+import { PeriodFilter } from '@shared/components/period-filter/period-filter';
+import { DailySalesChart } from '../daily-sales-chart/daily-sales-chart';
+import { ReportsService } from '../reports.service';
 
 @Component({
   selector: 'app-dashboard-page',

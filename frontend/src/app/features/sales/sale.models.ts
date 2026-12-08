@@ -1,4 +1,4 @@
-import type { PageQuery } from '../../core/api/api.models';
+import type { PageQuery } from '@core/api/api.models';
 
 export type SaleStatus = 'COMPLETED' | 'CANCELLED';
 

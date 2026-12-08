@@ -1,4 +1,4 @@
-import type { Period } from '../core/api/api.models';
+import type { Period } from '@core/api/api.models';
 
 /** Data local no formato YYYY-MM-DD (en-CA usa exatamente esse formato). */
 export function toIsoDate(date: Date): string {

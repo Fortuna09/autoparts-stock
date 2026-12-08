@@ -1,5 +1,5 @@
-import type { PageQuery } from '../../core/api/api.models';
-import type { RegisterPayload, UserRole } from '../../core/auth/auth.models';
+import type { PageQuery } from '@core/api/api.models';
+import type { RegisterPayload, UserRole } from '@core/auth/auth.models';
 
 export interface CreateUserPayload extends RegisterPayload {
   role: UserRole;

@@ -2,10 +2,10 @@ import { DatePipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { debounce, form, FormField } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { getErrorMessage } from '../../core/api/api-error';
-import { Pagination } from '../../shared/pagination';
-import type { EmployeeFilters } from './employee.models';
-import { EmployeesService } from './employees.service';
+import { getErrorMessage } from '@core/api/api-error';
+import { Pagination } from '@shared/components/pagination/pagination';
+import type { EmployeeFilters } from '../employee.models';
+import { EmployeesService } from '../employees.service';
 
 type FilterModel = Pick<EmployeeFilters, 'search' | 'includeInactive'>;
 

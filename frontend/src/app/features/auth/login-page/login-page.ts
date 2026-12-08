@@ -1,16 +1,16 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { toServerError } from '../../core/api/api-error';
-import type { LoginCredentials } from '../../core/auth/auth.models';
-import { AuthService } from '../../core/auth/auth.service';
-import { FieldErrors } from '../../shared/field-errors';
+import { toServerError } from '@core/api/api-error';
+import type { LoginCredentials } from '@core/auth/auth.models';
+import { AuthService } from '@core/auth/auth.service';
+import { FieldErrors } from '@shared/components/field-errors/field-errors';
 
 @Component({
   selector: 'app-login-page',
   imports: [FormField, FormRoot, FieldErrors, RouterLink],
   templateUrl: './login-page.html',
-  styleUrl: './auth-page.css',
+  styleUrl: '../auth-page.css',
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
