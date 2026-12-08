@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { STAFF_ROLES } from '../../../../shared/domain/auth.js';
 import type { AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
 import { idParamSchema, pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 import type { CreateEmployeeUseCase } from '../../application/use-cases/create-employee.js';
@@ -41,9 +42,9 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
   const router = Router();
   const adminOnly = deps.guards.authorize('ADMIN');
 
-  router.use(deps.guards.authenticate);
+  router.use(deps.guards.authenticate, deps.guards.authorize(...STAFF_ROLES));
 
-  // Qualquer usuário autenticado lista vendedores (necessário para registrar uma venda).
+  // Admin e vendedor listam funcionários (necessário para registrar uma venda).
   router.get('/', async (req, res) => {
     res.json(await deps.listEmployees.execute(listEmployeesQuerySchema.parse(req.query)));
   });

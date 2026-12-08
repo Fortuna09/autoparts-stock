@@ -1,8 +1,10 @@
 import type { PageQuery } from '../../../shared/application/pagination.js';
+import type { UserRole } from '../../../shared/domain/auth.js';
 import type { User } from './user.js';
 
 export interface UserListFilter extends PageQuery {
   search?: string;
+  role?: UserRole;
 }
 
 /**
