@@ -33,7 +33,7 @@
             <thead>
               <tr>
                 <th>Nome</th>
-                <th>E-mail</th>
+                <th>Contato</th>
                 <th class="text-right">Comissão</th>
                 <th>Admissão</th>
                 <th>Acesso</th>
@@ -44,8 +44,18 @@
             <tbody>
               @for (employee of result.items; track employee.id) {
                 <tr>
-                  <td><strong>{{ employee.name }}</strong></td>
-                  <td class="muted">{{ employee.email ?? '—' }}</td>
+                  <td>
+                    <span class="person">
+                      <app-avatar size="sm" [name]="employee.name" [src]="avatarUrl(employee)" />
+                      <strong>{{ employee.name }}</strong>
+                    </span>
+                  </td>
+                  <td class="muted">
+                    {{ employee.email ?? '—' }}
+                    @if (employee.phone) {
+                      <br /><small>{{ employee.phone }}</small>
+                    }
+                  </td>
                   <td class="text-right">{{ employee.commissionRate / 100 | percent: '1.0-2' }}</td>
                   <td>{{ employee.hiredAt | date: 'dd/MM/yyyy' : 'UTC' }}</td>
                   <td>

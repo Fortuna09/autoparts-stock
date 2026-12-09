@@ -1,0 +1,41 @@
+<section class="card recent">
+  <header>
+    <h2>Minhas últimas vendas</h2>
+    <a class="btn btn-sm" routerLink="/sales">Ver todas</a>
+  </header>
+
+  @if (sales.hasValue()) {
+    @let result = sales.value();
+    @if (result.items.length === 0) {
+      <p class="empty-state">Você ainda não tem vendas. <a routerLink="/sales/new">Registrar a primeira</a></p>
+    } @else {
+      <ul>
+        @for (sale of result.items; track sale.id) {
+          <li>
+            <a [routerLink]="['/sales', sale.id]">
+              <div class="info">
+                <strong>{{ sale.customerName ?? 'Cliente não informado' }}</strong>
+                <span class="muted">
+                  {{ sale.createdAt | date: "dd/MM 'às' HH:mm" }} · {{ sale.itemsCount }} item(ns)
+                </span>
+              </div>
+              <div class="values">
+                <strong [class.cancelled]="sale.status === 'CANCELLED'">{{ sale.totalCents | cents }}</strong>
+                @if (sale.status === 'CANCELLED') {
+                  <span class="badge badge-danger">{{ statusLabels[sale.status] }}</span>
+                } @else {
+                  <span class="muted commission">+ {{ sale.commissionCents | cents }}</span>
+                }
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="muted total">{{ result.total }} venda(s) no total</p>
+    }
+  } @else if (sales.error()) {
+    <div class="alert alert-error">Não foi possível carregar suas vendas.</div>
+  } @else {
+    <p class="empty-state">Carregando...</p>
+  }
+</section>

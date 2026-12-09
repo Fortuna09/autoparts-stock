@@ -18,6 +18,7 @@ import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage, toServerError } from '@core/api/api-error';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/utils/validation';
+import { EmployeeGoals } from '../employee-goals/employee-goals';
 import type { Employee } from '../employee.models';
 import { EmployeesService } from '../employees.service';
 
@@ -59,7 +60,7 @@ function toFormModel(employee: Employee): EmployeeFormModel {
 
 @Component({
   selector: 'app-employee-form-page',
-  imports: [FormField, FormRoot, FieldErrors, RouterLink],
+  imports: [FormField, FormRoot, FieldErrors, RouterLink, EmployeeGoals],
   templateUrl: './employee-form-page.html',
   styleUrl: './employee-form-page.css',
 })
