@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationError } from '../../../shared/domain/errors.js';
 import { createAvatar } from './avatar.js';
-import { normalizePhone } from './employee.js';
+import { normalizePhone } from '../../../shared/domain/phone.js';
 import { createGoal, toGoalMonth } from './goal.js';
 
 const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
@@ -15,6 +15,7 @@ describe('foto do vendedor', () => {
 
   it('recusa tipo não suportado, arquivo vazio ou grande demais', () => {
     expect(() => createAvatar('image/gif', PNG_HEADER)).toThrow(/PNG, JPEG ou WEBP/);
+    expect(() => createAvatar('image/svg+xml', Buffer.from('<svg/>'))).toThrow(/PNG, JPEG ou WEBP/);
     expect(() => createAvatar('image/png', Buffer.alloc(0))).toThrow(/Nenhuma imagem/);
     expect(() => createAvatar('image/png', Buffer.concat([PNG_HEADER, Buffer.alloc(1024 * 1024)]))).toThrow(/1 MB/);
   });

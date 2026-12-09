@@ -41,4 +41,6 @@ export interface SaleRepository {
   findByIdForUpdate(id: string): Promise<Sale | null>;
   update(sale: Sale): Promise<void>;
   list(filter: SaleListFilter): Promise<{ items: SaleSummary[]; total: number }>;
+  /** Compras CONCLUÍDAS de um cliente (online + balcão). */
+  customerSummary(customerId: string): Promise<{ ordersCount: number; totalSpentCents: number; lastOrderAt: Date | null }>;
 }

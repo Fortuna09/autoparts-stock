@@ -17,12 +17,21 @@ interface ProductRow {
   stock_quantity: number;
   min_stock: number;
   active: boolean;
+  image_updated_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }
 
-const COLUMNS = `id, sku, name, description, category, brand, price_cents, cost_cents,
+/** Colunas gravadas na tabela products. */
+const WRITE_COLUMNS = `id, sku, name, description, category, brand, price_cents, cost_cents,
   stock_quantity, min_stock, active, created_at, updated_at`;
+
+/**
+ * Colunas lidas: + a data da imagem, por SUBCONSULTA (e não LEFT JOIN) — o PostgreSQL não
+ * aceita `FOR UPDATE` no lado opcional de um outer join, e a baixa de estoque trava produtos.
+ */
+const COLUMNS = `${WRITE_COLUMNS},
+  (SELECT i.updated_at FROM product_images i WHERE i.product_id = products.id) AS image_updated_at`;
 
 function toDomain(row: ProductRow): Product {
   return Product.restore({
@@ -37,6 +46,7 @@ function toDomain(row: ProductRow): Product {
     stockQuantity: row.stock_quantity,
     minStock: row.min_stock,
     active: row.active,
+    imageUpdatedAt: row.image_updated_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   });
@@ -106,7 +116,7 @@ export class PgProductRepository implements ProductRepository {
   async create(product: Product): Promise<void> {
     try {
       await this.db.query(
-        `INSERT INTO products (${COLUMNS})
+        `INSERT INTO products (${WRITE_COLUMNS})
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
           product.id, product.sku, product.name, product.description, product.category, product.brand,

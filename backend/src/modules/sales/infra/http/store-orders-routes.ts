@@ -23,6 +23,11 @@ export function createStoreOrdersRouter(deps: StoreOrdersRoutesDeps): Router {
     res.json(await deps.customerOrders.list(currentUser(req).id, pageQuerySchema.parse(req.query)));
   });
 
+  // Declarada antes de "/:id" para "summary" não ser lido como id.
+  router.get('/summary', async (req, res) => {
+    res.json(await deps.customerOrders.summary(currentUser(req).id));
+  });
+
   router.get('/:id', async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await deps.customerOrders.get(currentUser(req).id, id));

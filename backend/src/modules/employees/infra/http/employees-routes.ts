@@ -1,5 +1,6 @@
-import express, { Router } from 'express';
-import { AVATAR_CONTENT_TYPES, AVATAR_MAX_BYTES } from '../../domain/avatar.js';
+import { Router } from 'express';
+import { rawImageBody, sendImage, uploadedBytes } from '../../../../shared/infra/http/image-response.js';
+import { AVATAR_MAX_BYTES } from '../../domain/avatar.js';
 import type { SalesGoalsUseCase } from '../../application/use-cases/sales-goals.js';
 import type { SellerProfileUseCase } from '../../application/use-cases/seller-profile.js';
 import { z } from 'zod';
@@ -91,15 +92,10 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
   });
 
   // Foto enviada como binário puro (Content-Type: image/png|jpeg|webp), sem multipart.
-  router.put(
-    '/me/avatar',
-    sellerOnly,
-    express.raw({ type: [...AVATAR_CONTENT_TYPES], limit: AVATAR_MAX_BYTES }),
-    async (req, res) => {
-      const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      res.json(await deps.sellerProfile.setAvatar(currentUser(req).id, req.get('content-type') ?? '', data));
-    },
-  );
+  router.put('/me/avatar', sellerOnly, rawImageBody(AVATAR_MAX_BYTES), async (req, res) => {
+    const contentType = req.get('content-type') ?? '';
+    res.json(await deps.sellerProfile.setAvatar(currentUser(req).id, contentType, uploadedBytes(req.body)));
+  });
 
   router.delete('/me/avatar', sellerOnly, async (req, res) => {
     res.json(await deps.sellerProfile.removeAvatar(currentUser(req).id));
@@ -118,12 +114,7 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
     if (viewer.role !== 'ADMIN' && (await deps.sellerProfile.get(viewer.id)).id !== id) {
       throw new NotFoundError('Foto');
     }
-    const avatar = await deps.sellerProfile.getAvatar(id);
-    res
-      .set('Content-Type', avatar.contentType)
-      .set('Cache-Control', 'private, max-age=86400')
-      .set('X-Content-Type-Options', 'nosniff')
-      .send(avatar.data);
+    sendImage(res, await deps.sellerProfile.getAvatar(id));
   });
 
   // ---------- Metas mensais (admin) ----------
