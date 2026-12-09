@@ -1,0 +1,33 @@
+<ng-template #icon>
+  <span class="icon">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2ZM1 2v2h2l3.6 7.6-1.35 2.4c-.16.3-.25.6-.25 1 0 1.1.9 2 2 2h12v-2H7.4a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1Zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z"
+      />
+    </svg>
+    <!-- O @for com a quantidade como "chave" recria o badge quando ela muda: a animação replays. -->
+    @for (count of [cart.itemsCount()]; track count) {
+      @if (count > 0) {
+        <span class="count">{{ count }}</span>
+      }
+    }
+  </span>
+</ng-template>
+
+@if (auth.isAuthenticated()) {
+  <a
+    class="cart"
+    routerLink="/store/cart"
+    routerLinkActive="active"
+    [attr.aria-label]="'Carrinho: ' + cart.itemsCount() + ' item(ns)'"
+  >
+    <ng-container [ngTemplateOutlet]="icon" />
+    @if (!cart.isEmpty()) {
+      <span class="total">{{ cart.totalCents() | cents }}</span>
+    }
+  </a>
+} @else {
+  <button class="cart" type="button" aria-label="Carrinho" (click)="loginPrompt.forCart()">
+    <ng-container [ngTemplateOutlet]="icon" />
+  </button>
+}
