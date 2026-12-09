@@ -39,7 +39,7 @@ export function composeApp(db: Database, config: AppConfig) {
 
   const uow = new PgUnitOfWork(db);
   const inventory = createInventoryModule({ db, uow, guards });
-  const employees = createEmployeesModule({ db, guards });
+  const employees = createEmployeesModule({ db, uow, guards, accounts: identity.sellerAccounts });
   // Vendas recebe as APIs públicas dos outros módulos — nunca os repositórios deles.
   const sales = createSalesModule({
     db,

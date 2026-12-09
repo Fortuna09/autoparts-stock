@@ -14,18 +14,33 @@
     <div class="card">
       <h2>Dados da venda</h2>
       <div class="form-grid">
-        <div class="field">
-          <label for="employeeId">Vendedor</label>
-          <select id="employeeId" [formField]="saleForm.employeeId">
-            <option value="">Selecione...</option>
-            @if (sellers.hasValue()) {
-              @for (seller of sellers.value().items; track seller.id) {
-                <option [value]="seller.id">{{ seller.name }} ({{ seller.commissionRate }}%)</option>
-              }
+        @if (isSeller()) {
+          <!-- Vendedor = funcionário: a venda é sempre de quem está logado. -->
+          <div class="field">
+            <span class="field-label">Vendedor</span>
+            @if (meError(); as message) {
+              <span class="field-error">{{ message }}</span>
+            } @else if (me.hasValue()) {
+              <span class="linked-customer">
+                {{ me.value().name }} <span class="badge badge-success">você · {{ me.value().commissionRate }}%</span>
+              </span>
             }
-          </select>
-          <app-field-errors [state]="saleForm.employeeId()" />
-        </div>
+          </div>
+        } @else {
+          <div class="field">
+            <label for="employeeId">Vendedor</label>
+            <select id="employeeId" [formField]="saleForm.employeeId">
+              <option value="">Selecione...</option>
+              @if (sellers.hasValue()) {
+                @for (seller of sellers.value().items; track seller.id) {
+                  <option [value]="seller.id">{{ seller.name }} ({{ seller.commissionRate }}%)</option>
+                }
+              }
+            </select>
+            <span class="hint">Lançando a venda em nome de um vendedor.</span>
+            <app-field-errors [state]="saleForm.employeeId()" />
+          </div>
+        }
         @if (customer(); as selected) {
           <div class="field">
             <span class="field-label">Cliente</span>
@@ -79,7 +94,7 @@
       <dl>
         <dt>Itens</dt>
         <dd>{{ model().items.length }}</dd>
-        <dt>Comissão do vendedor</dt>
+        <dt>{{ isSeller() ? 'Sua comissão' : 'Comissão do vendedor' }}</dt>
         <dd>{{ commissionPreviewCents() | cents }}</dd>
       </dl>
       <div class="total">

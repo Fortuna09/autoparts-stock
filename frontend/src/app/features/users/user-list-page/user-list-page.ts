@@ -10,6 +10,7 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { getErrorMessage, toServerError } from '@core/api/api-error';
 import { USER_ROLE_LABELS, type User, type UserRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
@@ -19,12 +20,15 @@ import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/
 import type { CreateUserPayload } from '../user.models';
 import { UsersService } from '../users.service';
 
-/** Só o admin cadastra a equipe; o perfil padrão do formulário é Vendedor. */
-const EMPTY_USER: CreateUserPayload = { name: '', email: '', password: '', role: 'SELLER' };
+/**
+ * Aqui só se criam ADMINISTRADORES. Vendedores nascem em Funcionários (login ligado à comissão)
+ * e clientes, no cadastro da loja ou no balcão.
+ */
+const EMPTY_USER: CreateUserPayload = { name: '', email: '', password: '', role: 'ADMIN' };
 
 @Component({
   selector: 'app-user-list-page',
-  imports: [FormField, FormRoot, FieldErrors, Pagination, DatePipe],
+  imports: [FormField, FormRoot, FieldErrors, Pagination, DatePipe, RouterLink],
   templateUrl: './user-list-page.html',
 })
 export class UserListPage {
@@ -78,11 +82,6 @@ export class UserListPage {
       },
     },
   );
-
-  /** Promove/rebaixa dentro da equipe (Vendedor ⇄ Administrador). Clientes não entram nessa troca. */
-  protected async toggleRole(user: User): Promise<void> {
-    await this.runUpdate(user, { role: user.role === 'ADMIN' ? 'SELLER' : 'ADMIN' });
-  }
 
   protected async toggleActive(user: User): Promise<void> {
     await this.runUpdate(user, { active: !user.active });

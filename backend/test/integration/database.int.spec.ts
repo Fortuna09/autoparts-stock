@@ -29,9 +29,10 @@ describe('banco de dados: migrations, seed e constraints', () => {
   });
 
   it('o seed gera usuários, funcionários, produtos e vendas simuladas', async () => {
-    // admin, vendedor e cliente de demonstração
-    expect(await count('SELECT COUNT(*)::int AS n FROM users')).toBe(3);
+    // admin, 5 vendedores (cada funcionário com o próprio login) e o cliente de demonstração
+    expect(await count('SELECT COUNT(*)::int AS n FROM users')).toBe(7);
     expect(await count('SELECT COUNT(*)::int AS n FROM employees')).toBe(5);
+    expect(await count(`SELECT COUNT(*)::int AS n FROM employees WHERE user_id IS NULL`)).toBe(0);
     expect(await count('SELECT COUNT(*)::int AS n FROM products')).toBeGreaterThan(10);
     expect(await count('SELECT COUNT(*)::int AS n FROM sales')).toBeGreaterThan(50);
     expect(await count(`SELECT COUNT(*)::int AS n FROM sales WHERE channel = 'ONLINE'`)).toBeGreaterThan(0);

@@ -26,6 +26,12 @@ export class UpdateUserUseCase {
     if (isSelf && input.active === false) {
       throw new BusinessRuleError('Você não pode desativar o seu próprio usuário.');
     }
+    // O login de vendedor é amarrado ao cadastro de funcionário (comissão): não se cria nem se
+    // desfaz trocando o perfil aqui, senão sobraria vendedor sem funcionário ou funcionário sem login.
+    const changesRole = input.role !== undefined && input.role !== user.role;
+    if (changesRole && (input.role === 'SELLER' || user.role === 'SELLER')) {
+      throw new BusinessRuleError('O perfil de vendedor é gerenciado pelo cadastro de funcionários.');
+    }
 
     if (input.name !== undefined) user.rename(input.name);
     if (input.role !== undefined) user.changeRole(input.role);

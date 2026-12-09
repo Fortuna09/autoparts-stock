@@ -20,7 +20,8 @@ export const saleItemsSchema = z
   .max(100);
 
 const createSaleSchema = z.object({
-  employeeId: z.uuid('Selecione o vendedor.'),
+  // Obrigatório só para o admin; o vendedor logado vende sempre em seu próprio nome.
+  employeeId: z.uuid('Selecione o vendedor.').nullish(),
   customerId: z.uuid('Cliente inválido.').nullish(),
   customerName: z.string().trim().max(120).nullish(),
   items: saleItemsSchema,
@@ -61,7 +62,7 @@ export function createSalesRouter(deps: SalesRoutesDeps): Router {
 
   router.post('/', async (req, res) => {
     const input = createSaleSchema.parse(req.body);
-    const sale = await deps.createSale.execute({ ...input, userId: currentUser(req).id });
+    const sale = await deps.createSale.execute({ ...input, actor: currentUser(req) });
     res.status(201).json(sale);
   });
 

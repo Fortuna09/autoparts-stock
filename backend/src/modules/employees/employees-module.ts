@@ -1,9 +1,12 @@
 import type { HttpModule } from '../../app.js';
+import type { UnitOfWork } from '../../shared/application/ports/unit-of-work.js';
 import type { Database } from '../../shared/infra/database/database.js';
 import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
+import type { SellerAccountsGateway } from './application/ports/seller-accounts.js';
 import { SellerDirectory } from './application/seller-directory.js';
 import { CreateEmployeeUseCase } from './application/use-cases/create-employee.js';
 import { GetEmployeeUseCase } from './application/use-cases/get-employee.js';
+import { GrantSellerLoginUseCase } from './application/use-cases/grant-seller-login.js';
 import { ListEmployeesUseCase } from './application/use-cases/list-employees.js';
 import { UpdateEmployeeUseCase } from './application/use-cases/update-employee.js';
 import { createEmployeesRouter } from './infra/http/employees-routes.js';
@@ -11,7 +14,10 @@ import { PgEmployeeRepository } from './infra/persistence/pg-employee-repository
 
 export interface EmployeesModuleDeps {
   db: Database;
+  uow: UnitOfWork;
   guards: AuthGuards;
+  /** Logins de vendedor (implementado pelo módulo de identidade). */
+  accounts: SellerAccountsGateway;
 }
 
 export interface EmployeesModule {
@@ -20,14 +26,15 @@ export interface EmployeesModule {
   sellerDirectory: SellerDirectory;
 }
 
-export function createEmployeesModule({ db, guards }: EmployeesModuleDeps): EmployeesModule {
+export function createEmployeesModule({ db, uow, guards, accounts }: EmployeesModuleDeps): EmployeesModule {
   const employees = new PgEmployeeRepository(db);
 
   const router = createEmployeesRouter({
-    createEmployee: new CreateEmployeeUseCase(employees),
-    updateEmployee: new UpdateEmployeeUseCase(employees),
+    createEmployee: new CreateEmployeeUseCase(uow, employees, accounts),
+    updateEmployee: new UpdateEmployeeUseCase(uow, employees, accounts),
     getEmployee: new GetEmployeeUseCase(employees),
     listEmployees: new ListEmployeesUseCase(employees),
+    grantSellerLogin: new GrantSellerLoginUseCase(uow, employees, accounts),
     guards,
   });
 
