@@ -42,7 +42,7 @@ h2 small {
 /* ---------- Barra ---------- */
 .bar {
   height: 14px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--color-bg);
   overflow: hidden;
 }
@@ -50,7 +50,7 @@ h2 small {
 .fill {
   height: 100%;
   min-width: 4px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--color-primary);
   transition: width 0.4s ease;
 }
