@@ -1,4 +1,7 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
+import { AVATAR_CONTENT_TYPES, AVATAR_MAX_BYTES } from '../../domain/avatar.js';
+import type { SalesGoalsUseCase } from '../../application/use-cases/sales-goals.js';
+import type { SellerProfileUseCase } from '../../application/use-cases/seller-profile.js';
 import { z } from 'zod';
 import { STAFF_ROLES } from '../../../../shared/domain/auth.js';
 import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
@@ -31,6 +34,19 @@ const updateEmployeeSchema = z.object({
 
 const grantLoginSchema = z.object({ password });
 
+const updateMyProfileSchema = z.object({
+  phone: z.string().trim().max(20).nullable(),
+});
+
+const goalMonthParamSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Mês inválido. Use o formato AAAA-MM.'),
+});
+
+/** `targetCents: null` remove a meta do mês. */
+const setGoalSchema = z.object({
+  targetCents: z.number().int('A meta deve estar em centavos (inteiro).').positive().nullable(),
+});
+
 const listEmployeesQuerySchema = pageQuerySchema.extend({
   search: z.string().trim().max(100).optional(),
   includeInactive: z.stringbool().optional(),
@@ -42,6 +58,8 @@ export interface EmployeesRoutesDeps {
   getEmployee: GetEmployeeUseCase;
   listEmployees: ListEmployeesUseCase;
   grantSellerLogin: GrantSellerLoginUseCase;
+  sellerProfile: SellerProfileUseCase;
+  salesGoals: SalesGoalsUseCase;
   guards: AuthGuards;
 }
 
@@ -56,15 +74,62 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
     res.json(await deps.listEmployees.execute(listEmployeesQuerySchema.parse(req.query)));
   });
 
-  // Vendedor logado: o próprio cadastro (nome e comissão exibidos na tela de venda).
-  // Declarada ANTES de "/:id" para "me" não ser lido como id.
-  router.get('/me', deps.guards.authorize('SELLER'), async (req, res) => {
-    res.json(await deps.getEmployee.byUserId(currentUser(req).id));
+  // ---------- Perfil do vendedor logado ----------
+  // Rotas "/me" declaradas ANTES de "/:id" para "me" não ser lido como id.
+  const sellerOnly = deps.guards.authorize('SELLER');
+
+  router.get('/me', sellerOnly, async (req, res) => {
+    res.json(await deps.sellerProfile.get(currentUser(req).id));
+  });
+
+  // O vendedor edita só o contato; nome, e-mail e comissão são do admin.
+  router.patch('/me', sellerOnly, async (req, res) => {
+    const { phone } = updateMyProfileSchema.parse(req.body);
+    res.json(await deps.sellerProfile.updateContact(currentUser(req).id, phone));
+  });
+
+  // Foto enviada como binário puro (Content-Type: image/png|jpeg|webp), sem multipart.
+  router.put(
+    '/me/avatar',
+    sellerOnly,
+    express.raw({ type: [...AVATAR_CONTENT_TYPES], limit: AVATAR_MAX_BYTES }),
+    async (req, res) => {
+      const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      res.json(await deps.sellerProfile.setAvatar(currentUser(req).id, req.get('content-type') ?? '', data));
+    },
+  );
+
+  router.delete('/me/avatar', sellerOnly, async (req, res) => {
+    res.json(await deps.sellerProfile.removeAvatar(currentUser(req).id));
   });
 
   router.get('/:id', async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await deps.getEmployee.execute(id));
+  });
+
+  // Foto de qualquer funcionário, para a equipe. A URL leva ?v=<versão>, então pode ser cacheada.
+  router.get('/:id/avatar', async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    const avatar = await deps.sellerProfile.getAvatar(id);
+    res
+      .set('Content-Type', avatar.contentType)
+      .set('Cache-Control', 'private, max-age=86400')
+      .set('X-Content-Type-Options', 'nosniff')
+      .send(avatar.data);
+  });
+
+  // ---------- Metas mensais (admin) ----------
+  router.get('/:id/goals', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.json(await deps.salesGoals.list(id));
+  });
+
+  router.put('/:id/goals/:month', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    const { month } = goalMonthParamSchema.parse(req.params);
+    const { targetCents } = setGoalSchema.parse(req.body);
+    res.json(await deps.salesGoals.set({ employeeId: id, month, targetCents, actorId: currentUser(req).id }));
   });
 
   router.post('/', adminOnly, async (req, res) => {

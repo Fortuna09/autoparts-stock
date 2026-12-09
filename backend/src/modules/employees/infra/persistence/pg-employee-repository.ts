@@ -13,11 +13,20 @@ interface EmployeeRow {
   active: boolean;
   hired_at: string;
   user_id: string | null;
+  phone: string | null;
+  avatar_updated_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }
 
-const COLUMNS = 'id, name, email, commission_rate, active, hired_at, user_id, created_at, updated_at';
+const WRITE_COLUMNS = 'id, name, email, commission_rate, active, hired_at, user_id, phone, created_at, updated_at';
+
+/** A data da foto vem da tabela employee_avatars, sem carregar a imagem em si. */
+const SELECT = `
+  SELECT e.id, e.name, e.email, e.commission_rate, e.active, e.hired_at, e.user_id, e.phone,
+         e.created_at, e.updated_at, a.updated_at AS avatar_updated_at
+    FROM employees e
+    LEFT JOIN employee_avatars a ON a.employee_id = e.id`;
 
 function toDomain(row: EmployeeRow): Employee {
   return Employee.restore({
@@ -28,6 +37,8 @@ function toDomain(row: EmployeeRow): Employee {
     active: row.active,
     hiredAt: row.hired_at,
     userId: row.user_id,
+    phone: row.phone,
+    avatarUpdatedAt: row.avatar_updated_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   });
@@ -47,12 +58,12 @@ export class PgEmployeeRepository implements EmployeeRepository {
   constructor(private readonly db: Database) {}
 
   async findById(id: string): Promise<Employee | null> {
-    const row = await this.db.queryOne<EmployeeRow>(`SELECT ${COLUMNS} FROM employees WHERE id = $1`, [id]);
+    const row = await this.db.queryOne<EmployeeRow>(`${SELECT} WHERE e.id = $1`, [id]);
     return row ? toDomain(row) : null;
   }
 
   async findByUserId(userId: string): Promise<Employee | null> {
-    const row = await this.db.queryOne<EmployeeRow>(`SELECT ${COLUMNS} FROM employees WHERE user_id = $1`, [userId]);
+    const row = await this.db.queryOne<EmployeeRow>(`${SELECT} WHERE e.user_id = $1`, [userId]);
     return row ? toDomain(row) : null;
   }
 
@@ -60,21 +71,21 @@ export class PgEmployeeRepository implements EmployeeRepository {
     const conditions: string[] = [];
     const params: unknown[] = [];
 
-    if (!filter.includeInactive) conditions.push('active = TRUE');
+    if (!filter.includeInactive) conditions.push('e.active = TRUE');
     if (filter.search) {
       params.push(toContainsPattern(filter.search));
-      conditions.push(`(name ILIKE $${params.length} OR email ILIKE $${params.length})`);
+      conditions.push(`(e.name ILIKE $${params.length} OR e.email ILIKE $${params.length})`);
     }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows, countRow] = await Promise.all([
       this.db.query<EmployeeRow>(
-        `SELECT ${COLUMNS} FROM employees ${where}
-         ORDER BY name
+        `${SELECT} ${where}
+         ORDER BY e.name
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, filter.pageSize, toOffset(filter)],
       ),
-      this.db.queryOne<{ total: number }>(`SELECT COUNT(*) AS total FROM employees ${where}`, params),
+      this.db.queryOne<{ total: number }>(`SELECT COUNT(*) AS total FROM employees e ${where}`, params),
     ]);
 
     return { items: rows.map(toDomain), total: countRow?.total ?? 0 };
@@ -83,10 +94,10 @@ export class PgEmployeeRepository implements EmployeeRepository {
   async create(employee: Employee): Promise<void> {
     await this.db
       .query(
-        `INSERT INTO employees (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        `INSERT INTO employees (${WRITE_COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           employee.id, employee.name, employee.email, employee.commissionRate, employee.active,
-          employee.hiredAt, employee.userId, employee.createdAt, employee.updatedAt,
+          employee.hiredAt, employee.userId, employee.phone, employee.createdAt, employee.updatedAt,
         ],
       )
       .catch(translateError);
@@ -95,11 +106,12 @@ export class PgEmployeeRepository implements EmployeeRepository {
   async update(employee: Employee): Promise<void> {
     await this.db
       .query(
-        `UPDATE employees SET name = $2, email = $3, commission_rate = $4, active = $5, user_id = $6, updated_at = $7
-         WHERE id = $1`,
+        `UPDATE employees
+            SET name = $2, email = $3, commission_rate = $4, active = $5, user_id = $6, phone = $7, updated_at = $8
+          WHERE id = $1`,
         [
           employee.id, employee.name, employee.email, employee.commissionRate, employee.active,
-          employee.userId, employee.updatedAt,
+          employee.userId, employee.phone, employee.updatedAt,
         ],
       )
       .catch(translateError);
