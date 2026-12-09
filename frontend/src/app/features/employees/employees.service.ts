@@ -40,6 +40,11 @@ export class EmployeesService {
     return httpResource<Employee>(() => (enabled() ? `${this.baseUrl}/me` : undefined));
   }
 
+  /** Mesmo cadastro, como Promise: usado pelo SellerProfileState (ícone + Meu perfil). */
+  getMe(): Promise<Employee> {
+    return firstValueFrom(this.http.get<Employee>(`${this.baseUrl}/me`));
+  }
+
   /** Libera o login de vendedor para um funcionário que ainda não tem acesso. */
   grantLogin(id: string, password: string): Promise<Employee> {
     return firstValueFrom(this.http.post<Employee>(`${this.baseUrl}/${id}/login`, { password }));

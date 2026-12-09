@@ -1,0 +1,26 @@
+<div class="counter">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" routerLink="/sales/new" aria-label="AutoParts — nova venda">
+        <span class="brand-mark">AP</span>
+        <span class="brand-name">AutoParts <small>Balcão</small></span>
+      </a>
+
+      <nav aria-label="Balcão">
+        <a routerLink="/sales/new" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          Nova venda
+          @if (!draft.isEmpty()) {
+            <span class="count" [attr.aria-label]="draft.unitsCount() + ' item(ns) na venda'">{{ draft.unitsCount() }}</span>
+          }
+        </a>
+        <a routerLink="/products" routerLinkActive="active">Produtos</a>
+      </nav>
+
+      <app-seller-menu />
+    </div>
+  </header>
+
+  <main class="container main">
+    <router-outlet />
+  </main>
+</div>

@@ -61,11 +61,11 @@ export class AuthService {
     return user;
   }
 
-  /** Página inicial de cada perfil: cliente vai para a loja; equipe, para a gestão. */
+  /** Página inicial de cada perfil: cliente vai para a loja, admin para o dashboard e vendedor para o balcão. */
   homeUrl(user: User | null = this.currentUser()): string {
     if (!user) return '/login';
     if (user.role === 'CUSTOMER') return '/store';
-    return user.role === 'ADMIN' ? '/dashboard' : '/profile';
+    return user.role === 'ADMIN' ? '/dashboard' : '/sales/new';
   }
 
   async logout(): Promise<void> {

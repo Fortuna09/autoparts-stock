@@ -1,0 +1,117 @@
+@let current = filters();
+
+<section class="search-page">
+  <header class="heading">
+    <h1>Produtos</h1>
+    <p class="muted">Ache a peça e adicione direto na venda.</p>
+  </header>
+
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z" />
+    </svg>
+    <input
+      #searchInput
+      type="search"
+      autocomplete="off"
+      placeholder="Nome, SKU ou marca"
+      aria-label="Buscar produto"
+      [formField]="filtersForm.search"
+    />
+  </div>
+
+  @if (categories.hasValue() && categories.value().length > 0) {
+    <div class="chips" role="group" aria-label="Categoria">
+      <button type="button" class="chip" [class.active]="current.category === ''" (click)="selectCategory('')">
+        Todas
+      </button>
+      @for (category of categories.value(); track category) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="current.category === category"
+          (click)="selectCategory(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="card list">
+    @if (errorMessage(); as message) {
+      <div class="alert alert-error">{{ message }}</div>
+    } @else if (results.isLoading() && !results.hasValue()) {
+      <p class="empty-state">Buscando produtos...</p>
+    } @else if (results.hasValue()) {
+      @let result = results.value();
+      @if (result.items.length === 0) {
+        <p class="empty-state">Nenhum produto encontrado.</p>
+      } @else {
+        <ul>
+          @for (product of result.items; track product.id) {
+            @let quantity = draft.quantityOf(product.id);
+            <li [class.in-sale]="quantity > 0" [class.sold-out]="product.stockQuantity === 0">
+              <span class="thumb">
+                <app-product-image [src]="imageUrl(product)" [category]="product.category" [name]="product.name" />
+              </span>
+
+              <div class="info">
+                <strong>{{ product.name }}</strong>
+                <span class="muted">
+                  <code>{{ product.sku }}</code> · {{ product.brand ?? product.category }}
+                </span>
+                <span class="stock" [class.low]="product.lowStock && product.stockQuantity > 0">
+                  @if (product.stockQuantity === 0) {
+                    Sem estoque
+                  } @else {
+                    {{ product.stockQuantity }} em estoque
+                  }
+                </span>
+              </div>
+
+              <strong class="price">{{ product.priceCents | cents }}</strong>
+
+              <div class="action">
+                @if (product.stockQuantity === 0) {
+                  <button class="btn" type="button" disabled>Indisponível</button>
+                } @else if (quantity === 0) {
+                  <button class="btn btn-primary" type="button" (click)="add(product)">Adicionar</button>
+                } @else {
+                  <div class="stepper" role="group" [attr.aria-label]="'Quantidade de ' + product.name">
+                    <button type="button" aria-label="Tirar uma unidade" (click)="draft.decrement(product.id)">−</button>
+                    <output aria-live="polite">{{ quantity }}</output>
+                    <button
+                      type="button"
+                      aria-label="Adicionar mais uma unidade"
+                      [disabled]="!canAddMore(product)"
+                      (click)="add(product)"
+                    >
+                      +
+                    </button>
+                  </div>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        <app-pagination
+          [page]="result.page"
+          [totalPages]="result.totalPages"
+          [total]="result.total"
+          (pageChange)="page.set($event)"
+        />
+      }
+    }
+  </div>
+
+  @if (!draft.isEmpty()) {
+    <div class="draft-bar" role="status">
+      <div>
+        <strong>{{ draft.unitsCount() }} {{ draft.unitsCount() === 1 ? 'item' : 'itens' }} na venda</strong>
+        <span>{{ draft.totalCents() | cents }}</span>
+      </div>
+      <a class="btn btn-primary" routerLink="/sales/new">Ver venda</a>
+    </div>
+  }
+</section>

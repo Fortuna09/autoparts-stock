@@ -6,7 +6,7 @@
     </a>
 
     <nav>
-      @for (item of navItems(); track item.path) {
+      @for (item of navItems; track item.path) {
         <a
           class="nav-link"
           [routerLink]="item.path"
