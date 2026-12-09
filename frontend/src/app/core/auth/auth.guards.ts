@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, type CanActivateFn } from '@angular/router';
+import { Router, type CanActivateFn, type CanMatchFn } from '@angular/router';
 import { AuthService } from './auth.service';
 
 /*
@@ -14,19 +14,13 @@ export const authGuard: CanActivateFn = (_route, state) => {
   return auth.isAuthenticated() || router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-/** Área de gestão: somente admin e vendedor. */
-export const staffGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  return auth.isStaff() || inject(Router).parseUrl(auth.homeUrl());
-};
+/**
+ * Balcão do vendedor. É `canMatch` (não `canActivate`): para quem não é vendedor a rota
+ * simplesmente "não existe" e o router tenta a próxima com a mesma URL (a gestão do admin).
+ */
+export const sellerMatch: CanMatchFn = () => inject(AuthService).user()?.role === 'SELLER';
 
-/** Exige perfil SELLER (ex.: "Meu perfil", que é sobre o funcionário ligado ao login). */
-export const sellerGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  return auth.user()?.role === 'SELLER' || inject(Router).parseUrl(auth.homeUrl());
-};
-
-/** Exige perfil ADMIN. */
+/** Exige perfil ADMIN (gestão com menu lateral). */
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.isAdmin() || inject(Router).parseUrl(auth.homeUrl());
