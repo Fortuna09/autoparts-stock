@@ -58,6 +58,40 @@ export class ApiClient {
     };
   }
 
+  /** Envia um corpo binário (ex.: upload de foto) com o Content-Type informado. */
+  async sendBinary<T>(method: string, path: string, data: Uint8Array, contentType: string): Promise<ApiResponse<T>> {
+    const response = await fetch(this.baseUrl + path, {
+      method,
+      headers: { 'content-type': contentType, ...(this.cookie ? { cookie: this.cookie } : {}) },
+      body: data,
+    });
+    const text = await response.text();
+    const json: unknown = text ? JSON.parse(text) : null;
+    const failed = response.status >= 400;
+    return {
+      status: response.status,
+      body: (failed ? null : json) as T,
+      error: failed ? ((json as ErrorResponseBody | null)?.error ?? null) : null,
+      setCookie: response.headers.get('set-cookie'),
+    };
+  }
+
+  /** GET que devolve os bytes crus (ex.: imagem), sem tentar ler JSON. */
+  async getBinary(path: string): Promise<{ status: number; contentType: string | null; data: Buffer }> {
+    const response = await fetch(this.baseUrl + path, {
+      headers: this.cookie ? { cookie: this.cookie } : {},
+    });
+    return {
+      status: response.status,
+      contentType: response.headers.get('content-type'),
+      data: Buffer.from(await response.arrayBuffer()),
+    };
+  }
+
+  delete<T = unknown>(path: string) {
+    return this.request<T>('DELETE', path);
+  }
+
   /** Faz login e devolve um novo cliente que envia o cookie de sessão em toda requisição. */
   async login(email: string, password: string): Promise<ApiClient> {
     const response = await this.post('/auth/login', { email, password });
