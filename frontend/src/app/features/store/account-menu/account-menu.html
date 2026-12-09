@@ -1,0 +1,53 @@
+<button
+  class="trigger"
+  type="button"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'Menu da conta de ' + profile.displayName()"
+  (click)="toggle()"
+>
+  <app-avatar size="md" [name]="profile.displayName()" [src]="profile.avatarUrl()" />
+  @if (cart.itemsCount() > 0) {
+    <span class="cart-badge" [attr.aria-label]="cart.itemsCount() + ' item(ns) no carrinho'">{{ cart.itemsCount() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <div class="menu" role="menu">
+    <div class="who">
+      <app-avatar size="md" [name]="profile.displayName()" [src]="profile.avatarUrl()" />
+      <div>
+        <strong>{{ profile.displayName() }}</strong>
+        <span class="muted">{{ profile.profile()?.email }}</span>
+      </div>
+    </div>
+
+    <a role="menuitem" routerLink="/store/profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z" /></svg>
+      Meu perfil
+    </a>
+    <a role="menuitem" routerLink="/store/orders">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM9 12h8v1.6H9V12Zm0 4h8v1.6H9V16Z" /></svg>
+      Meus pedidos
+    </a>
+    <a role="menuitem" routerLink="/store/cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2ZM1 2v2h2l3.6 7.6-1.35 2.4c-.16.3-.25.6-.25 1 0 1.1.9 2 2 2h12v-2H7.4a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1Zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z"
+        />
+      </svg>
+      Carrinho
+      <span class="extra">
+        @if (cart.itemsCount() > 0) {
+          {{ cart.itemsCount() }} · {{ cart.totalCents() | cents }}
+        } @else {
+          vazio
+        }
+      </span>
+    </a>
+    <button role="menuitem" type="button" class="logout" (click)="logout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H4v18h6v-2H6V5h4V3Zm6.6 4.6-1.4 1.4 2 2H9v2h8.2l-2 2 1.4 1.4L21 12l-4.4-4.4Z" /></svg>
+      Sair
+    </button>
+  </div>
+}

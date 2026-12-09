@@ -1,8 +1,11 @@
 @let item = product();
 <article class="product" [class.unavailable]="!item.available">
-  <div class="cover" [style.--tone]="tone()">
+  <div class="cover">
+    <app-product-image [src]="imageUrl()" [category]="item.category" [name]="item.name" />
     <span class="category">{{ item.category }}</span>
-    <span class="initials" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+    @if (!item.available) {
+      <span class="sold-out">Esgotado</span>
+    }
   </div>
 
   <div class="body">
@@ -15,9 +18,7 @@
 
   <footer class="footer">
     <strong class="price">{{ item.priceCents | cents }}</strong>
-    @if (!item.available) {
-      <span class="badge badge-danger">Esgotado</span>
-    } @else {
+    @if (item.available) {
       <button class="btn btn-primary btn-sm" type="button" [disabled]="reachedLimit()" (click)="addToCart.emit(item)">
         @if (inCart() > 0) {
           {{ reachedLimit() ? 'Limite no carrinho' : 'Adicionar mais (' + inCart() + ')' }}

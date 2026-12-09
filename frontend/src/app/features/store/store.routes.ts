@@ -1,6 +1,9 @@
 import type { Routes } from '@angular/router';
 
-/** Loja online do cliente: layout próprio (StoreShell) e páginas carregadas sob demanda. */
+/**
+ * Loja online do cliente: layout próprio (StoreShell) e páginas carregadas sob demanda.
+ * A vitrine de produtos é a página inicial; perfil, pedidos e carrinho saem do menu do ícone.
+ */
 export const STORE_ROUTES: Routes = [
   {
     path: '',
@@ -27,10 +30,12 @@ export const STORE_ROUTES: Routes = [
         loadComponent: () => import('./order-detail-page/order-detail-page').then((m) => m.OrderDetailPage),
       },
       {
-        path: 'account',
-        title: 'Minha conta · AutoParts',
-        loadComponent: () => import('./account-page/account-page').then((m) => m.AccountPage),
+        path: 'profile',
+        title: 'Meu perfil · AutoParts',
+        loadComponent: () => import('./profile-page/profile-page').then((m) => m.StoreProfilePage),
       },
+      // Endereço antigo ("Minha conta") continua funcionando.
+      { path: 'account', redirectTo: 'profile' },
     ],
   },
 ];

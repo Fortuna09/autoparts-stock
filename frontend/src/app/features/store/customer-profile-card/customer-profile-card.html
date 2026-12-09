@@ -1,0 +1,47 @@
+@let me = profile();
+<section class="card profile">
+  <div class="photo">
+    <app-avatar size="lg" [name]="me.name" [src]="photoUrl()" />
+    <div class="photo-actions">
+      <label class="btn btn-sm file" [class.disabled]="uploading()">
+        <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="onFileSelected($event)" />
+        {{ uploading() ? 'Enviando...' : photoUrl() ? 'Trocar foto' : 'Adicionar foto' }}
+      </label>
+      @if (photoUrl()) {
+        <button class="btn btn-sm btn-danger" type="button" [disabled]="uploading()" (click)="removePhoto()">Remover</button>
+      }
+    </div>
+    @if (photoError(); as message) {
+      <span class="field-error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <dl>
+    <dt>E-mail (login)</dt>
+    <dd>{{ me.email }}</dd>
+    <dt>Cliente desde</dt>
+    <dd>{{ me.createdAt | date: 'dd/MM/yyyy' }}</dd>
+  </dl>
+
+  <form class="details" [formRoot]="profileForm">
+    <div class="field">
+      <label for="customer-name">Nome</label>
+      <input id="customer-name" autocomplete="name" [formField]="profileForm.name" />
+      <app-field-errors [state]="profileForm.name()" />
+    </div>
+    <div class="field">
+      <label for="customer-phone">Telefone / WhatsApp</label>
+      <input id="customer-phone" type="tel" autocomplete="tel" placeholder="(11) 98888-7777" [formField]="profileForm.phone" />
+      <app-field-errors [state]="profileForm.phone()" />
+    </div>
+    @for (error of profileForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert">{{ error.message }}</div>
+    }
+    @if (saved()) {
+      <span class="saved" role="status">Dados salvos.</span>
+    }
+    <button class="btn btn-primary btn-sm" type="submit" [disabled]="profileForm().submitting()">
+      {{ profileForm().submitting() ? 'Salvando...' : 'Salvar dados' }}
+    </button>
+  </form>
+</section>

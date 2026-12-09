@@ -1,35 +1,11 @@
 <div class="store">
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" routerLink="/store">
+      <a class="brand" routerLink="/store" aria-label="AutoParts — página inicial da loja">
         <span class="brand-mark">AP</span>
         <span>AutoParts <small>Loja</small></span>
       </a>
-
-      <nav class="nav">
-        <a routerLink="/store" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Produtos</a>
-        <a routerLink="/store/orders" routerLinkActive="active">Meus pedidos</a>
-        <a routerLink="/store/account" routerLinkActive="active">Minha conta</a>
-      </nav>
-
-      <div class="topbar-actions">
-        <a class="cart-button" routerLink="/store/cart" routerLinkActive="active" aria-label="Carrinho">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2ZM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1Zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z"
-            />
-          </svg>
-          <span>{{ cart.totalCents() | cents }}</span>
-          @if (cart.itemsCount() > 0) {
-            <span class="cart-count">{{ cart.itemsCount() }}</span>
-          }
-        </a>
-        @if (auth.user(); as user) {
-          <span class="greeting">Olá, {{ user.name.split(' ')[0] }}</span>
-        }
-        <button class="btn btn-sm" type="button" (click)="logout()">Sair</button>
-      </div>
+      <app-account-menu />
     </div>
   </header>
 
@@ -37,7 +13,7 @@
     <div class="password-banner" role="status">
       <div class="container">
         Você está usando a senha temporária criada na loja.
-        <a routerLink="/store/account">Defina sua própria senha agora</a>.
+        <a routerLink="/store/profile">Defina sua própria senha agora</a>.
       </div>
     </div>
   }
@@ -47,6 +23,9 @@
   </main>
 
   <footer class="footer">
-    <div class="container">© {{ year }} AutoParts · Peças e acessórios automotivos</div>
+    <div class="container footer-inner">
+      <span>© {{ year }} AutoParts · Peças e acessórios automotivos</span>
+      <span class="muted">Retirada na loja · Preço e estoque conferidos na finalização</span>
+    </div>
   </footer>
 </div>

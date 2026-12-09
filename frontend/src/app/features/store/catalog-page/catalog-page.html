@@ -1,10 +1,9 @@
-<section class="hero">
-  <div>
-    <h1>Peças e acessórios para o seu carro</h1>
-    <p>Rodas, suspensão, iluminação e performance, com estoque conferido na hora da compra.</p>
-  </div>
+<app-store-hero [firstName]="firstName()">
+  <label class="sr-only" for="store-search">Buscar produtos</label>
   <div class="search">
-    <label class="sr-only" for="store-search">Buscar produtos</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" />
+    </svg>
     <input
       id="store-search"
       type="search"
@@ -12,7 +11,14 @@
       [formField]="filtersForm.search"
     />
   </div>
-</section>
+</app-store-hero>
+
+<div class="section-head">
+  <h2>{{ filters().category || 'Todos os produtos' }}</h2>
+  @if (catalog.hasValue()) {
+    <span class="muted">{{ catalog.value().total }} produto(s)</span>
+  }
+</div>
 
 <div class="chips" role="group" aria-label="Categorias">
   <button type="button" class="chip" [class.active]="filters().category === ''" (click)="selectCategory('')">
@@ -44,7 +50,6 @@
   @if (result.items.length === 0) {
     <p class="empty-state">Nenhum produto encontrado para esta busca.</p>
   } @else {
-    <p class="muted count">{{ result.total }} produto(s)</p>
     <div class="grid-products">
       @for (product of result.items; track product.id) {
         <app-product-card [product]="product" [inCart]="cart.quantityOf(product.id)" (addToCart)="add($event)" />
