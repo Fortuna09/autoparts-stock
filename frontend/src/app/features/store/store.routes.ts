@@ -1,8 +1,10 @@
 import type { Routes } from '@angular/router';
+import { authGuard } from '@core/auth/auth.guards';
 
 /**
- * Loja online do cliente: layout próprio (StoreShell) e páginas carregadas sob demanda.
- * A vitrine de produtos é a página inicial; perfil, pedidos e carrinho saem do menu do ícone.
+ * Loja online: layout próprio (StoreShell) e páginas carregadas sob demanda.
+ * A vitrine é a página inicial e é PÚBLICA; carrinho, pedidos e perfil exigem login
+ * (o visitante que tenta comprar vê o popup de entrar/criar conta).
  */
 export const STORE_ROUTES: Routes = [
   {
@@ -16,21 +18,25 @@ export const STORE_ROUTES: Routes = [
       },
       {
         path: 'cart',
+        canActivate: [authGuard],
         title: 'Carrinho · AutoParts',
         loadComponent: () => import('./cart-page/cart-page').then((m) => m.CartPage),
       },
       {
         path: 'orders',
+        canActivate: [authGuard],
         title: 'Meus pedidos · AutoParts',
         loadComponent: () => import('./orders-page/orders-page').then((m) => m.OrdersPage),
       },
       {
         path: 'orders/:id',
+        canActivate: [authGuard],
         title: 'Pedido · AutoParts',
         loadComponent: () => import('./order-detail-page/order-detail-page').then((m) => m.OrderDetailPage),
       },
       {
         path: 'profile',
+        canActivate: [authGuard],
         title: 'Meu perfil · AutoParts',
         loadComponent: () => import('./profile-page/profile-page').then((m) => m.StoreProfilePage),
       },
