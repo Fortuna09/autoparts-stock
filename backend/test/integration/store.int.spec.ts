@@ -145,6 +145,17 @@ describe('loja online e perfis de acesso', () => {
       expect((await app.api.get(`/store/products/${product.id}`)).status).toBe(200);
     });
 
+    it('produtos do seed já vêm com foto real (JPEG) na vitrine', async () => {
+      const catalog = await app.api.get<Page<CatalogProductDto>>('/store/products?search=RODA-ARO18-BK');
+      const [wheel] = catalog.body.items;
+      expect(wheel?.imageVersion).toEqual(expect.any(Number));
+
+      const image = await app.api.getBinary(`/store/products/${wheel!.id}/image`);
+      expect(image.status).toBe(200);
+      expect(image.contentType).toBe('image/jpeg');
+      expect(image.data.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+    });
+
     it('não compra nem vê pedidos sem login (401)', async () => {
       const order = await app.api.post('/store/orders', { items: [{ productId: product.id, quantity: 1 }] });
       expect(order.status).toBe(401);
