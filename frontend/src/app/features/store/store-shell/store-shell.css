@@ -2,7 +2,9 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f8fafc;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 
 .container {
@@ -11,13 +13,13 @@
   padding: 0 1.25rem;
 }
 
-/* ---------- Cabeçalho: só a marca e o ícone da conta ---------- */
+/* ---------- Cabeçalho: marca, tema e conta ---------- */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(255 255 255 / 0.92);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -25,7 +27,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 64px;
+  min-height: 66px;
 }
 
 .brand {
@@ -33,8 +35,9 @@
   align-items: center;
   gap: 0.6rem;
   color: var(--color-text);
-  font-weight: 800;
+  font-weight: 900;
   font-size: 1.15rem;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -43,33 +46,101 @@
 }
 
 .brand small {
-  color: var(--color-primary);
-  font-weight: 700;
+  color: var(--color-accent);
+  font-weight: 800;
 }
 
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 2.3rem;
-  height: 2.3rem;
+  width: 2.35rem;
+  height: 2.35rem;
   border-radius: 10px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-yellow);
+  color: #09090a;
   font-size: 0.9rem;
+  font-weight: 900;
+  transform: skewX(-8deg);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.brand:hover .brand-mark {
+  transform: skewX(-8deg) rotate(-6deg) scale(1.06);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ghost:hover {
+  background: var(--color-surface-2);
+}
+
+/* ---------- Botão de tema (sol ↔ lua) ---------- */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    background-color 0.3s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-yellow);
+}
+
+.theme-toggle svg {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  transition:
+    transform 0.5s var(--ease-out),
+    opacity 0.3s;
+}
+
+.sun {
+  fill: #f5b400;
+}
+
+.moon {
+  fill: var(--color-yellow);
+}
+
+/* Tema claro mostra a lua (para ir ao escuro); tema escuro mostra o sol. */
+[data-theme='light'] .sun,
+[data-theme='dark'] .moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
 }
 
 /* ---------- Aviso de senha temporária ---------- */
 .password-banner {
   padding: 0.6rem 0;
   background: var(--color-warning-soft);
-  color: #713f12;
+  color: var(--color-warning);
   font-size: 0.9rem;
-  border-bottom: 1px solid #fde68a;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .password-banner a {
   font-weight: 700;
-  color: #713f12;
+  color: inherit;
   text-decoration: underline;
 }
 
@@ -93,4 +164,10 @@
   justify-content: space-between;
   gap: 0.5rem;
   color: var(--color-muted);
+}
+
+@media (max-width: 480px) {
+  .tools .btn {
+    padding-inline: 0.6rem;
+  }
 }
