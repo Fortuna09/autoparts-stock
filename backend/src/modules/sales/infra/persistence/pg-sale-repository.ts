@@ -142,8 +142,8 @@ export class PgSaleRepository implements SaleRepository {
     if (filter.createdBy) add('s.created_by = ?', filter.createdBy);
     if (filter.customerId) add('s.customer_id = ?', filter.customerId);
     if (filter.sellerScope) {
-      params.push(filter.sellerScope.userId, filter.sellerScope.employeeId);
-      conditions.push(`(s.created_by = $${params.length - 1} OR s.employee_id = $${params.length})`);
+      if (filter.sellerScope.employeeId) add('s.employee_id = ?', filter.sellerScope.employeeId);
+      else conditions.push('FALSE');
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -177,6 +177,22 @@ export class PgSaleRepository implements SaleRepository {
         createdAt: row.created_at,
       })),
       total: countRow?.total ?? 0,
+    };
+  }
+
+  async customerSummary(customerId: string) {
+    const row = await this.db.queryOne<{ orders_count: number; total_spent_cents: number; last_order_at: Date | null }>(
+      `SELECT COUNT(*)                      AS orders_count,
+              COALESCE(SUM(total_cents), 0) AS total_spent_cents,
+              MAX(created_at)               AS last_order_at
+         FROM sales
+        WHERE customer_id = $1 AND status = 'COMPLETED'`,
+      [customerId],
+    );
+    return {
+      ordersCount: row?.orders_count ?? 0,
+      totalSpentCents: row?.total_spent_cents ?? 0,
+      lastOrderAt: row?.last_order_at ?? null,
     };
   }
 

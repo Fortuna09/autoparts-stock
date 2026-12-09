@@ -13,6 +13,27 @@ export interface CatalogProduct {
   available: boolean;
   /** Máximo que cabe num pedido. */
   maxQuantity: number;
+  /** Versão da foto ou null (sem foto: a loja mostra a ilustração da categoria). */
+  imageVersion: number | null;
+}
+
+/** Perfil do cliente (GET /api/store/profile). */
+export interface CustomerProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  avatarVersion: number | null;
+  mustChangePassword: boolean;
+  createdAt: string;
+}
+
+/** Resumo de compras concluídas (GET /api/store/orders/summary). */
+export interface CustomerSummary {
+  ordersCount: number;
+  totalSpentCents: number;
+  averageTicketCents: number;
+  lastOrderAt: string | null;
 }
 
 export interface CatalogFilters extends PageQuery {

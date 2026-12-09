@@ -57,4 +57,20 @@ export class ProductsService {
   registerMovement(id: string, payload: StockMovementPayload): Promise<StockMovementResult> {
     return firstValueFrom(this.http.post<StockMovementResult>(`${this.baseUrl}/${id}/stock-movements`, payload));
   }
+
+  /** A imagem vai como binário puro: o próprio File já carrega o Content-Type. */
+  uploadImage(id: string, file: File): Promise<Product> {
+    return firstValueFrom(
+      this.http.put<Product>(`${this.baseUrl}/${id}/image`, file, { headers: { 'Content-Type': file.type } }),
+    );
+  }
+
+  removeImage(id: string): Promise<Product> {
+    return firstValueFrom(this.http.delete<Product>(`${this.baseUrl}/${id}/image`));
+  }
+}
+
+/** URL da imagem na gestão, com a versão no fim (trocar a imagem muda a URL e fura o cache). */
+export function productImageUrl(product: Pick<Product, 'id' | 'imageVersion'>): string | null {
+  return product.imageVersion ? `${API_URL}/products/${product.id}/image?v=${product.imageVersion}` : null;
 }

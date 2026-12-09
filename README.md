@@ -87,8 +87,18 @@ São três perfis, com áreas separadas no front: a **gestão** (menu lateral) p
 | Dashboard, relatório de vendas, estoque, comissões | ❌                   | ❌                  | ✅              |
 | Cadastrar administradores e gerenciar usuários     | ❌                   | ❌                  | ✅              |
 | Meu perfil: telefone, foto, meta do mês e histórico | ❌                  | ✅                  | ❌              |
+| Meu perfil na loja: nome, telefone, foto, compras  | ✅                   | ❌                  | ❌              |
+| Enviar foto dos produtos                           | ❌                   | ❌                  | ✅              |
 | Definir metas mensais de faturamento por vendedor  | ❌                   | ❌                  | ✅              |
 
+- **Isolamento do vendedor:** ele vê SOMENTE as vendas em que é o vendedor (o filtro de vendedor
+  enviado por ele é ignorado) e não acessa a lista nem os dados dos colegas; o admin vê tudo.
+- **Loja online:** a vitrine é a página inicial, com banner e fotos dos produtos (sem foto, uma
+  ilustração da categoria). O cabeçalho tem só um ícone (a foto do cliente) que abre o menu com
+  Meu perfil, Meus pedidos, Carrinho e Sair. Em *Meu perfil* o cliente edita nome, telefone e foto,
+  vê o resumo das compras, os pedidos recentes e troca a senha.
+- **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
+  assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
 - **Meu perfil (vendedor):** é a página inicial do vendedor. Ele mantém o próprio telefone/WhatsApp
   e a foto (PNG/JPEG/WEBP até 1 MB, guardada no banco e validada pela assinatura do arquivo) e
   acompanha a meta do mês (progresso, quanto falta, média diária necessária, projeção), o histórico
@@ -284,6 +294,10 @@ src/app/
 | GET    | `/api/employees/:id/avatar`            | admin, vendedor |
 | GET    | `/api/employees/:id/goals` · PUT `/:id/goals/:AAAA-MM` (`targetCents`, `null` remove) | admin |
 | GET    | `/api/reports/me/performance`          | vendedor (meta do mês + 6 meses) |
+| PUT/DELETE | `/api/products/:id/image` (binário, até 2 MB) · GET `/api/products/:id/image` | admin · equipe |
+| GET    | `/api/store/products/:id/image`        | logado (só produto ativo) |
+| GET/PATCH | `/api/store/profile` · PUT/DELETE/GET `/api/store/profile/avatar` | cliente (o próprio) |
+| GET    | `/api/store/orders/summary`            | cliente (pedidos, total gasto, último pedido) |
 | GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vende e vê só em seu nome) |
 | POST   | `/api/sales/:id/cancel`                | admin    |
 | GET    | `/api/reports/sales` · `/commissions` · `/stock` (`?from=YYYY-MM-DD&to=...`) | admin |

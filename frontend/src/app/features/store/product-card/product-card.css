@@ -8,47 +8,48 @@
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--color-surface);
   box-shadow: var(--shadow);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
 .product:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgb(15 23 42 / 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgb(15 23 42 / 0.1);
 }
 
 .product.unavailable {
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-/* Capa ilustrativa (o catálogo não tem fotos): cor da categoria + inicial do produto. */
+/* Foto (ou ilustração da categoria) em formato quadrado-largo. */
 .cover {
   position: relative;
-  height: 120px;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 80% 20%, rgb(255 255 255 / 0.25), transparent 45%),
-    linear-gradient(135deg, var(--tone), color-mix(in srgb, var(--tone) 60%, #111827));
-}
-
-.initials {
-  font-size: 3rem;
-  font-weight: 800;
-  color: rgb(255 255 255 / 0.9);
+  aspect-ratio: 4 / 3;
 }
 
 .category {
   position: absolute;
-  top: 0.6rem;
-  left: 0.6rem;
-  padding: 0.15rem 0.55rem;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.9);
+  background: rgb(255 255 255 / 0.92);
   color: var(--color-text);
   font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sold-out {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 

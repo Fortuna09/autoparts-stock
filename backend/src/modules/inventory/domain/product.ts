@@ -13,6 +13,8 @@ export interface ProductProps {
   stockQuantity: number;
   minStock: number;
   active: boolean;
+  /** Data da imagem atual (null = sem imagem); também é a "versão" usada na URL da imagem. */
+  imageUpdatedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -95,6 +97,7 @@ export class Product {
       stockQuantity: assertNonNegativeInteger(input.initialStock ?? 0, 'Estoque inicial'),
       minStock: assertNonNegativeInteger(input.minStock, 'Estoque mínimo'),
       active: true,
+      imageUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -115,6 +118,7 @@ export class Product {
   get stockQuantity() { return this.props.stockQuantity; }
   get minStock() { return this.props.minStock; }
   get active() { return this.props.active; }
+  get imageUpdatedAt() { return this.props.imageUpdatedAt; }
   get createdAt() { return this.props.createdAt; }
   get updatedAt() { return this.props.updatedAt; }
 

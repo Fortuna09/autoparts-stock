@@ -8,6 +8,8 @@ import type { ListProductsUseCase } from '../../application/use-cases/list-produ
 import type { ListStockMovementsUseCase } from '../../application/use-cases/list-stock-movements.js';
 import type { RegisterStockMovementUseCase } from '../../application/use-cases/register-stock-movement.js';
 import type { UpdateProductUseCase } from '../../application/use-cases/update-product.js';
+import { PRODUCT_IMAGE_MAX_BYTES, type ProductImageUseCase } from '../../application/use-cases/product-image.js';
+import { rawImageBody, sendImage, uploadedBytes } from '../../../../shared/infra/http/image-response.js';
 import {
   createProductSchema,
   listProductsQuerySchema,
@@ -22,6 +24,7 @@ export interface ProductsRoutesDeps {
   listProducts: ListProductsUseCase;
   registerStockMovement: RegisterStockMovementUseCase;
   listStockMovements: ListStockMovementsUseCase;
+  productImage: ProductImageUseCase;
   guards: AuthGuards;
 }
 
@@ -32,6 +35,23 @@ export function createProductsRouter(deps: ProductsRoutesDeps): Router {
 
   // Gestão de estoque é da equipe da loja. Clientes navegam pelo catálogo em /store/products.
   router.use(authenticate, authorize(...STAFF_ROLES));
+
+  // ---------- Imagem do produto ----------
+  router.get('/:id/image', async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    sendImage(res, await deps.productImage.get(id, { onlyActive: false }));
+  });
+
+  // Binário puro (Content-Type: image/png|jpeg|webp), até 2 MB.
+  router.put('/:id/image', adminOnly, rawImageBody(PRODUCT_IMAGE_MAX_BYTES), async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.json(await deps.productImage.upload(id, req.get('content-type') ?? '', uploadedBytes(req.body)));
+  });
+
+  router.delete('/:id/image', adminOnly, async (req, res) => {
+    const { id } = idParamSchema.parse(req.params);
+    res.json(await deps.productImage.remove(id));
+  });
 
   // Leitura: admin e vendedor (o vendedor precisa consultar o estoque).
   router.get('/', async (req, res) => {

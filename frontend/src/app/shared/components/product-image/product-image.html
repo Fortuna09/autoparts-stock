@@ -1,0 +1,5 @@
+@if (showPhoto()) {
+  <img [src]="src()" [alt]="name()" loading="lazy" (error)="failedSrc.set(src())" />
+} @else {
+  <app-product-illustration [category]="category()" />
+}

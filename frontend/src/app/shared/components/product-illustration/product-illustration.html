@@ -1,0 +1,76 @@
+<svg viewBox="0 0 120 120" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    @switch (kind()) {
+      @case ('wheel') {
+        <!-- Roda: pneu, aro e raios -->
+        <circle cx="60" cy="60" r="40" stroke-width="10" opacity="0.9" />
+        <circle cx="60" cy="60" r="27" />
+        <circle cx="60" cy="60" r="7" fill="currentColor" />
+        @for (angle of [0, 72, 144, 216, 288]; track angle) {
+          <line x1="60" y1="53" x2="60" y2="35" [attr.transform]="'rotate(' + angle + ' 60 60)'" />
+        }
+      }
+      @case ('suspension') {
+        <!-- Coilover: mola + amortecedor -->
+        <line x1="60" y1="14" x2="60" y2="30" stroke-width="7" />
+        <path d="M40 32 L80 40 L40 48 L80 56 L40 64 L80 72 L40 80 L80 88" />
+        <rect x="52" y="88" width="16" height="16" rx="3" fill="currentColor" stroke="none" />
+        <line x1="34" y1="30" x2="86" y2="30" stroke-width="6" />
+        <line x1="34" y1="90" x2="86" y2="90" stroke-width="6" />
+      }
+      @case ('exhaust') {
+        <!-- Abafador com ponteiras duplas -->
+        <rect x="16" y="44" width="58" height="32" rx="16" />
+        <path d="M74 52 H96 M74 68 H96" stroke-width="6" />
+        <ellipse cx="100" cy="52" rx="5" ry="7" />
+        <ellipse cx="100" cy="68" rx="5" ry="7" />
+        <path d="M30 56 H60 M30 64 H60" opacity="0.7" />
+      }
+      @case ('performance') {
+        <!-- Filtro de ar cônico -->
+        <path d="M30 36 L86 46 V74 L30 84 Z" />
+        @for (x of [40, 50, 60, 70, 80]; track x) {
+          <line [attr.x1]="x" [attr.y1]="40 + (x - 30) * 0.18" [attr.x2]="x" [attr.y2]="80 - (x - 30) * 0.18" opacity="0.75" />
+        }
+        <rect x="86" y="50" width="14" height="20" rx="3" fill="currentColor" stroke="none" />
+      }
+      @case ('lighting') {
+        <!-- Farol com feixe -->
+        <path d="M24 40 Q48 36 52 60 Q48 84 24 80 Z" fill="currentColor" opacity="0.9" />
+        <path d="M62 44 L100 32 M64 60 H104 M62 76 L100 88" stroke-width="5" />
+      }
+      @case ('aero') {
+        <!-- Aerofólio -->
+        <path d="M14 46 Q60 30 106 46 L104 56 Q60 44 16 56 Z" fill="currentColor" opacity="0.9" />
+        <path d="M40 54 L36 84 M80 54 L84 84" stroke-width="6" />
+        <line x1="22" y1="88" x2="98" y2="88" stroke-width="6" opacity="0.6" />
+      }
+      @case ('interior') {
+        <!-- Volante esportivo -->
+        <circle cx="60" cy="60" r="38" stroke-width="9" />
+        <circle cx="60" cy="62" r="10" fill="currentColor" />
+        <path d="M24 56 Q42 56 50 62 M96 56 Q78 56 70 62 M60 72 V96" stroke-width="7" />
+      }
+      @case ('brakes') {
+        <!-- Disco de freio ranhurado com pinça -->
+        <circle cx="54" cy="62" r="38" />
+        <circle cx="54" cy="62" r="14" />
+        @for (angle of [0, 60, 120, 180, 240, 300]; track angle) {
+          <path d="M54 30 Q62 38 58 46" [attr.transform]="'rotate(' + angle + ' 54 62)'" opacity="0.75" />
+        }
+        <path d="M82 30 Q104 44 100 72 L88 70 Q90 48 76 38 Z" fill="currentColor" stroke="none" />
+      }
+      @case ('visual') {
+        <!-- Faixas / adesivos de corrida -->
+        <path d="M18 80 L56 32 H74 L36 80 Z" fill="currentColor" opacity="0.9" />
+        <path d="M46 80 L84 32 H102 L64 80 Z" fill="currentColor" opacity="0.55" />
+        <line x1="16" y1="92" x2="104" y2="92" stroke-width="5" />
+      }
+      @default {
+        <!-- Chave de boca (genérico) -->
+        <path d="M34 86 L70 50" stroke-width="10" />
+        <path d="M66 54 A18 18 0 1 0 82 30 L76 42 L70 40 L68 34 L80 28" stroke-width="6" />
+      }
+    }
+  </g>
+</svg>

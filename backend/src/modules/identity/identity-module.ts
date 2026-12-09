@@ -11,6 +11,10 @@ import { ListUsersUseCase } from './application/use-cases/list-users.js';
 import { RegisterCustomerAtCounterUseCase } from './application/use-cases/register-customer-at-counter.js';
 import { RegisterUserUseCase } from './application/use-cases/register-user.js';
 import { UpdateUserUseCase } from './application/use-cases/update-user.js';
+import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
+import { CustomerProfileUseCase } from './application/use-cases/customer-profile.js';
+import { createCustomerProfileRouter } from './infra/http/customer-profile-routes.js';
+import { PgCustomerProfileRepository } from './infra/persistence/pg-customer-profile-repository.js';
 import { createAuthRouter } from './infra/http/auth-routes.js';
 import { createCustomersRouter } from './infra/http/customers-routes.js';
 import { createUsersRouter } from './infra/http/users-routes.js';
@@ -49,6 +53,11 @@ export function createIdentityModule(deps: IdentityModuleDeps): IdentityModule {
   const changePassword = new ChangePasswordUseCase(users, hasher);
   const listUsers = new ListUsersUseCase(users);
   const updateUser = new UpdateUserUseCase(users);
+  const customerProfile = new CustomerProfileUseCase(
+    users,
+    new PgCustomerProfileRepository(deps.db),
+    new PgImageStore(deps.db, 'customer_avatars', 'user_id'),
+  );
 
   return {
     customerDirectory: new CustomerDirectory(users),
@@ -61,6 +70,10 @@ export function createIdentityModule(deps: IdentityModuleDeps): IdentityModule {
       {
         basePath: '/customers',
         router: createCustomersRouter({ listUsers, registerCustomerAtCounter, guards: deps.guards }),
+      },
+      {
+        basePath: '/store/profile',
+        router: createCustomerProfileRouter({ customerProfile, guards: deps.guards }),
       },
       {
         basePath: '/auth',

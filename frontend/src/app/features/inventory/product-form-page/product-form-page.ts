@@ -16,6 +16,7 @@ import { getErrorMessage, toServerError } from '@core/api/api-error';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 import { centsToReais, reaisToCents } from '@shared/utils/money';
 import type { CreateProductPayload, Product, UpdateProductPayload } from '../product.models';
+import { ProductImageUploader } from '../product-image-uploader/product-image-uploader';
 import { ProductsService } from '../products.service';
 
 /** Modelo do formulário: preços em REAIS (o que o usuário digita); a API recebe centavos. */
@@ -84,7 +85,7 @@ function toCreatePayload(model: ProductFormModel): CreateProductPayload {
 
 @Component({
   selector: 'app-product-form-page',
-  imports: [FormField, FormRoot, FieldErrors, RouterLink],
+  imports: [FormField, FormRoot, FieldErrors, RouterLink, ProductImageUploader],
   templateUrl: './product-form-page.html',
 })
 export class ProductFormPage {
@@ -97,6 +98,14 @@ export class ProductFormPage {
 
   protected readonly productResource = this.products.productResource(() => this.id());
   protected readonly categories = this.products.categoriesResource();
+
+  /**
+   * Produto exibido no bloco da foto. Fica num signal à parte: trocar a foto NÃO reinicia o
+   * formulário (o `model` abaixo é ligado ao productResource e perderia edições não salvas).
+   */
+  protected readonly imageProduct = linkedSignal(() =>
+    this.productResource.hasValue() ? this.productResource.value() : null,
+  );
   protected readonly loadError = computed(() => {
     const error = this.productResource.error();
     return error ? getErrorMessage(error, 'Produto não encontrado.') : null;

@@ -19,6 +19,8 @@ export interface CatalogProductDto {
   available: boolean;
   /** Máximo que cabe num pedido (saldo limitado, para não expor o estoque inteiro). */
   maxQuantity: number;
+  /** Versão da imagem ou null: `/api/store/products/:id/image?v=<versão>`. */
+  imageVersion: number | null;
 }
 
 export interface CatalogFilter extends PageQuery {
@@ -39,6 +41,7 @@ function toCatalogDto(product: Product): CatalogProductDto {
     priceCents: product.priceCents,
     available: product.stockQuantity > 0,
     maxQuantity: Math.min(product.stockQuantity, MAX_PER_ORDER),
+    imageVersion: product.imageUpdatedAt?.getTime() ?? null,
   };
 }
 
