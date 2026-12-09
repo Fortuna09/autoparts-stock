@@ -1,0 +1,125 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Nova venda</h1>
+      <p>Adicione as peças pela busca de produtos e confirme aqui.</p>
+    </div>
+    @if (!draft.isEmpty()) {
+      <a class="btn" routerLink="/products">+ Adicionar produtos</a>
+    }
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      <div class="card items">
+        <h2>Itens</h2>
+
+        @if (draft.isEmpty()) {
+          <div class="empty">
+            <p>Nenhum produto na venda ainda.</p>
+            <a class="btn btn-primary" routerLink="/products">Buscar produtos</a>
+          </div>
+        } @else {
+          <ul>
+            @for (line of draft.lines(); track line.product.id) {
+              <li>
+                <span class="thumb">
+                  <app-product-image
+                    [src]="imageUrl(line.product)"
+                    [category]="line.product.category"
+                    [name]="line.product.name"
+                  />
+                </span>
+
+                <div class="info">
+                  <strong>{{ line.product.name }}</strong>
+                  <span class="muted">
+                    <code>{{ line.product.sku }}</code> · {{ line.product.priceCents | cents }} cada
+                  </span>
+                  @if (line.quantity >= line.product.stockQuantity) {
+                    <span class="limit">Todo o estoque ({{ line.product.stockQuantity }} un.)</span>
+                  }
+                </div>
+
+                <div class="stepper" role="group" [attr.aria-label]="'Quantidade de ' + line.product.name">
+                  <button type="button" aria-label="Tirar uma unidade" (click)="draft.decrement(line.product.id)">−</button>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    [max]="line.product.stockQuantity"
+                    [value]="line.quantity"
+                    aria-label="Quantidade"
+                    (change)="onQuantityChange($event, line.product.id)"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Adicionar mais uma unidade"
+                    [disabled]="line.quantity >= line.product.stockQuantity"
+                    (click)="draft.add(line.product)"
+                  >
+                    +
+                  </button>
+                </div>
+
+                <strong class="subtotal">{{ line.product.priceCents * line.quantity | cents }}</strong>
+
+                <button
+                  class="remove"
+                  type="button"
+                  [attr.aria-label]="'Remover ' + line.product.name"
+                  (click)="draft.remove(line.product.id)"
+                >
+                  ×
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Fora do <form> da venda: o cadastro de cliente tem o próprio formulário (forms não se aninham). -->
+      <app-customer-picker class="customer-section" [(customer)]="customer" />
+    </div>
+
+    <form class="card summary" [formRoot]="saleForm">
+      <h2>Resumo</h2>
+
+      <dl>
+        <dt>Itens</dt>
+        <dd>{{ draft.unitsCount() }}</dd>
+      </dl>
+
+      @if (customer(); as selected) {
+        <div class="field">
+          <span class="field-label">Cliente</span>
+          <span class="linked">{{ selected.name }} <span class="badge badge-primary">conta vinculada</span></span>
+        </div>
+      } @else {
+        <div class="field">
+          <label for="customerName">Cliente sem conta (opcional)</label>
+          <input id="customerName" autocomplete="off" [formField]="saleForm.customerName" />
+          <app-field-errors [state]="saleForm.customerName()" />
+        </div>
+      }
+
+      <div class="total">
+        <span>Total</span>
+        <strong>{{ draft.totalCents() | cents }}</strong>
+      </div>
+
+      @for (error of saleForm().errors(); track error.kind) {
+        <div class="alert alert-error" role="alert">{{ error.message }}</div>
+      }
+
+      <button
+        class="btn btn-primary btn-block"
+        type="submit"
+        [disabled]="draft.isEmpty() || saleForm().submitting()"
+      >
+        {{ saleForm().submitting() ? 'Registrando...' : 'Confirmar venda' }}
+      </button>
+      <p class="hint muted">O preço é o do cadastro e o estoque é baixado ao confirmar.</p>
+    </form>
+  </div>
+</section>
