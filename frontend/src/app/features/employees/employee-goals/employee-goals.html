@@ -1,0 +1,65 @@
+<section class="card goals">
+  <header>
+    <h2>Metas mensais de faturamento</h2>
+    <p class="muted">O vendedor acompanha o progresso no perfil dele. Definir de novo o mesmo mês substitui o valor.</p>
+  </header>
+
+  <form class="toolbar" [formRoot]="goalForm">
+    <div class="field">
+      <label for="goal-month">Mês</label>
+      <input id="goal-month" type="month" [formField]="goalForm.month" />
+      <app-field-errors [state]="goalForm.month()" />
+    </div>
+    <div class="field">
+      <label for="goal-target">Meta (R$)</label>
+      <input id="goal-target" type="number" step="100" placeholder="40000" [formField]="goalForm.targetReais" />
+      <app-field-errors [state]="goalForm.targetReais()" />
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="goalForm().submitting()">
+      {{ goalForm().submitting() ? 'Salvando...' : 'Definir meta' }}
+    </button>
+  </form>
+
+  @for (error of goalForm().errors(); track error.kind) {
+    <div class="alert alert-error" role="alert">{{ error.message }}</div>
+  }
+  @if (listError(); as message) {
+    <div class="alert alert-error" role="alert">{{ message }}</div>
+  }
+
+  @if (goals.isLoading() && !goals.hasValue()) {
+    <p class="muted">Carregando metas...</p>
+  } @else if (rows().length === 0) {
+    <p class="empty-state">Nenhuma meta definida ainda.</p>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th class="text-right">Meta</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (goal of rows(); track goal.month) {
+            <tr>
+              <td>{{ goal.label }}</td>
+              <td class="text-right"><strong>{{ goal.targetCents | cents }}</strong></td>
+              <td class="text-right">
+                <button
+                  class="btn btn-sm btn-danger"
+                  type="button"
+                  [disabled]="removing() === goal.month"
+                  (click)="remove(goal.month)"
+                >
+                  Remover
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

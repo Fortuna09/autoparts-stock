@@ -11,7 +11,19 @@ export interface Employee {
   hiredAt: string;
   /** true quando tem login de vendedor (o e-mail é o login). */
   hasLogin: boolean;
+  /** Telefone/WhatsApp, mantido pelo próprio vendedor. */
+  phone: string | null;
+  /** Versão da foto (timestamp) ou null sem foto — ver `avatarUrl()`. */
+  avatarVersion: number | null;
   createdAt: string;
+}
+
+/** Meta mensal de faturamento, definida pelo admin. */
+export interface SalesGoal {
+  /** YYYY-MM */
+  month: string;
+  targetCents: number;
+  updatedAt: string;
 }
 
 export interface CreateEmployeePayload {

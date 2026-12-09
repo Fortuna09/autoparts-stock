@@ -1,0 +1,59 @@
+@let current = month();
+<section class="card goal">
+  <header>
+    <div>
+      <span class="eyebrow">Meta de {{ title() }}</span>
+      @if (current.targetCents !== null) {
+        <h2>
+          {{ current.revenueCents | cents }}
+          <small>de {{ current.targetCents | cents }}</small>
+        </h2>
+      } @else {
+        <h2>{{ current.revenueCents | cents }} <small>vendidos no mês</small></h2>
+      }
+    </div>
+    @if (current.progress !== null) {
+      <strong class="percent" [class.hit]="hit()">{{ current.progress | percent: '1.0-0' }}</strong>
+    }
+  </header>
+
+  @if (current.targetCents !== null) {
+    <div
+      class="bar"
+      role="progressbar"
+      aria-label="Progresso da meta do mês"
+      [attr.aria-valuenow]="barWidth()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="fill" [class.hit]="hit()" [style.width.%]="barWidth()"></div>
+    </div>
+
+    @if (hit()) {
+      <div class="alert alert-success">Meta batida! Tudo o que vender agora é bônus no mês.</div>
+    } @else {
+      <p class="status" [class.on-track]="onTrack()">
+        {{ onTrack() ? 'No ritmo para bater a meta.' : 'Abaixo do ritmo da meta.' }}
+        Faltam <strong>{{ current.remainingCents | cents }}</strong> em {{ current.daysLeft }} dia(s) —
+        cerca de <strong>{{ current.dailyNeededCents | cents }}</strong> por dia.
+      </p>
+    }
+  } @else {
+    <p class="muted">O administrador ainda não definiu sua meta para este mês.</p>
+  }
+
+  <dl class="stats">
+    <div>
+      <dt>Vendas no mês</dt>
+      <dd>{{ current.salesCount }}</dd>
+    </div>
+    <div>
+      <dt>Comissão acumulada</dt>
+      <dd>{{ current.commissionCents | cents }}</dd>
+    </div>
+    <div>
+      <dt>Projeção do mês</dt>
+      <dd>{{ current.projectedRevenueCents | cents }}</dd>
+    </div>
+  </dl>
+</section>

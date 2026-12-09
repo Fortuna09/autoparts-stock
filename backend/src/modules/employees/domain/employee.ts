@@ -12,6 +12,10 @@ export interface EmployeeProps {
   hiredAt: string;
   /** Login de vendedor (usuário SELLER) ligado a este funcionário; null = sem acesso ao sistema. */
   userId: string | null;
+  /** Telefone/WhatsApp, editado pelo próprio vendedor no perfil. */
+  phone: string | null;
+  /** Data da foto atual (null = sem foto). Também serve de "versão" para o cache do navegador. */
+  avatarUpdatedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +26,7 @@ export interface CreateEmployeeProps {
   commissionRate: number;
   hiredAt?: string;
   userId?: string | null;
+  phone?: string | null;
 }
 
 export type UpdateEmployeeProps = Partial<Pick<EmployeeProps, 'name' | 'email' | 'commissionRate' | 'active'>>;
@@ -37,6 +42,17 @@ function normalizeName(name: string): string {
 function normalizeEmail(email: string | null | undefined): string | null {
   const value = email?.trim().toLowerCase();
   return value ? value : null;
+}
+
+/** Aceita formatos comuns: "(11) 98888-7777", "+55 11 98888 7777", "11988887777". */
+export function normalizePhone(phone: string | null | undefined): string | null {
+  const value = phone?.trim().replace(/\s+/g, ' ');
+  if (!value) return null;
+  const digits = value.replace(/\D/g, '');
+  if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 10 || digits.length > 13 || value.length > 20) {
+    throw new ValidationError('Telefone inválido. Use DDD + número, ex.: (11) 98888-7777.');
+  }
+  return value;
 }
 
 function assertCommissionRate(rate: number): number {
@@ -60,6 +76,8 @@ export class Employee {
       active: true,
       hiredAt: input.hiredAt ?? now.toISOString().slice(0, 10),
       userId: input.userId ?? null,
+      phone: normalizePhone(input.phone),
+      avatarUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -77,6 +95,8 @@ export class Employee {
   get hiredAt() { return this.props.hiredAt; }
   get userId() { return this.props.userId; }
   get hasLogin(): boolean { return this.props.userId !== null; }
+  get phone() { return this.props.phone; }
+  get avatarUpdatedAt() { return this.props.avatarUpdatedAt; }
   get createdAt() { return this.props.createdAt; }
   get updatedAt() { return this.props.updatedAt; }
 
@@ -86,6 +106,12 @@ export class Employee {
       throw new BusinessRuleError('Este funcionário já tem acesso ao sistema.');
     }
     this.props.userId = userId;
+    this.props.updatedAt = new Date();
+  }
+
+  /** Dados que o PRÓPRIO vendedor edita no perfil (nome, e-mail e comissão são do admin). */
+  updateContact(phone: string | null): void {
+    this.props.phone = normalizePhone(phone);
     this.props.updatedAt = new Date();
   }
 

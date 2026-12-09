@@ -84,5 +84,10 @@
         <a class="btn" routerLink="/employees">Cancelar</a>
       </div>
     </form>
+
+    <!-- Fora do <form> do funcionário: as metas têm o próprio formulário e salvam na hora. -->
+    @if (id(); as employeeId) {
+      <app-employee-goals [employeeId]="employeeId" />
+    }
   }
 </section>

@@ -6,6 +6,7 @@ import type {
   Period,
   ReportQueries,
   SalesTotals,
+  SellerMonth,
   StockTotals,
   TopProduct,
 } from '../application/ports/report-queries.js';
@@ -131,6 +132,46 @@ export class PgReportQueries implements ReportQueries {
       employeeName: row.employee_name,
       currentCommissionRate: row.commission_rate,
       active: row.active,
+      salesCount: row.sales_count,
+      revenueCents: row.revenue_cents,
+      commissionCents: row.commission_cents,
+    }));
+  }
+
+  async sellerMonthly(userId: string, currentMonth: string, months: number): Promise<SellerMonth[] | null> {
+    const employee = await this.db.queryOne<{ id: string }>('SELECT id FROM employees WHERE user_id = $1', [userId]);
+    if (!employee) return null;
+
+    // generate_series: uma linha por mês, inclusive meses sem venda e sem meta.
+    // Os limites `m.month` (DATE) viram meia-noite no fuso da sessão — o mesmo dos demais relatórios.
+    const rows = await this.db.query<{
+      month: string;
+      target_cents: number | null;
+      sales_count: number;
+      revenue_cents: number;
+      commission_cents: number;
+    }>(
+      `SELECT to_char(m.month, 'YYYY-MM') AS month,
+              g.target_cents,
+              COUNT(s.id)                          AS sales_count,
+              COALESCE(SUM(s.total_cents), 0)      AS revenue_cents,
+              COALESCE(SUM(s.commission_cents), 0) AS commission_cents
+         FROM generate_series($2::date - make_interval(months => $3 - 1), $2::date, INTERVAL '1 month') AS m(month)
+         LEFT JOIN employee_goals g
+           ON g.employee_id = $1 AND g.month = m.month::date
+         LEFT JOIN sales s
+           ON s.employee_id = $1
+          AND s.status = 'COMPLETED'
+          AND s.created_at >= m.month::date
+          AND s.created_at < (m.month + INTERVAL '1 month')::date
+        GROUP BY m.month, g.target_cents
+        ORDER BY m.month`,
+      [employee.id, currentMonth, months],
+    );
+
+    return rows.map((row) => ({
+      month: row.month,
+      targetCents: row.target_cents,
       salesCount: row.sales_count,
       revenueCents: row.revenue_cents,
       commissionCents: row.commission_cents,

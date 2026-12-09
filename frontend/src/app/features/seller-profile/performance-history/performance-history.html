@@ -1,0 +1,77 @@
+<section class="card history">
+  <header>
+    <h2>Últimos meses</h2>
+    @if (goalsHit().withGoal > 0) {
+      <span class="badge badge-primary">
+        Meta batida em {{ goalsHit().hit }} de {{ goalsHit().withGoal }} mês(es) fechado(s)
+      </span>
+    }
+  </header>
+
+  <div class="chart" role="img" aria-label="Faturamento por mês comparado com a meta">
+    @for (column of columns(); track column.month) {
+      <div
+        class="column"
+        [title]="column.label + ': ' + (column.revenueCents | cents) + (column.targetCents !== null ? ' de ' + (column.targetCents | cents) : '')"
+      >
+        <div class="plot">
+          <div class="bar" [class.hit]="column.hit" [class.current]="column.isCurrent" [style.height.%]="column.barHeight"></div>
+          @if (column.goalHeight !== null) {
+            <div class="goal-mark" [style.bottom.%]="column.goalHeight"></div>
+          }
+        </div>
+        <span class="label" [class.current]="column.isCurrent">{{ column.label }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="legend muted">
+    <span><i class="swatch revenue"></i> Faturamento</span>
+    <span><i class="swatch hit"></i> Meta batida</span>
+    <span><i class="swatch goal"></i> Meta</span>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th class="text-right">Vendas</th>
+          <th class="text-right">Faturamento</th>
+          <th class="text-right">Meta</th>
+          <th class="text-right">Atingido</th>
+          <th class="text-right">Comissão</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (column of columns().slice().reverse(); track column.month) {
+          <tr>
+            <td>
+              {{ column.label }}
+              @if (column.isCurrent) {
+                <span class="badge">em andamento</span>
+              }
+            </td>
+            <td class="text-right">{{ column.salesCount }}</td>
+            <td class="text-right">{{ column.revenueCents | cents }}</td>
+            <td class="text-right muted">{{ column.targetCents !== null ? (column.targetCents | cents) : '—' }}</td>
+            <td class="text-right">
+              @if (column.progress !== null) {
+                <span
+                  class="badge"
+                  [class.badge-success]="column.hit"
+                  [class.badge-warning]="!column.hit && !column.isCurrent"
+                >
+                  {{ column.progress | percent: '1.0-0' }}
+                </span>
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+            <td class="text-right">{{ column.commissionCents | cents }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

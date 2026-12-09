@@ -65,7 +65,7 @@ export class AuthService {
   homeUrl(user: User | null = this.currentUser()): string {
     if (!user) return '/login';
     if (user.role === 'CUSTOMER') return '/store';
-    return user.role === 'ADMIN' ? '/dashboard' : '/products';
+    return user.role === 'ADMIN' ? '/dashboard' : '/profile';
   }
 
   async logout(): Promise<void> {
