@@ -1,13 +1,16 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { adminGuard, authGuard, customerGuard, guestGuard, sellerGuard, staffGuard } from '@core/auth/auth.guards';
+import { adminGuard, authGuard, customerGuard, guestGuard, sellerMatch } from '@core/auth/auth.guards';
 import { AuthService } from '@core/auth/auth.service';
 import { Shell } from '@core/layout/shell/shell';
 
 /**
- * Duas áreas com layouts diferentes, cada uma carregada sob demanda (lazy loading):
- * - /store: loja online do CLIENTE (StoreShell, cabeçalho com carrinho);
- * - o resto: gestão para a EQUIPE da loja (Shell, menu lateral) — admin e vendedor.
+ * Três áreas com layouts diferentes, cada uma carregada sob demanda (lazy loading):
+ * - /store: loja online do CLIENTE (StoreShell, cabeçalho com o ícone da conta);
+ * - balcão do VENDEDOR (SellerShell, topo enxuto com Nova venda, Produtos e o ícone do perfil);
+ * - gestão do ADMIN (Shell, menu lateral).
+ * Vendedor e admin usam as mesmas URLs (/sales/new, /products...): o `canMatch` escolhe o
+ * layout e as telas pelo perfil, e quem não é vendedor segue para a rota seguinte (a do admin).
  */
 export const routes: Routes = [
   {
@@ -23,7 +26,7 @@ export const routes: Routes = [
     loadComponent: () => import('@features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
-    // Cada perfil tem a sua página inicial (cliente → loja, admin → dashboard, vendedor → meu perfil).
+    // Cada perfil tem a sua página inicial (cliente → loja, admin → dashboard, vendedor → nova venda).
     path: '',
     pathMatch: 'full',
     redirectTo: () => inject(AuthService).homeUrl(),
@@ -35,24 +38,22 @@ export const routes: Routes = [
   },
   {
     path: '',
+    canMatch: [sellerMatch],
+    loadComponent: () => import('@features/counter/seller-shell/seller-shell').then((m) => m.SellerShell),
+    loadChildren: () => import('@features/counter/counter.routes').then((m) => m.COUNTER_ROUTES),
+  },
+  {
+    path: '',
     component: Shell,
-    canActivate: [authGuard, staffGuard],
+    canActivate: [authGuard, adminGuard],
     children: [
       {
-        path: 'profile',
-        canActivate: [sellerGuard],
-        title: 'Meu perfil · AutoParts',
-        loadComponent: () => import('@features/seller-profile/profile-page/profile-page').then((m) => m.ProfilePage),
-      },
-      {
         path: 'dashboard',
-        canActivate: [adminGuard],
         title: 'Dashboard · AutoParts',
         loadComponent: () => import('@features/reports/dashboard-page/dashboard-page').then((m) => m.DashboardPage),
       },
       {
         path: 'reports/commissions',
-        canActivate: [adminGuard],
         title: 'Comissões · AutoParts',
         loadComponent: () =>
           import('@features/reports/commission-report-page/commission-report-page').then((m) => m.CommissionReportPage),
@@ -67,12 +68,10 @@ export const routes: Routes = [
       },
       {
         path: 'employees',
-        canActivate: [adminGuard],
         loadChildren: () => import('@features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
       },
       {
         path: 'users',
-        canActivate: [adminGuard],
         title: 'Usuários · AutoParts',
         loadComponent: () => import('@features/users/user-list-page/user-list-page').then((m) => m.UserListPage),
       },
