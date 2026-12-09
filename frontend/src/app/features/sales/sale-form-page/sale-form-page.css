@@ -34,7 +34,7 @@
   gap: 0.75rem;
   padding: 0.75rem;
   border: 1px dashed var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .subtotal {

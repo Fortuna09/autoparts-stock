@@ -1,4 +1,4 @@
-<app-store-hero [firstName]="firstName()">
+<app-store-hero [firstName]="firstName()" [featured]="featured()">
   <label class="sr-only" for="store-search">Buscar produtos</label>
   <div class="search">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -52,7 +52,7 @@
   } @else {
     <div class="grid-products">
       @for (product of result.items; track product.id; let i = $index) {
-        <!-- rise-in + --i: os cards entram em cascata (ver .store-theme .rise-in no styles.css). -->
+        <!-- rise-in + --i: os cards entram em cascata (ver .rise-in em styles/store-theme.css). -->
         <app-product-card
           class="rise-in"
           [style.--i]="i"
@@ -72,5 +72,3 @@
 } @else {
   <p class="empty-state">Carregando produtos...</p>
 }
-
-<app-login-prompt [product]="loginPrompt()" (closed)="loginPrompt.set(null)" />

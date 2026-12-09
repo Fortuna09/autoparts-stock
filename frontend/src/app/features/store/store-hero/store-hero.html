@@ -18,9 +18,9 @@
   </div>
 
   <div class="art" aria-hidden="true">
-    @for (category of highlights; track category; let i = $index) {
-      <div class="tile" [class]="'tile tile-' + i">
-        <app-product-illustration [category]="category" />
+    @for (tile of tiles(); track tile.key; let i = $index) {
+      <div [class]="'tile tile-' + i">
+        <app-product-image [src]="tile.src" [category]="tile.category" [name]="tile.name" />
       </div>
     }
   </div>

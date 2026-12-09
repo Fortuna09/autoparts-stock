@@ -1,4 +1,4 @@
-<dialog #dialog aria-labelledby="login-prompt-title" (close)="closed.emit()" (click)="onBackdropClick($event)">
+<dialog #dialog aria-labelledby="login-prompt-title" (close)="state.close()" (click)="onBackdropClick($event)">
   <div class="panel">
     <button class="close" type="button" aria-label="Fechar" (click)="dialog.close()">×</button>
 
@@ -11,16 +11,19 @@
     </span>
 
     <h2 id="login-prompt-title">Falta pouco para comprar</h2>
-    @if (product(); as item) {
+    @let request = state.request();
+    @if (request?.product; as item) {
       <p>
         Entre na sua conta para levar <strong>{{ item.name }}</strong>. Ele já vai estar no carrinho
         quando você voltar.
       </p>
+    } @else {
+      <p>Entre na sua conta para montar o carrinho e acompanhar seus pedidos.</p>
     }
 
     <div class="actions">
-      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Entrar</a>
-      <a class="btn" routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Criar conta grátis</a>
+      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: request?.returnUrl }">Entrar</a>
+      <a class="btn" routerLink="/register" [queryParams]="{ returnUrl: request?.returnUrl }">Criar conta grátis</a>
     </div>
     <button class="later" type="button" (click)="dialog.close()">Continuar olhando a loja</button>
   </div>

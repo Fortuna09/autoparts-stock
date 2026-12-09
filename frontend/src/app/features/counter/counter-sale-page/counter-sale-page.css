@@ -54,7 +54,7 @@ li:first-child {
   display: block;
   width: 52px;
   height: 52px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -85,7 +85,7 @@ li:first-child {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
@@ -136,7 +136,7 @@ li:first-child {
   width: 2rem;
   height: 2rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-muted);
   font-size: 1.4rem;

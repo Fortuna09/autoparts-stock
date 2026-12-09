@@ -1,0 +1,39 @@
+/*
+ * Tokens padrão = gestão (admin e vendedor): visual CLEAN — neutro, bordas finas e retas, sem
+ * sombras nem gradientes, preto como cor de ação. A loja online troca estes MESMOS tokens pelo
+ * tema dela em `store-theme.css`. Componentes usam só tokens, nunca cores fixas.
+ */
+:root {
+  /* Superfícies e texto */
+  --color-bg: #f5f5f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f0f2;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-text: #18181b;
+  --color-muted: #71717a;
+  --color-input-bg: #ffffff;
+  /* Fundo "invertido" (barras escuras sobre a página clara). */
+  --color-sidebar: #18181b;
+  --color-sidebar-text: #e4e4e7;
+
+  /* Ação e estados */
+  --color-primary: #18181b;
+  --color-primary-hover: #000000;
+  --color-primary-soft: #f0f0f2;
+  --color-on-primary: #ffffff;
+  --color-link: #1d4ed8;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-danger-border: #fecaca;
+  --color-warning: #a16207;
+  --color-warning-soft: #fef9c3;
+
+  /* Forma: cantos retos. `--radius` para cartões, `--radius-sm` para botões e campos. */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow: none;
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}

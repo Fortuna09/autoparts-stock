@@ -4,17 +4,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { Avatar } from '@shared/components/avatar/avatar';
-import { CentsPipe } from '@shared/pipes/cents.pipe';
-import { CartService } from '../cart.service';
 import { CustomerProfileState } from '../customer-profile.state';
+import { StoreTheme, type StoreThemeMode } from '../store-theme.service';
 
 /**
- * Único ícone do cabeçalho da loja: a foto do cliente (com o total de itens do carrinho)
- * abre um menu com Perfil, Pedidos, Carrinho e Sair.
+ * Ícone da conta no cabeçalho da loja, ao lado do carrinho. Junta tudo que NÃO é comprar:
+ * - cliente: Meu perfil, Meus pedidos, Aparência (claro/escuro) e Sair;
+ * - visitante: Entrar, Criar conta e Aparência.
  */
 @Component({
   selector: 'app-account-menu',
-  imports: [RouterLink, Avatar, CentsPipe],
+  imports: [RouterLink, Avatar],
   templateUrl: './account-menu.html',
   styleUrl: './account-menu.css',
   host: {
@@ -24,10 +24,10 @@ import { CustomerProfileState } from '../customer-profile.state';
   },
 })
 export class AccountMenu {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly profile = inject(CustomerProfileState);
-  protected readonly cart = inject(CartService);
+  protected readonly theme = inject(StoreTheme);
 
   protected readonly open = signal(false);
 
@@ -43,6 +43,10 @@ export class AccountMenu {
 
   protected toggle(): void {
     this.open.update((value) => !value);
+  }
+
+  protected setTheme(mode: StoreThemeMode, button: HTMLElement): void {
+    this.theme.set(mode, button);
   }
 
   protected onDocumentClick(event: MouseEvent): void {

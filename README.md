@@ -97,15 +97,20 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
 - **Loja online:** a vitrine é pública e é a página inicial de quem não está logado, com banner
   e fotos dos produtos (sem foto, uma ilustração da categoria). O visitante navega à vontade; ao
   tentar comprar, um popup leva ao login ou ao cadastro e, na volta, o produto já está no
-  carrinho (`/store?comprar=<id>`). Logado, o cabeçalho tem um ícone (a foto do cliente) com Meu
-  perfil, Meus pedidos, Carrinho e Sair. Em *Meu perfil* o cliente edita nome, telefone e foto,
-  vê o resumo das compras, os pedidos recentes e troca a senha.
-- **Visual:** a loja tem identidade própria em preto, amarelo e vermelho, com modo claro e
-  escuro (começa pelo do sistema e lembra a escolha) e transições; a gestão e o balcão são
-  propositalmente neutros e sem enfeites. Os dois usam os mesmos tokens CSS (`styles.css`): a
-  loja só troca os valores dentro de `.store-theme`.
+  carrinho (`/store?comprar=<id>`). O cabeçalho tem só dois ícones: o **carrinho** (quantidade e
+  total) e a **conta**, que reúne Meu perfil, Meus pedidos e Sair (ou Entrar/Criar conta, para o
+  visitante) e o seletor de aparência claro/escuro. Em *Meu perfil* o cliente edita nome,
+  telefone e foto, vê o resumo das compras, os pedidos recentes e troca a senha.
+- **Visual:** a loja tem identidade própria, sóbria, em grafite com amarelo dourado e vermelho
+  escuro como acento, modo claro e escuro (começa pelo do sistema e lembra a escolha), cantos
+  retos e transições; a gestão e o balcão são propositalmente neutros e sem enfeites. O CSS global
+  fica em `frontend/src/styles/` (`tokens.css`, `base.css`, `components.css`, `store-theme.css`):
+  todos usam os mesmos tokens e a loja só troca os valores dentro de `.store-theme`.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
   assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
+  Os produtos do seed já vêm com **fotos reais de peças** (`backend/database/seed-images/`, do
+  Wikimedia Commons com licença livre; autores e licenças em `CREDITS.md`). Rodar o seed num
+  banco existente põe as fotos nos produtos do seed que ainda não têm.
 - **Balcão do vendedor:** a página inicial é a *Nova venda*. O topo tem só *Nova venda* e
   *Produtos* — uma busca simples (nome, SKU ou marca, com categorias como atalho) onde cada peça é
   adicionada direto na venda em andamento, com a quantidade ajustada ali mesmo. O resto (Meu perfil,

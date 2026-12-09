@@ -5,8 +5,8 @@
   place-items: center;
   padding: 1.5rem;
   background:
-    radial-gradient(circle at 15% 15%, rgb(255 214 10 / 0.16), transparent 38%),
-    radial-gradient(circle at 90% 95%, rgb(225 29 36 / 0.22), transparent 42%),
+    radial-gradient(circle at 15% 15%, rgb(229 177 0 / 0.08), transparent 38%),
+    radial-gradient(circle at 90% 95%, rgb(179 18 27 / 0.14), transparent 42%),
     #070708;
 }
 
@@ -19,7 +19,7 @@
   padding: 2rem;
   overflow: hidden;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
   animation: card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -30,7 +30,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 5px;
-  background: linear-gradient(90deg, #ffd60a 0 70%, #e11d24 70% 100%);
+  background: linear-gradient(90deg, #e5b100 0 70%, #b3121b 70% 100%);
 }
 
 @keyframes card-in {
@@ -51,8 +51,8 @@
   width: 2.4rem;
   height: 2.4rem;
   margin-bottom: 0.75rem;
-  border-radius: 9px;
-  background: #ffd60a;
+  border-radius: var(--radius-sm);
+  background: #e5b100;
   color: #09090a;
   font-weight: 900;
   transform: skewX(-8deg);
