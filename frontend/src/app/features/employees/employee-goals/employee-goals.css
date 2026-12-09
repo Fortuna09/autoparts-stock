@@ -1,0 +1,14 @@
+.goals {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+header h2 {
+  margin-bottom: 0.25rem;
+}
+
+header p {
+  margin: 0;
+  font-size: 0.9rem;
+}

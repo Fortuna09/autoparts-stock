@@ -1,0 +1,5 @@
+@if (showImage()) {
+  <img [src]="src()" [alt]="'Foto de ' + name()" (error)="failedSrc.set(src())" />
+} @else {
+  <span aria-hidden="true">{{ initials() }}</span>
+}

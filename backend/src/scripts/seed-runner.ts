@@ -116,7 +116,7 @@ export async function runSeed(
         });
 
         // Metas dos últimos 3 meses (incluindo o atual), proporcionais ao "peso" de vendas de cada
-        // um: R$ 8.000 por ponto de peso. Assim alguns batem a meta e outros ficam abaixo.
+        // um: R$ 6.000 por ponto de peso. Assim alguns meses batem a meta e outros ficam abaixo.
         const now = new Date();
         for (let monthsAgo = 2; monthsAgo >= 0; monthsAgo--) {
           const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1));
@@ -124,7 +124,7 @@ export async function runSeed(
             createGoal({
               employeeId: created.id,
               month: month.toISOString().slice(0, 7),
-              targetCents: salesWeight * 800_000,
+              targetCents: salesWeight * 600_000,
               setBy: adminId,
             }),
           );

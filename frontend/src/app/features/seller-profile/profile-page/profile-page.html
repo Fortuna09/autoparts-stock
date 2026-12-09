@@ -1,0 +1,33 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Meu perfil</h1>
+      <p>Seus dados, sua meta do mês e como estão suas vendas.</p>
+    </div>
+  </header>
+
+  @if (loadError(); as message) {
+    <div class="alert alert-error">{{ message }}</div>
+  } @else {
+    <div class="layout">
+      <aside class="side">
+        @if (me.hasValue()) {
+          <app-profile-card [employee]="me.value()" (changed)="onProfileChanged($event)" />
+        } @else {
+          <div class="card empty-state">Carregando perfil...</div>
+        }
+        <app-change-password-form />
+      </aside>
+
+      <div class="main">
+        @if (performance.hasValue()) {
+          <app-goal-progress [month]="performance.value().current" />
+          <app-performance-history [months]="allMonths()" [goalsHit]="performance.value().goalsHit" />
+        } @else {
+          <div class="card empty-state">Carregando desempenho...</div>
+        }
+        <app-recent-sales />
+      </div>
+    </div>
+  }
+</section>
