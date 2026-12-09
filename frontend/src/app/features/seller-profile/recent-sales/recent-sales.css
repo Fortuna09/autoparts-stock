@@ -35,7 +35,7 @@ li a {
 }
 
 li a:hover {
-  background: #fafafa;
+  background: var(--color-surface-2);
   text-decoration: none;
 }
 
