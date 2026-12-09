@@ -69,8 +69,8 @@ Troque-os em qualquer ambiente que não seja a sua máquina.
 
 ## Perfis e permissões
 
-São três perfis, com áreas separadas no front: a **gestão** (menu lateral) para a equipe e a
-**loja online** (`/store`) para o cliente.
+São três perfis, cada um com a sua área no front: a **gestão** (menu lateral) para o admin, o
+**balcão** (topo enxuto) para o vendedor e a **loja online** (`/store`) para o cliente.
 
 | Funcionalidade                                     | Cliente (`CUSTOMER`) | Vendedor (`SELLER`) | Admin (`ADMIN`) |
 | -------------------------------------------------- | :------------------: | :-----------------: | :-------------: |
@@ -99,7 +99,12 @@ São três perfis, com áreas separadas no front: a **gestão** (menu lateral) p
   vê o resumo das compras, os pedidos recentes e troca a senha.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
   assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
-- **Meu perfil (vendedor):** é a página inicial do vendedor. Ele mantém o próprio telefone/WhatsApp
+- **Balcão do vendedor:** a página inicial é a *Nova venda*. O topo tem só *Nova venda* e
+  *Produtos* — uma busca simples (nome, SKU ou marca, com categorias como atalho) onde cada peça é
+  adicionada direto na venda em andamento, com a quantidade ajustada ali mesmo. O resto (Meu perfil,
+  Minhas vendas, Sair) fica no ícone com a foto do vendedor. As telas de venda não mostram comissão
+  nem dados do vendedor, porque o cliente costuma ver o balcão: isso fica só em *Meu perfil*.
+- **Meu perfil (vendedor):** aberto pelo ícone do balcão. Ele mantém o próprio telefone/WhatsApp
   e a foto (PNG/JPEG/WEBP até 1 MB, guardada no banco e validada pela assinatura do arquivo) e
   acompanha a meta do mês (progresso, quanto falta, média diária necessária, projeção), o histórico
   dos últimos 6 meses e as últimas vendas. As metas mensais são definidas pelo admin na edição do
@@ -242,6 +247,11 @@ src/app/
     │   ├── sale.models.ts       # contratos da API do domínio
     │   ├── sales.service.ts
     │   └── sales.routes.ts
+    ├── counter/                 # balcão do vendedor (layout próprio)
+    │   ├── seller-shell/  seller-menu/   # topo enxuto + ícone com perfil, vendas e sair
+    │   ├── counter-sale-page/  product-search-page/
+    │   ├── sale-draft.service.ts         # venda em andamento em signals (sessionStorage por usuário)
+    │   └── counter.routes.ts
     ├── customers/
     │   └── customer-picker/     # busca/cadastro de cliente na tela de venda
     └── store/                   # loja online do cliente (layout próprio)
@@ -252,8 +262,11 @@ src/app/
         └── store.routes.ts
 ```
 
-- **Duas áreas, dois layouts:** `Shell` (gestão, guard `staffGuard`) e `StoreShell` (loja, guard
-  `customerGuard`). A rota `/` manda cada perfil para a sua página inicial (`AuthService.homeUrl()`).
+- **Três áreas, três layouts:** `Shell` (gestão, `adminGuard`), `SellerShell` (balcão) e
+  `StoreShell` (loja, `customerGuard`). Admin e vendedor usam as mesmas URLs (`/sales/new`,
+  `/products`...): o `canMatch` `sellerMatch` dá ao vendedor o layout e as telas do balcão e, para
+  os demais, a rota "não existe" e o router segue para a da gestão. A rota `/` manda cada perfil
+  para a sua página inicial (`AuthService.homeUrl()`).
 
 - **Um componente = uma pasta** com `.ts`, `.html`, `.css` (quando há estilos) e `.spec.ts` lado a
   lado — nada de `template`/`styles` inline. Models, service e rotas ficam na raiz da feature.
@@ -285,7 +298,7 @@ src/app/
 | GET    | `/api/products` · `/categories` · `/:id` | admin, vendedor |
 | POST/PUT | `/api/products` · `/api/products/:id` | admin   |
 | GET/POST | `/api/products/:id/stock-movements`  | admin    |
-| GET    | `/api/employees` · `/:id`              | admin, vendedor |
+| GET    | `/api/employees` · `/:id`              | admin (vendedor não vê os colegas) |
 | GET    | `/api/employees/me`                    | vendedor (o próprio cadastro) |
 | POST/PUT | `/api/employees` · `/:id` (POST aceita `password` = cria o login) | admin |
 | POST   | `/api/employees/:id/login`             | admin (libera login de funcionário antigo) |

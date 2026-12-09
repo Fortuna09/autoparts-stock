@@ -40,10 +40,13 @@
         <span>Total</span>
         <strong>{{ sale.totalCents | cents }}</strong>
       </div>
-      <div class="stat">
-        <span>Comissão ({{ sale.commissionRate }}%)</span>
-        <strong>{{ sale.commissionCents | cents }}</strong>
-      </div>
+      <!-- Comissão só para o admin: esta tela abre logo após a venda, com o cliente no balcão. -->
+      @if (auth.isAdmin()) {
+        <div class="stat">
+          <span>Comissão ({{ sale.commissionRate }}%)</span>
+          <strong>{{ sale.commissionCents | cents }}</strong>
+        </div>
+      }
     </div>
 
     @if (sale.status === 'CANCELLED') {
