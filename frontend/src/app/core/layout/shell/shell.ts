@@ -1,22 +1,24 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { USER_ROLE_LABELS } from '@core/auth/auth.models';
+import { USER_ROLE_LABELS, type UserRole } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
 
 interface NavItem {
   label: string;
   path: string;
-  adminOnly: boolean;
+  /** Perfis que veem o item. */
+  roles: UserRole[];
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', path: '/dashboard', adminOnly: true },
-  { label: 'Produtos', path: '/products', adminOnly: false },
-  { label: 'Nova venda', path: '/sales/new', adminOnly: false },
-  { label: 'Vendas', path: '/sales', adminOnly: false },
-  { label: 'Comissões', path: '/reports/commissions', adminOnly: true },
-  { label: 'Funcionários', path: '/employees', adminOnly: true },
-  { label: 'Usuários', path: '/users', adminOnly: true },
+  { label: 'Dashboard', path: '/dashboard', roles: ['ADMIN'] },
+  { label: 'Meu perfil', path: '/profile', roles: ['SELLER'] },
+  { label: 'Produtos', path: '/products', roles: ['ADMIN', 'SELLER'] },
+  { label: 'Nova venda', path: '/sales/new', roles: ['ADMIN', 'SELLER'] },
+  { label: 'Vendas', path: '/sales', roles: ['ADMIN', 'SELLER'] },
+  { label: 'Comissões', path: '/reports/commissions', roles: ['ADMIN'] },
+  { label: 'Funcionários', path: '/employees', roles: ['ADMIN'] },
+  { label: 'Usuários', path: '/users', roles: ['ADMIN'] },
 ];
 
 /** Layout autenticado: menu lateral filtrado pelo perfil + área de conteúdo. */
@@ -30,9 +32,10 @@ export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly roleLabels = USER_ROLE_LABELS;
 
-  protected readonly navItems = computed(() =>
-    NAV_ITEMS.filter((item) => !item.adminOnly || this.auth.isAdmin()),
-  );
+  protected readonly navItems = computed(() => {
+    const role = this.auth.user()?.role;
+    return NAV_ITEMS.filter((item) => role !== undefined && item.roles.includes(role));
+  });
 
   protected logout(): void {
     void this.auth.logout();

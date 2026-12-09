@@ -86,7 +86,14 @@ São três perfis, com áreas separadas no front: a **gestão** (menu lateral) p
 | Cadastrar funcionários/vendedores (com login) e comissão | ❌             | ❌                  | ✅              |
 | Dashboard, relatório de vendas, estoque, comissões | ❌                   | ❌                  | ✅              |
 | Cadastrar administradores e gerenciar usuários     | ❌                   | ❌                  | ✅              |
+| Meu perfil: telefone, foto, meta do mês e histórico | ❌                  | ✅                  | ❌              |
+| Definir metas mensais de faturamento por vendedor  | ❌                   | ❌                  | ✅              |
 
+- **Meu perfil (vendedor):** é a página inicial do vendedor. Ele mantém o próprio telefone/WhatsApp
+  e a foto (PNG/JPEG/WEBP até 1 MB, guardada no banco e validada pela assinatura do arquivo) e
+  acompanha a meta do mês (progresso, quanto falta, média diária necessária, projeção), o histórico
+  dos últimos 6 meses e as últimas vendas. As metas mensais são definidas pelo admin na edição do
+  funcionário.
 - **Vendedor = funcionário:** o login de vendedor nasce no cadastro de *Funcionários* (e-mail +
   senha inicial) e fica ligado a ele (`employees.user_id`). Ao vender, a API sabe quem vendeu pelo
   login — não há conta compartilhada de balcão nem lista para escolher o vendedor. Desativar o
@@ -272,6 +279,11 @@ src/app/
 | GET    | `/api/employees/me`                    | vendedor (o próprio cadastro) |
 | POST/PUT | `/api/employees` · `/:id` (POST aceita `password` = cria o login) | admin |
 | POST   | `/api/employees/:id/login`             | admin (libera login de funcionário antigo) |
+| PATCH  | `/api/employees/me`                    | vendedor (telefone/WhatsApp) |
+| PUT/DELETE | `/api/employees/me/avatar` (corpo binário `image/png\|jpeg\|webp`) | vendedor |
+| GET    | `/api/employees/:id/avatar`            | admin, vendedor |
+| GET    | `/api/employees/:id/goals` · PUT `/:id/goals/:AAAA-MM` (`targetCents`, `null` remove) | admin |
+| GET    | `/api/reports/me/performance`          | vendedor (meta do mês + 6 meses) |
 | GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vende e vê só em seu nome) |
 | POST   | `/api/sales/:id/cancel`                | admin    |
 | GET    | `/api/reports/sales` · `/commissions` · `/stock` (`?from=YYYY-MM-DD&to=...`) | admin |

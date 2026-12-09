@@ -56,26 +56,6 @@ dd {
   overflow-wrap: anywhere;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-form h2 {
-  margin-bottom: 0;
-}
-
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-form .btn {
-  align-self: flex-start;
-}
-
 @media (max-width: 820px) {
   .layout {
     grid-template-columns: 1fr;

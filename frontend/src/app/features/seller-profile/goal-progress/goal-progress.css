@@ -1,0 +1,99 @@
+.goal {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.6rem;
+}
+
+h2 small {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.percent {
+  font-size: 2rem;
+  color: var(--color-primary);
+}
+
+.percent.hit {
+  color: var(--color-success);
+}
+
+/* ---------- Barra ---------- */
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fb923c, var(--color-primary));
+  transition: width 0.4s ease;
+}
+
+.fill.hit {
+  background: linear-gradient(90deg, #4ade80, var(--color-success));
+}
+
+.status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-warning);
+}
+
+.status.on-track {
+  color: var(--color-success);
+}
+
+/* ---------- Números do mês ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.stats dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+.stats dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}

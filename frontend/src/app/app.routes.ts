@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { adminGuard, authGuard, customerGuard, guestGuard, staffGuard } from '@core/auth/auth.guards';
+import { adminGuard, authGuard, customerGuard, guestGuard, sellerGuard, staffGuard } from '@core/auth/auth.guards';
 import { AuthService } from '@core/auth/auth.service';
 import { Shell } from '@core/layout/shell/shell';
 
@@ -23,7 +23,7 @@ export const routes: Routes = [
     loadComponent: () => import('@features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
-    // Cada perfil tem a sua página inicial (cliente → loja, admin → dashboard, vendedor → produtos).
+    // Cada perfil tem a sua página inicial (cliente → loja, admin → dashboard, vendedor → meu perfil).
     path: '',
     pathMatch: 'full',
     redirectTo: () => inject(AuthService).homeUrl(),
@@ -38,6 +38,12 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard, staffGuard],
     children: [
+      {
+        path: 'profile',
+        canActivate: [sellerGuard],
+        title: 'Meu perfil · AutoParts',
+        loadComponent: () => import('@features/seller-profile/profile-page/profile-page').then((m) => m.ProfilePage),
+      },
       {
         path: 'dashboard',
         canActivate: [adminGuard],

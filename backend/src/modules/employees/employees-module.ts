@@ -10,7 +10,11 @@ import { GrantSellerLoginUseCase } from './application/use-cases/grant-seller-lo
 import { ListEmployeesUseCase } from './application/use-cases/list-employees.js';
 import { UpdateEmployeeUseCase } from './application/use-cases/update-employee.js';
 import { createEmployeesRouter } from './infra/http/employees-routes.js';
+import { PgEmployeeAvatarRepository } from './infra/persistence/pg-employee-avatar-repository.js';
 import { PgEmployeeRepository } from './infra/persistence/pg-employee-repository.js';
+import { PgSalesGoalRepository } from './infra/persistence/pg-sales-goal-repository.js';
+import { SalesGoalsUseCase } from './application/use-cases/sales-goals.js';
+import { SellerProfileUseCase } from './application/use-cases/seller-profile.js';
 
 export interface EmployeesModuleDeps {
   db: Database;
@@ -28,6 +32,8 @@ export interface EmployeesModule {
 
 export function createEmployeesModule({ db, uow, guards, accounts }: EmployeesModuleDeps): EmployeesModule {
   const employees = new PgEmployeeRepository(db);
+  const avatars = new PgEmployeeAvatarRepository(db);
+  const goals = new PgSalesGoalRepository(db);
 
   const router = createEmployeesRouter({
     createEmployee: new CreateEmployeeUseCase(uow, employees, accounts),
@@ -35,6 +41,8 @@ export function createEmployeesModule({ db, uow, guards, accounts }: EmployeesMo
     getEmployee: new GetEmployeeUseCase(employees),
     listEmployees: new ListEmployeesUseCase(employees),
     grantSellerLogin: new GrantSellerLoginUseCase(uow, employees, accounts),
+    sellerProfile: new SellerProfileUseCase(employees, avatars),
+    salesGoals: new SalesGoalsUseCase(employees, goals),
     guards,
   });
 

@@ -53,6 +53,17 @@ export interface StockTotals {
   lowStockCount: number;
 }
 
+/** Um mês do desempenho de um vendedor (vendas concluídas no balcão). */
+export interface SellerMonth {
+  /** YYYY-MM */
+  month: string;
+  /** null = o admin não definiu meta para o mês. */
+  targetCents: number | null;
+  salesCount: number;
+  revenueCents: number;
+  commissionCents: number;
+}
+
 /**
  * Lado de LEITURA (CQRS "lite"): consultas agregadas que não passam por entidades de domínio.
  * Relatórios não têm regra de negócio para proteger — só precisam ser rápidos e corretos.
@@ -64,4 +75,9 @@ export interface ReportQueries {
   commissionByEmployee(period: Period): Promise<EmployeeCommission[]>;
   stockTotals(): Promise<StockTotals>;
   lowStockProducts(limit: number): Promise<LowStockProduct[]>;
+  /**
+   * Últimos `months` meses (até `currentMonth`, YYYY-MM-01) do vendedor ligado ao login,
+   * com a meta de cada mês. null quando o login não está ligado a um funcionário.
+   */
+  sellerMonthly(userId: string, currentMonth: string, months: number): Promise<SellerMonth[] | null>;
 }

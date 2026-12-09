@@ -10,6 +10,8 @@ import { ScryptPasswordHasher } from '../modules/identity/infra/security/scrypt-
 import { CreateEmployeeUseCase } from '../modules/employees/application/use-cases/create-employee.js';
 import { SellerDirectory } from '../modules/employees/application/seller-directory.js';
 import { PgEmployeeRepository } from '../modules/employees/infra/persistence/pg-employee-repository.js';
+import { PgSalesGoalRepository } from '../modules/employees/infra/persistence/pg-sales-goal-repository.js';
+import { createGoal } from '../modules/employees/domain/goal.js';
 import { InventoryFacade } from '../modules/inventory/application/inventory-facade.js';
 import { CreateProductUseCase } from '../modules/inventory/application/use-cases/create-product.js';
 import { PgProductRepository } from '../modules/inventory/infra/persistence/pg-product-repository.js';
@@ -71,6 +73,7 @@ export async function runSeed(
   const movements = new PgStockMovementRepository(db);
   const employees = new PgEmployeeRepository(db);
   const sales = new PgSaleRepository(db);
+  const goals = new PgSalesGoalRepository(db);
   const inventory = new InventoryFacade(products, movements);
 
   const customers = new CustomerDirectory(users);
@@ -104,14 +107,30 @@ export async function runSeed(
     // e-mail. Todos com a senha SEED_SELLER_PASSWORD.
     const { total: employeeCount } = await employees.list({ page: 1, pageSize: 1, includeInactive: true });
     if (employeeCount === 0) {
-      for (const [index, { salesWeight: _weight, ...employee }] of SEED_EMPLOYEES.entries()) {
-        await createEmployee.execute({
+      for (const [index, { salesWeight, ...employee }] of SEED_EMPLOYEES.entries()) {
+        const created = await createEmployee.execute({
           ...employee,
           email: index === 0 ? credentials.sellerEmail : employee.email,
+          phone: `(11) 98801-100${index + 1}`,
           password: credentials.sellerPassword,
         });
+
+        // Metas dos últimos 3 meses (incluindo o atual), proporcionais ao "peso" de vendas de cada
+        // um: R$ 6.000 por ponto de peso. Assim alguns meses batem a meta e outros ficam abaixo.
+        const now = new Date();
+        for (let monthsAgo = 2; monthsAgo >= 0; monthsAgo--) {
+          const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1));
+          await goals.upsert(
+            createGoal({
+              employeeId: created.id,
+              month: month.toISOString().slice(0, 7),
+              targetCents: salesWeight * 600_000,
+              setBy: adminId,
+            }),
+          );
+        }
       }
-      log(`  ${SEED_EMPLOYEES.length} vendedores criados, cada um com login (demo: ${credentials.sellerEmail})`);
+      log(`  ${SEED_EMPLOYEES.length} vendedores criados, com login, telefone e metas (demo: ${credentials.sellerEmail})`);
     }
 
     // 3) Produtos -----------------------------------------------------------------

@@ -20,6 +20,12 @@ export const staffGuard: CanActivateFn = () => {
   return auth.isStaff() || inject(Router).parseUrl(auth.homeUrl());
 };
 
+/** Exige perfil SELLER (ex.: "Meu perfil", que é sobre o funcionário ligado ao login). */
+export const sellerGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.user()?.role === 'SELLER' || inject(Router).parseUrl(auth.homeUrl());
+};
+
 /** Exige perfil ADMIN. */
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

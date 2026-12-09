@@ -19,54 +19,12 @@
     </section>
   }
 
-  <form class="card" [formRoot]="passwordForm">
-    <h2>Alterar senha</h2>
-
+  <app-change-password-form>
     @if (auth.user()?.mustChangePassword) {
       <div class="alert alert-info">
         Sua conta foi criada na loja com uma <strong>senha temporária</strong>. Informe-a em "Senha atual" e
         escolha uma senha só sua.
       </div>
     }
-    @if (changed()) {
-      <div class="alert alert-success" role="status">Senha alterada com sucesso!</div>
-    }
-
-    <div class="fields">
-      <div class="field">
-        <label for="currentPassword">Senha atual</label>
-        <input
-          id="currentPassword"
-          type="password"
-          autocomplete="current-password"
-          [formField]="passwordForm.currentPassword"
-        />
-        <app-field-errors [state]="passwordForm.currentPassword()" />
-      </div>
-      <div class="field">
-        <label for="newPassword">Nova senha</label>
-        <input id="newPassword" type="password" autocomplete="new-password" [formField]="passwordForm.newPassword" />
-        <span class="hint">Mínimo de 8 caracteres, com letras e números.</span>
-        <app-field-errors [state]="passwordForm.newPassword()" />
-      </div>
-      <div class="field">
-        <label for="confirmPassword">Confirmar nova senha</label>
-        <input
-          id="confirmPassword"
-          type="password"
-          autocomplete="new-password"
-          [formField]="passwordForm.confirmPassword"
-        />
-        <app-field-errors [state]="passwordForm.confirmPassword()" />
-      </div>
-    </div>
-
-    @for (error of passwordForm().errors(); track error.kind) {
-      <div class="alert alert-error" role="alert">{{ error.message }}</div>
-    }
-
-    <button class="btn btn-primary" type="submit" [disabled]="passwordForm().submitting()">
-      {{ passwordForm().submitting() ? 'Salvando...' : 'Salvar nova senha' }}
-    </button>
-  </form>
+  </app-change-password-form>
 </div>

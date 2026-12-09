@@ -3,7 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, type Page } from '@core/api/api.models';
 import { toQueryParams } from '@core/api/query-params';
-import type { CreateEmployeePayload, Employee, EmployeeFilters, UpdateEmployeePayload } from './employee.models';
+import type {
+  CreateEmployeePayload,
+  Employee,
+  EmployeeFilters,
+  SalesGoal,
+  UpdateEmployeePayload,
+} from './employee.models';
 
 @Injectable({ providedIn: 'root' })
 export class EmployeesService {
@@ -26,7 +32,7 @@ export class EmployeesService {
     });
   }
 
-  /** Cadastro de funcionário do vendedor logado (nome e comissão na tela de venda). */
+  /** Cadastro de funcionário do vendedor logado (perfil e tela de venda). */
   meResource(enabled: () => boolean) {
     return httpResource<Employee>(() => (enabled() ? `${this.baseUrl}/me` : undefined));
   }
@@ -43,4 +49,40 @@ export class EmployeesService {
   update(id: string, payload: UpdateEmployeePayload): Promise<Employee> {
     return firstValueFrom(this.http.put<Employee>(`${this.baseUrl}/${id}`, payload));
   }
+
+  // ---------- Perfil do vendedor logado ----------
+
+  updateMyContact(phone: string | null): Promise<Employee> {
+    return firstValueFrom(this.http.patch<Employee>(`${this.baseUrl}/me`, { phone }));
+  }
+
+  /** A foto vai como binário puro: o próprio File já carrega o Content-Type (image/png...). */
+  uploadMyAvatar(file: File): Promise<Employee> {
+    return firstValueFrom(
+      this.http.put<Employee>(`${this.baseUrl}/me/avatar`, file, { headers: { 'Content-Type': file.type } }),
+    );
+  }
+
+  removeMyAvatar(): Promise<Employee> {
+    return firstValueFrom(this.http.delete<Employee>(`${this.baseUrl}/me/avatar`));
+  }
+
+  // ---------- Metas (admin) ----------
+
+  goalsResource(id: () => string | undefined) {
+    return httpResource<SalesGoal[]>(() => {
+      const employeeId = id();
+      return employeeId ? `${this.baseUrl}/${employeeId}/goals` : undefined;
+    });
+  }
+
+  /** `targetCents` null remove a meta do mês. Devolve a lista atualizada. */
+  setGoal(id: string, month: string, targetCents: number | null): Promise<SalesGoal[]> {
+    return firstValueFrom(this.http.put<SalesGoal[]>(`${this.baseUrl}/${id}/goals/${month}`, { targetCents }));
+  }
+}
+
+/** URL da foto com a versão no fim: trocar a foto muda a URL e o navegador busca a nova. */
+export function avatarUrl(employee: Pick<Employee, 'id' | 'avatarVersion'>): string | null {
+  return employee.avatarVersion ? `${API_URL}/employees/${employee.id}/avatar?v=${employee.avatarVersion}` : null;
 }

@@ -1,0 +1,50 @@
+@let me = employee();
+<section class="card profile">
+  <div class="photo">
+    <app-avatar size="lg" [name]="me.name" [src]="photoUrl()" />
+    <div class="photo-actions">
+      <label class="btn btn-sm" [class.disabled]="uploading()">
+        <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="uploading()" (change)="onFileSelected($event)" />
+        {{ uploading() ? 'Enviando...' : photoUrl() ? 'Trocar foto' : 'Adicionar foto' }}
+      </label>
+      @if (photoUrl()) {
+        <button class="btn btn-sm btn-danger" type="button" [disabled]="uploading()" (click)="removePhoto()">
+          Remover
+        </button>
+      }
+    </div>
+    <span class="hint">PNG, JPEG ou WEBP, até 1 MB.</span>
+    @if (photoError(); as message) {
+      <span class="field-error" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <h2>{{ me.name }}</h2>
+  <span class="badge badge-success">Vendedor · comissão {{ me.commissionRate / 100 | percent: '1.0-2' }}</span>
+
+  <dl>
+    <dt>E-mail (login)</dt>
+    <dd>{{ me.email }}</dd>
+    <dt>Na equipe desde</dt>
+    <dd>{{ me.hiredAt | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+  </dl>
+
+  <form class="contact" [formRoot]="contactForm">
+    <div class="field">
+      <label for="phone">Telefone / WhatsApp</label>
+      <input id="phone" type="tel" autocomplete="tel" placeholder="(11) 98888-7777" [formField]="contactForm.phone" />
+      <app-field-errors [state]="contactForm.phone()" />
+    </div>
+    @for (error of contactForm().errors(); track error.kind) {
+      <div class="alert alert-error" role="alert">{{ error.message }}</div>
+    }
+    @if (saved()) {
+      <span class="saved" role="status">Contato salvo.</span>
+    }
+    <button class="btn btn-primary btn-sm" type="submit" [disabled]="contactForm().submitting()">
+      {{ contactForm().submitting() ? 'Salvando...' : 'Salvar contato' }}
+    </button>
+  </form>
+
+  <p class="muted note">Nome, e-mail e comissão são mantidos pelo administrador.</p>
+</section>
