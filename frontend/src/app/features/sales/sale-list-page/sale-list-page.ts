@@ -23,7 +23,7 @@ export class SaleListPage {
 
   protected readonly statusLabels = SALE_STATUS_LABELS;
   protected readonly channelLabels = SALE_CHANNEL_LABELS;
-  protected readonly sellers = inject(EmployeesService).activeSellersResource();
+  protected readonly sellers = inject(EmployeesService).activeSellersResource(() => this.auth.isAdmin());
 
   protected readonly filters = signal<FilterModel>(emptyFilters());
   protected readonly filtersForm = form(this.filters);

@@ -10,10 +10,10 @@ export interface SaleListFilter extends PageQuery {
   /** Quando informado, restringe às vendas registradas por este usuário. */
   createdBy?: string;
   /**
-   * Visão do vendedor: vendas em que ele é o vendedor (inclusive as lançadas pelo admin em
-   * nome dele) OU que ele mesmo registrou.
+   * Visão do vendedor: SOMENTE as vendas em que ele é o vendedor (inclusive as lançadas pelo
+   * admin em nome dele). `employeeId: null` (login sem funcionário) não enxerga nenhuma venda.
    */
-  sellerScope?: { userId: string; employeeId: string | null };
+  sellerScope?: { employeeId: string | null };
   /** Quando informado, restringe às compras deste cliente (ex.: "Meus pedidos" na loja). */
   customerId?: string;
 }

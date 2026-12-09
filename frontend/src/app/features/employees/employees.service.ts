@@ -20,9 +20,12 @@ export class EmployeesService {
     return httpResource<Page<Employee>>(() => ({ url: this.baseUrl, params: toQueryParams(filters()) }));
   }
 
-  /** Vendedores ativos — usado no formulário de venda e nos filtros. */
-  activeSellersResource() {
-    return httpResource<Page<Employee>>(() => ({ url: this.baseUrl, params: { pageSize: 100 } }));
+  /**
+   * Vendedores ativos — formulário de venda e filtros, SÓ para o admin (a API recusa a lista
+   * para vendedores: um vendedor não vê dados dos colegas). `enabled` evita a chamada.
+   */
+  activeSellersResource(enabled: () => boolean = () => true) {
+    return httpResource<Page<Employee>>(() => (enabled() ? { url: this.baseUrl, params: { pageSize: 100 } } : undefined));
   }
 
   employeeResource(id: () => string | undefined) {
