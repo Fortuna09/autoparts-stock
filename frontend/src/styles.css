@@ -2,27 +2,40 @@
    AutoParts Stock — estilos globais (design tokens + componentes utilitários)
    ========================================================================== */
 
+/*
+ * Tokens padrão = gestão (admin e vendedor): visual CLEAN — neutro, bordas finas, sem sombras
+ * nem gradientes, preto como cor de ação. A loja online troca estes mesmos tokens pelo tema
+ * dela (claro/escuro, preto/amarelo/vermelho) no fim deste arquivo, em `.store-theme`.
+ * Todo componente usa só os tokens, então o tema vale para a página inteira automaticamente.
+ */
 :root {
-  --color-bg: #f3f4f6;
+  --color-bg: #f7f7f8;
   --color-surface: #ffffff;
-  --color-border: #e5e7eb;
-  --color-text: #111827;
-  --color-muted: #6b7280;
-  --color-sidebar: #111827;
-  --color-sidebar-text: #d1d5db;
+  --color-surface-2: #f4f4f5;
+  --color-border: #e7e7ea;
+  --color-border-strong: #d4d4d8;
+  --color-text: #18181b;
+  --color-muted: #71717a;
+  --color-input-bg: #ffffff;
+  /* Fundo "invertido" (barras escuras sobre a página clara). */
+  --color-sidebar: #18181b;
+  --color-sidebar-text: #e4e4e7;
 
-  --color-primary: #ea580c;
-  --color-primary-hover: #c2410c;
-  --color-primary-soft: #fff7ed;
+  --color-primary: #18181b;
+  --color-primary-hover: #000000;
+  --color-primary-soft: #f4f4f5;
+  --color-on-primary: #ffffff;
+  --color-link: #2563eb;
   --color-success: #15803d;
   --color-success-soft: #dcfce7;
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
+  --color-danger-border: #fecaca;
   --color-warning: #a16207;
   --color-warning-soft: #fef9c3;
 
-  --radius: 10px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 1px 3px rgb(0 0 0 / 0.08);
+  --radius: 8px;
+  --shadow: none;
   --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -50,7 +63,7 @@ h3 {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -149,7 +162,7 @@ a:hover {
 
 .btn:hover {
   text-decoration: none;
-  background: #f9fafb;
+  background: var(--color-surface-2);
 }
 
 .btn:disabled {
@@ -160,7 +173,7 @@ a:hover {
 .btn-primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .btn-primary:hover {
@@ -169,7 +182,7 @@ a:hover {
 
 .btn-danger {
   color: var(--color-danger);
-  border-color: #fecaca;
+  border-color: var(--color-danger-border);
 }
 
 .btn-danger:hover {
@@ -223,10 +236,10 @@ select,
 textarea {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   font: inherit;
-  background: #fff;
+  background: var(--color-input-bg);
   color: var(--color-text);
 }
 
@@ -237,14 +250,14 @@ input[type='checkbox'] {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--color-primary-soft);
+  outline: 3px solid var(--color-primary-soft);
   border-color: var(--color-primary);
 }
 
 /* Aplicada automaticamente pelo provideSignalFormsConfig (campo tocado e inválido). */
 .is-invalid {
   border-color: var(--color-danger) !important;
-  background: #fffafa;
+  background: var(--color-danger-soft);
 }
 
 .field-error {
@@ -328,7 +341,7 @@ th {
 }
 
 tbody tr:hover {
-  background: #fafafa;
+  background: var(--color-surface-2);
 }
 
 .text-right {
@@ -361,7 +374,7 @@ tbody tr:hover {
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: #f3f4f6;
+  background: var(--color-surface-2);
   color: var(--color-muted);
 }
 
@@ -383,4 +396,161 @@ tbody tr:hover {
 .badge-primary {
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
+}
+
+/* ==========================================================================
+   Loja online — tema próprio (preto, amarelo e vermelho) em modo claro e escuro.
+   O StoreShell põe `.store-theme` e `data-theme="light|dark"` na raiz da loja; os tokens
+   abaixo substituem os da gestão só dali para dentro (inclusive no popup <dialog>).
+   ========================================================================== */
+.store-theme {
+  --color-accent: #e11d24;
+  --color-accent-soft: rgb(225 29 36 / 0.1);
+  --color-yellow: #ffd60a;
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.store-theme[data-theme='light'] {
+  --color-bg: #f6f5f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #efede6;
+  --color-border: #e4e1d7;
+  --color-border-strong: #d2cec2;
+  --color-text: #0c0c0d;
+  --color-muted: #66645e;
+  --color-input-bg: #ffffff;
+
+  --color-primary: #ffd60a;
+  --color-primary-hover: #f5c400;
+  --color-primary-soft: rgb(255 214 10 / 0.22);
+  --color-on-primary: #0c0c0d;
+  --color-link: #c0161d;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-danger: #c0161d;
+  --color-danger-soft: #fde4e4;
+  --color-danger-border: #f5b5b5;
+  --color-warning: #8a6100;
+  --color-warning-soft: #fff4c2;
+
+  --shadow: 0 1px 2px rgb(12 12 13 / 0.05), 0 8px 24px rgb(12 12 13 / 0.06);
+  --shadow-lift: 0 18px 40px rgb(12 12 13 / 0.14);
+  color-scheme: light;
+}
+
+.store-theme[data-theme='dark'] {
+  --color-bg: #09090a;
+  --color-surface: #131315;
+  --color-surface-2: #1c1c1f;
+  --color-border: #26262a;
+  --color-border-strong: #36363c;
+  --color-text: #f5f5f4;
+  --color-muted: #a3a3a0;
+  --color-input-bg: #0e0e10;
+
+  --color-primary: #ffd60a;
+  --color-primary-hover: #ffe24d;
+  --color-primary-soft: rgb(255 214 10 / 0.14);
+  --color-on-primary: #09090a;
+  --color-link: #ffd60a;
+  --color-success: #4ade80;
+  --color-success-soft: rgb(74 222 128 / 0.12);
+  --color-danger: #ff4d55;
+  --color-danger-soft: rgb(255 77 85 / 0.13);
+  --color-danger-border: rgb(255 77 85 / 0.4);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgb(251 191 36 / 0.13);
+  --color-accent: #ff3b42;
+
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 22px 50px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 214 10 / 0.25);
+  color-scheme: dark;
+}
+
+/* Botões da loja: mais encorpados, com "brilho" que atravessa o primário e leve afundar ao clicar. */
+.store-theme .btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.15s var(--ease-out);
+}
+
+.store-theme .btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.store-theme .btn-primary {
+  font-weight: 700;
+}
+
+.store-theme .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.6s var(--ease-out);
+  pointer-events: none;
+}
+
+.store-theme .btn-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.store-theme .card {
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+/* Entrada em cascata: o elemento define `--i` (índice) e sobe aparecendo. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.store-theme .rise-in {
+  animation: rise-in 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Troca de tema: a View Transitions API revela o tema novo num círculo a partir do botão. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 0.55s var(--ease-out, ease-out);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-theme *,
+  .store-theme *::before,
+  .store-theme *::after,
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
