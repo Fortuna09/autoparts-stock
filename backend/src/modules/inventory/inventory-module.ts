@@ -10,6 +10,8 @@ import { ListProductsUseCase } from './application/use-cases/list-products.js';
 import { ListStockMovementsUseCase } from './application/use-cases/list-stock-movements.js';
 import { RegisterStockMovementUseCase } from './application/use-cases/register-stock-movement.js';
 import { UpdateProductUseCase } from './application/use-cases/update-product.js';
+import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
+import { ProductImageUseCase } from './application/use-cases/product-image.js';
 import { createCatalogRouter } from './infra/http/catalog-routes.js';
 import { createProductsRouter } from './infra/http/products-routes.js';
 import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
@@ -30,6 +32,7 @@ export interface InventoryModule {
 export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps): InventoryModule {
   const products = new PgProductRepository(db);
   const movements = new PgStockMovementRepository(db);
+  const productImage = new ProductImageUseCase(products, new PgImageStore(db, 'product_images', 'product_id'));
 
   const router = createProductsRouter({
     createProduct: new CreateProductUseCase(uow, products, movements),
@@ -38,10 +41,15 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
     listProducts: new ListProductsUseCase(products),
     registerStockMovement: new RegisterStockMovementUseCase(uow, products, movements),
     listStockMovements: new ListStockMovementsUseCase(products, movements),
+    productImage,
     guards,
   });
 
-  const catalogRouter = createCatalogRouter({ browseCatalog: new BrowseCatalogUseCase(products), guards });
+  const catalogRouter = createCatalogRouter({
+    browseCatalog: new BrowseCatalogUseCase(products),
+    productImage,
+    guards,
+  });
 
   return {
     http: [

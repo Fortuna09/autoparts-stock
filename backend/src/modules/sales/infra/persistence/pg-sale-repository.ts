@@ -180,6 +180,22 @@ export class PgSaleRepository implements SaleRepository {
     };
   }
 
+  async customerSummary(customerId: string) {
+    const row = await this.db.queryOne<{ orders_count: number; total_spent_cents: number; last_order_at: Date | null }>(
+      `SELECT COUNT(*)                      AS orders_count,
+              COALESCE(SUM(total_cents), 0) AS total_spent_cents,
+              MAX(created_at)               AS last_order_at
+         FROM sales
+        WHERE customer_id = $1 AND status = 'COMPLETED'`,
+      [customerId],
+    );
+    return {
+      ordersCount: row?.orders_count ?? 0,
+      totalSpentCents: row?.total_spent_cents ?? 0,
+      lastOrderAt: row?.last_order_at ?? null,
+    };
+  }
+
   private async load(id: string, forUpdate: boolean): Promise<Sale | null> {
     const row = await this.db.queryOne<SaleRow>(
       `SELECT ${SALE_COLUMNS} FROM sales WHERE id = $1 ${forUpdate ? 'FOR UPDATE' : ''}`,

@@ -10,7 +10,7 @@ import { GrantSellerLoginUseCase } from './application/use-cases/grant-seller-lo
 import { ListEmployeesUseCase } from './application/use-cases/list-employees.js';
 import { UpdateEmployeeUseCase } from './application/use-cases/update-employee.js';
 import { createEmployeesRouter } from './infra/http/employees-routes.js';
-import { PgEmployeeAvatarRepository } from './infra/persistence/pg-employee-avatar-repository.js';
+import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
 import { PgEmployeeRepository } from './infra/persistence/pg-employee-repository.js';
 import { PgSalesGoalRepository } from './infra/persistence/pg-sales-goal-repository.js';
 import { SalesGoalsUseCase } from './application/use-cases/sales-goals.js';
@@ -32,7 +32,7 @@ export interface EmployeesModule {
 
 export function createEmployeesModule({ db, uow, guards, accounts }: EmployeesModuleDeps): EmployeesModule {
   const employees = new PgEmployeeRepository(db);
-  const avatars = new PgEmployeeAvatarRepository(db);
+  const avatars = new PgImageStore(db, 'employee_avatars', 'employee_id');
   const goals = new PgSalesGoalRepository(db);
 
   const router = createEmployeesRouter({
