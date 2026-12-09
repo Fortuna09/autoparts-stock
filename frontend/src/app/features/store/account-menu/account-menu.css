@@ -3,39 +3,36 @@
   display: inline-block;
 }
 
-/* ---------- Ícone (foto do cliente) ---------- */
+/* ---------- Ícone (foto do cliente ou silhueta do visitante) ---------- */
 .trigger {
-  position: relative;
   display: grid;
   place-items: center;
-  padding: 3px;
+  padding: 2px;
   border: 2px solid transparent;
   border-radius: 999px;
   background: none;
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition: border-color 0.2s;
 }
 
 .trigger:hover,
 .trigger[aria-expanded='true'] {
-  border-color: var(--color-primary);
+  border-color: var(--color-yellow);
 }
 
-.cart-badge {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.3rem;
+.guest-icon {
   display: grid;
   place-items: center;
-  border: 2px solid var(--color-surface);
+  width: 2.4rem;
+  height: 2.4rem;
   border-radius: 999px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.7rem;
-  font-weight: 700;
+  background: var(--color-surface-2);
+}
+
+.guest-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-text);
 }
 
 /* ---------- Menu ---------- */
@@ -44,19 +41,20 @@
   top: calc(100% + 0.5rem);
   right: 0;
   z-index: 20;
-  width: 270px;
-  padding: 0.5rem;
+  width: 280px;
+  padding: 0.4rem;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-top: 3px solid var(--color-yellow);
+  border-radius: var(--radius);
   background: var(--color-surface);
-  box-shadow: var(--shadow-lift, 0 18px 40px rgb(15 23 42 / 0.16));
-  animation: drop 0.12s ease-out;
+  box-shadow: var(--shadow-lift);
+  animation: drop 0.16s var(--ease-out);
 }
 
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px);
   }
 }
 
@@ -64,12 +62,13 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.6rem 0.6rem 0.8rem;
-  margin-bottom: 0.35rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  margin-bottom: 0.3rem;
   border-bottom: 1px solid var(--color-border);
 }
 
-.who div {
+.who div,
+.guest {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -82,15 +81,32 @@
   white-space: nowrap;
 }
 
-.menu a,
-.menu button {
+.guest {
+  gap: 0.25rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.guest span {
+  font-size: 0.82rem;
+}
+
+.guest-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.menu > a,
+.menu > button {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   width: 100%;
   padding: 0.6rem 0.65rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-text);
   font: inherit;
@@ -100,9 +116,9 @@
   cursor: pointer;
 }
 
-.menu a:hover,
-.menu button:hover {
-  background: var(--color-primary-soft);
+.menu > a:hover,
+.menu > button:hover {
+  background: var(--color-surface-2);
   text-decoration: none;
 }
 
@@ -113,17 +129,65 @@
   flex-shrink: 0;
 }
 
-.extra {
-  margin-left: auto;
-  font-size: 0.8rem;
-  font-weight: 500;
+/* ---------- Aparência (claro/escuro) ---------- */
+.appearance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.65rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--color-muted);
 }
 
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.segmented svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.segmented button.active {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+
 .logout {
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   border-top: 1px solid var(--color-border) !important;
-  border-radius: 0 0 8px 8px !important;
+  border-radius: 0 !important;
   color: var(--color-danger) !important;
 }
 

@@ -6,7 +6,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { Pagination } from '@shared/components/pagination/pagination';
 import { CartService } from '../cart.service';
 import { CustomerProfileState } from '../customer-profile.state';
-import { LoginPrompt } from '../login-prompt/login-prompt';
+import { LoginPromptState } from '../login-prompt/login-prompt.state';
 import { ProductCard } from '../product-card/product-card';
 import { StoreHero } from '../store-hero/store-hero';
 import type { CatalogProduct } from '../store.models';
@@ -20,7 +20,7 @@ const PAGE_SIZE = 12;
  */
 @Component({
   selector: 'app-catalog-page',
-  imports: [FormField, RouterLink, Pagination, ProductCard, StoreHero, LoginPrompt],
+  imports: [FormField, RouterLink, Pagination, ProductCard, StoreHero],
   templateUrl: './catalog-page.html',
   styleUrl: './catalog-page.css',
 })
@@ -48,6 +48,15 @@ export class CatalogPage {
   }));
   protected readonly categories = this.store.categoriesResource();
 
+  /**
+   * Destaques do banner: a PRIMEIRA página que carregou, guardada. linkedSignal com `previous`
+   * mantém o valor quando o cliente filtra — o banner não troca de foto a cada busca.
+   */
+  protected readonly featured = linkedSignal<CatalogProduct[] | null, CatalogProduct[]>({
+    source: () => (this.catalog.hasValue() ? this.catalog.value().items : null),
+    computation: (items, previous) => (previous?.value.length ? previous.value : (items ?? [])),
+  });
+
   protected readonly errorMessage = computed(() => {
     const error = this.catalog.error();
     return error ? getErrorMessage(error) : null;
@@ -55,8 +64,8 @@ export class CatalogPage {
 
   /** Último produto adicionado, para o aviso rápido "adicionado ao carrinho". */
   protected readonly lastAdded = signal<string | null>(null);
-  /** Produto que o visitante tentou comprar (abre o popup de login). */
-  protected readonly loginPrompt = signal<CatalogProduct | null>(null);
+  /** Popup de login (fica no StoreShell): aberto quando o visitante tenta comprar. */
+  private readonly loginPrompt = inject(LoginPromptState);
 
   constructor() {
     effect(() => {
@@ -71,7 +80,7 @@ export class CatalogPage {
 
   protected add(product: CatalogProduct): void {
     if (!this.auth.isAuthenticated()) {
-      this.loginPrompt.set(product);
+      this.loginPrompt.forProduct(product);
       return;
     }
     this.cart.add(product);

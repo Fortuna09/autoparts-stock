@@ -1,4 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Database } from '../shared/infra/database/database.js';
+import { PgImageStore } from '../shared/infra/database/pg-image-store.js';
+import { createImage } from '../shared/domain/image.js';
+import { PRODUCT_IMAGE_MAX_BYTES } from '../modules/inventory/application/use-cases/product-image.js';
 import { PgUnitOfWork } from '../shared/infra/database/pg-unit-of-work.js';
 import { AppError } from '../shared/domain/errors.js';
 import type { UserRole } from '../shared/domain/auth.js';
@@ -23,6 +28,9 @@ import { PgSaleRepository } from '../modules/sales/infra/persistence/pg-sale-rep
 import { SEED_CUSTOMERS, SEED_EMPLOYEES, SEED_PRODUCTS } from './seed-data.js';
 
 const DAYS_OF_HISTORY = 60;
+
+/** Fotos dos produtos do seed. Vale para src/scripts e dist/scripts (os dois ficam 2 níveis abaixo). */
+export const SEED_IMAGES_DIR = resolve(import.meta.dirname, '../../database/seed-images');
 
 export interface SeedCredentials {
   adminEmail: string;
@@ -143,6 +151,20 @@ export async function runSeed(
       await db.query(`UPDATE stock_movements SET created_at = now() - INTERVAL '${DAYS_OF_HISTORY + 1} days'`);
       log(`  ${SEED_PRODUCTS.length} produtos criados com estoque inicial`);
     }
+
+    // 3b) Fotos reais dos produtos (seed-images/<SKU>.jpg; créditos em seed-images/CREDITS.md).
+    // Roda também em banco já populado: só põe foto em produto do seed que ainda não tem.
+    const productImages = new PgImageStore(db, 'product_images', 'product_id');
+    let photos = 0;
+    for (const { sku } of SEED_PRODUCTS) {
+      const file = resolve(SEED_IMAGES_DIR, `${sku}.jpg`);
+      if (!existsSync(file)) continue;
+      const product = await products.findBySku(sku);
+      if (!product || (await productImages.find(product.id))) continue;
+      await productImages.save(product.id, createImage('image/jpeg', readFileSync(file), PRODUCT_IMAGE_MAX_BYTES));
+      photos++;
+    }
+    if (photos > 0) log(`  ${photos} fotos de produto adicionadas`);
 
     // 4) Vendas simuladas (via casos de uso => estoque, movimentações e comissão consistentes)
     const salesCount = await sales.list({ page: 1, pageSize: 1 });

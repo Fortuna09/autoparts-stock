@@ -1,4 +1,4 @@
-/* Banner da vitrine: sempre preto (nos dois temas), com amarelo e vermelho da marca. */
+/* Banner da vitrine: sempre grafite (nos dois temas); amarelo e vermelho só como detalhe. */
 .hero {
   position: relative;
   display: grid;
@@ -9,13 +9,13 @@
   padding: 2.75rem 3rem;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgb(255 255 255 / 0.06);
-  border-radius: 26px;
-  color: #fafaf9;
+  border: 1px solid #222225;
+  border-radius: var(--radius);
+  color: #ececea;
   background:
-    radial-gradient(circle at 88% 18%, rgb(255 214 10 / 0.28), transparent 40%),
-    radial-gradient(circle at 70% 110%, rgb(225 29 36 / 0.35), transparent 45%),
-    linear-gradient(135deg, #050505 0%, #121214 55%, #0a0a0b 100%);
+    radial-gradient(circle at 85% 15%, rgb(229 177 0 / 0.1), transparent 40%),
+    radial-gradient(circle at 70% 110%, rgb(179 18 27 / 0.16), transparent 45%),
+    linear-gradient(135deg, #09090a 0%, #141416 60%, #0c0c0d 100%);
 }
 
 /* Faixas diagonais que deslizam devagar, como asfalto passando. */
@@ -24,19 +24,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: repeating-linear-gradient(115deg, transparent 0 46px, rgb(255 255 255 / 0.035) 46px 50px);
+  background: repeating-linear-gradient(115deg, transparent 0 46px, rgb(255 255 255 / 0.025) 46px 50px);
   background-size: 200% 200%;
-  animation: road 14s linear infinite;
+  animation: road 16s linear infinite;
   pointer-events: none;
 }
 
-/* Listra de corrida amarela/vermelha na base do banner. */
+/* Fio dourado e vermelho na base do banner. */
 .hero::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 6px;
-  background: linear-gradient(90deg, var(--color-yellow) 0 70%, var(--color-accent) 70% 100%);
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-yellow) 0 78%, #b3121b 78% 100%);
   transform-origin: left;
   animation: stripe 1s var(--ease-out) 0.3s both;
 }
@@ -72,41 +72,41 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-yellow);
+  color: #b9b9b4;
 }
 
 /* Pontinho vermelho piscando, tipo luz de painel. */
 .eyebrow::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 0 rgb(225 29 36 / 0.6);
-  animation: pulse 2s infinite;
+  background: #d62633;
+  box-shadow: 0 0 0 0 rgb(214 38 51 / 0.6);
+  animation: pulse 2.4s infinite;
 }
 
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 10px rgb(225 29 36 / 0);
+    box-shadow: 0 0 0 8px rgb(214 38 51 / 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(225 29 36 / 0);
+    box-shadow: 0 0 0 0 rgb(214 38 51 / 0);
   }
 }
 
 h1 {
-  font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+  font-size: clamp(2.1rem, 4.2vw, 3.3rem);
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: -0.03em;
 }
 
-/* Destaque em amarelo com uma faixa vermelha que "corre" por baixo. */
+/* Destaque dourado com um traço vermelho que "corre" por baixo. */
 h1 em {
   position: relative;
   font-style: normal;
@@ -120,9 +120,8 @@ h1 em::after {
   left: 0;
   right: 0;
   bottom: 0.02em;
-  height: 0.14em;
-  border-radius: 2px;
-  background: var(--color-accent);
+  height: 0.1em;
+  background: #b3121b;
   transform-origin: left;
   animation: stripe 0.8s var(--ease-out) 0.6s both;
 }
@@ -131,7 +130,7 @@ p {
   margin: 0;
   max-width: 46ch;
   font-size: 1.05rem;
-  color: #c9c9c6;
+  color: #a8a8a3;
 }
 
 .search-slot {
@@ -146,8 +145,8 @@ p {
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.88rem;
-  color: #e7e5e4;
+  font-size: 0.85rem;
+  color: #cfcfca;
 }
 
 .perks span {
@@ -155,7 +154,7 @@ p {
   font-weight: 800;
 }
 
-/* ---------- Colagem de ilustrações (flutuando) ---------- */
+/* ---------- Colagem de fotos (flutuando de leve) ---------- */
 .art {
   position: relative;
   height: 310px;
@@ -164,16 +163,21 @@ p {
 .tile {
   position: absolute;
   overflow: hidden;
-  border-radius: 22px;
-  box-shadow: 0 24px 50px rgb(0 0 0 / 0.5);
-  border: 3px solid rgb(255 214 10 / 0.35);
+  border-radius: var(--radius);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.55);
   animation:
     tile-in 0.8s var(--ease-out) both,
-    float 6s ease-in-out 0.8s infinite;
+    float 7s ease-in-out 0.8s infinite;
+}
+
+.tile app-product-image {
+  display: block;
+  height: 100%;
 }
 
 .tile-0 {
-  --r: 4deg;
+  --r: 3deg;
   top: 0;
   right: 8%;
   width: 62%;
@@ -183,18 +187,17 @@ p {
 }
 
 .tile-1 {
-  --r: -6deg;
+  --r: -4deg;
   bottom: 0;
   left: 0;
   width: 46%;
   height: 54%;
   transform: rotate(var(--r));
-  border-color: rgb(225 29 36 / 0.45);
   animation-delay: 0.3s, 1.6s;
 }
 
 .tile-2 {
-  --r: 7deg;
+  --r: 5deg;
   bottom: 6%;
   right: 0;
   width: 38%;
@@ -206,7 +209,7 @@ p {
 @keyframes tile-in {
   from {
     opacity: 0;
-    transform: translateY(30px) rotate(0deg) scale(0.9);
+    transform: translateY(30px) rotate(0deg) scale(0.92);
   }
 }
 
@@ -216,7 +219,7 @@ p {
     transform: translateY(0) rotate(var(--r));
   }
   50% {
-    transform: translateY(-10px) rotate(var(--r));
+    transform: translateY(-6px) rotate(var(--r));
   }
 }
 
