@@ -1,0 +1,31 @@
+<header class="page-header">
+  <div>
+    <h1>Meu perfil</h1>
+    <p>Seus dados, suas compras e a segurança da sua conta.</p>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    @if (state.profile(); as profile) {
+      <app-customer-profile-card [profile]="profile" (changed)="onProfileChanged($event)" />
+    } @else {
+      <div class="card empty-state">Carregando perfil...</div>
+    }
+  </aside>
+
+  <div class="main">
+    @if (summary.hasValue()) {
+      <app-purchase-summary [summary]="summary.value()" />
+    }
+    <app-recent-orders />
+    <app-change-password-form>
+      @if (auth.user()?.mustChangePassword) {
+        <div class="alert alert-info">
+          Sua conta foi criada na loja com uma <strong>senha temporária</strong>. Informe-a em "Senha atual" e
+          escolha uma senha só sua.
+        </div>
+      }
+    </app-change-password-form>
+  </div>
+</div>

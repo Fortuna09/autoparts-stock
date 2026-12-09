@@ -6,7 +6,8 @@ import { AuthService } from '@core/auth/auth.service';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { Pagination } from '@shared/components/pagination/pagination';
 import type { ProductFilters } from '../product.models';
-import { ProductsService } from '../products.service';
+import { ProductImage } from '@shared/components/product-image/product-image';
+import { productImageUrl, ProductsService } from '../products.service';
 
 type FilterModel = Omit<ProductFilters, 'page' | 'pageSize'>;
 
@@ -14,11 +15,13 @@ const PAGE_SIZE = 15;
 
 @Component({
   selector: 'app-product-list-page',
-  imports: [FormField, RouterLink, CentsPipe, Pagination],
+  imports: [FormField, RouterLink, CentsPipe, Pagination, ProductImage],
   templateUrl: './product-list-page.html',
+  styleUrl: './product-list-page.css',
 })
 export class ProductListPage {
   private readonly products = inject(ProductsService);
+  protected readonly imageUrl = productImageUrl;
   protected readonly auth = inject(AuthService);
 
   /** Filtros também são um Signal Form — sem validação, mas com debounce na busca. */

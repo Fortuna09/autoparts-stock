@@ -13,6 +13,7 @@ class InMemorySaleRepository implements SaleRepository {
   async findByIdForUpdate() { return null; }
   async update() {}
   async list() { return { items: [], total: 0 }; }
+  async customerSummary() { return { ordersCount: 0, totalSpentCents: 0, lastOrderAt: null }; }
 }
 
 /** Estoque fake com preços "do banco" e saldo controlado. */

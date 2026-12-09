@@ -18,6 +18,11 @@
   } @else if (isEdit() && productResource.isLoading()) {
     <p class="empty-state">Carregando produto...</p>
   } @else {
+    <!-- Foto só na edição (o produto precisa existir). Salva na hora, fora do formulário abaixo. -->
+    @if (imageProduct(); as product) {
+      <app-product-image-uploader [product]="product" (changed)="imageProduct.set($event)" />
+    }
+
     <form class="card" [formRoot]="productForm">
       <div class="form-grid">
         <div class="field">

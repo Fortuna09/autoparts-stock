@@ -4,39 +4,6 @@
   gap: 1.25rem;
 }
 
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.75rem;
-  border-radius: 16px;
-  color: #fff;
-  background:
-    radial-gradient(circle at 85% 10%, rgb(234 88 12 / 0.45), transparent 45%),
-    linear-gradient(135deg, #111827, #1f2937);
-}
-
-.hero h1 {
-  font-size: 1.6rem;
-}
-
-.hero p {
-  margin: 0.4rem 0 0;
-  color: #d1d5db;
-}
-
-.search {
-  flex: 0 1 360px;
-}
-
-.search input {
-  padding: 0.75rem 1rem;
-  border: 0;
-  border-radius: 999px;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -44,6 +11,44 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------- Busca (projetada dentro do banner) ---------- */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.35rem 0.35rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+
+.search svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--color-muted);
+  flex-shrink: 0;
+}
+
+.search input {
+  padding: 0.65rem 0.5rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+}
+
+/* ---------- Cabeçalho da seção ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+}
+
+.section-head h2 {
+  font-size: 1.35rem;
 }
 
 /* ---------- Categorias ---------- */
@@ -54,7 +59,7 @@
 }
 
 .chip {
-  padding: 0.4rem 0.9rem;
+  padding: 0.45rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
@@ -88,13 +93,8 @@
 }
 
 /* ---------- Grade de produtos ---------- */
-.count {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
 .grid-products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.1rem;
 }

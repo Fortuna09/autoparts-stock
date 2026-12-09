@@ -71,8 +71,15 @@
                 <tr>
                   <td><code>{{ product.sku }}</code></td>
                   <td>
-                    <strong>{{ product.name }}</strong>
-                    <div class="muted">{{ product.brand ?? '—' }}</div>
+                    <div class="product">
+                      <span class="thumb">
+                        <app-product-image [src]="imageUrl(product)" [category]="product.category" [name]="product.name" />
+                      </span>
+                      <div>
+                        <strong>{{ product.name }}</strong>
+                        <div class="muted">{{ product.brand ?? '—' }}</div>
+                      </div>
+                    </div>
                   </td>
                   <td>{{ product.category }}</td>
                   <td class="text-right">{{ product.priceCents | cents }}</td>

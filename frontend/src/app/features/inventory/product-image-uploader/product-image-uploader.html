@@ -1,0 +1,27 @@
+<section class="card uploader">
+  <div class="preview">
+    <app-product-image [src]="imageUrl()" [category]="product().category" [name]="product().name" />
+  </div>
+
+  <div class="info">
+    <h2>Foto do produto</h2>
+    <p class="muted">
+      Aparece na loja online e na lista de produtos. Sem foto, a loja usa a ilustração da categoria.
+      PNG, JPEG ou WEBP, até 2 MB (de preferência quadrada).
+    </p>
+
+    <div class="actions">
+      <label class="btn btn-primary btn-sm file" [class.disabled]="busy()">
+        <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="busy()" (change)="onFileSelected($event)" />
+        {{ busy() ? 'Enviando...' : imageUrl() ? 'Trocar foto' : 'Enviar foto' }}
+      </label>
+      @if (imageUrl()) {
+        <button class="btn btn-sm btn-danger" type="button" [disabled]="busy()" (click)="remove()">Remover foto</button>
+      }
+    </div>
+
+    @if (error(); as message) {
+      <div class="alert alert-error" role="alert">{{ message }}</div>
+    }
+  </div>
+</section>

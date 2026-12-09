@@ -14,6 +14,8 @@ export interface Product {
   minStock: number;
   lowStock: boolean;
   active: boolean;
+  /** Versão da imagem (timestamp) ou null sem foto — ver `productImageUrl()`. */
+  imageVersion: number | null;
   createdAt: string;
   updatedAt: string;
 }

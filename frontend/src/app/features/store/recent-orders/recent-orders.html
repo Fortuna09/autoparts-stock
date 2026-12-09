@@ -1,0 +1,41 @@
+<section class="card recent">
+  <header>
+    <h2>Pedidos recentes</h2>
+    <a class="btn btn-sm" routerLink="/store/orders">Ver todos</a>
+  </header>
+
+  @if (orders.hasValue()) {
+    @if (orders.value().items.length === 0) {
+      <p class="empty-state">
+        Você ainda não fez pedidos. <a routerLink="/store">Ver produtos</a>
+      </p>
+    } @else {
+      <ul>
+        @for (order of orders.value().items; track order.id) {
+          <li>
+            <a [routerLink]="['/store/orders', order.id]">
+              <div class="info">
+                <strong>Pedido #{{ order.id.slice(0, 8) }}</strong>
+                <span class="muted">
+                  {{ order.createdAt | date: 'dd/MM/yyyy' }} · {{ order.itemsCount }} item(ns) · {{ channelLabels[order.channel] }}
+                </span>
+              </div>
+              <div class="values">
+                <strong>{{ order.totalCents | cents }}</strong>
+                <span
+                  class="badge"
+                  [class.badge-success]="order.status === 'COMPLETED'"
+                  [class.badge-danger]="order.status === 'CANCELLED'"
+                >
+                  {{ statusLabels[order.status] }}
+                </span>
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="empty-state">Carregando pedidos...</p>
+  }
+</section>

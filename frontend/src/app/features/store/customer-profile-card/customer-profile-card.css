@@ -1,0 +1,74 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.file {
+  position: relative;
+  cursor: pointer;
+}
+
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+dl {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  margin: 0;
+}
+
+dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+dd {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.details .btn {
+  align-self: flex-start;
+}
+
+.saved {
+  font-size: 0.85rem;
+  color: var(--color-success);
+}

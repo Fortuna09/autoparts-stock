@@ -15,6 +15,8 @@ export interface ProductDto {
   minStock: number;
   lowStock: boolean;
   active: boolean;
+  /** Versão da imagem (timestamp) ou null sem imagem: `/api/products/:id/image?v=<versão>`. */
+  imageVersion: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,6 +39,7 @@ export function toProductDto(product: Product, { includeCost }: ProductViewOptio
     minStock: product.minStock,
     lowStock: product.isLowStock,
     active: product.active,
+    imageVersion: product.imageUpdatedAt?.getTime() ?? null,
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
   };
