@@ -4,7 +4,9 @@ import { RouterLink } from '@angular/router';
 import { getErrorMessage } from '@core/api/api-error';
 import { Pagination } from '@shared/components/pagination/pagination';
 import { CartService } from '../cart.service';
+import { CustomerProfileState } from '../customer-profile.state';
 import { ProductCard } from '../product-card/product-card';
+import { StoreHero } from '../store-hero/store-hero';
 import type { CatalogProduct } from '../store.models';
 import { StoreService } from '../store.service';
 
@@ -13,13 +15,17 @@ const PAGE_SIZE = 12;
 /** Vitrine: busca com debounce, filtro por categoria e grade de produtos. */
 @Component({
   selector: 'app-catalog-page',
-  imports: [FormField, RouterLink, Pagination, ProductCard],
+  imports: [FormField, RouterLink, Pagination, ProductCard, StoreHero],
   templateUrl: './catalog-page.html',
   styleUrl: './catalog-page.css',
 })
 export class CatalogPage {
   private readonly store = inject(StoreService);
   protected readonly cart = inject(CartService);
+  private readonly profile = inject(CustomerProfileState);
+
+  /** Saudação do banner: primeiro nome do cliente. */
+  protected readonly firstName = computed(() => this.profile.displayName().split(' ')[0] ?? '');
 
   protected readonly filters = signal({ search: '', category: '' });
   protected readonly filtersForm = form(this.filters, (path) => debounce(path.search, 350));

@@ -1,0 +1,19 @@
+@let s = summary();
+<section class="summary">
+  <div class="stat highlight">
+    <span>Total em compras</span>
+    <strong>{{ s.totalSpentCents | cents }}</strong>
+  </div>
+  <div class="stat">
+    <span>Pedidos</span>
+    <strong>{{ s.ordersCount }}</strong>
+  </div>
+  <div class="stat">
+    <span>Ticket médio</span>
+    <strong>{{ s.averageTicketCents | cents }}</strong>
+  </div>
+  <div class="stat">
+    <span>Último pedido</span>
+    <strong>{{ s.lastOrderAt ? (s.lastOrderAt | date: 'dd/MM/yyyy') : '—' }}</strong>
+  </div>
+</section>

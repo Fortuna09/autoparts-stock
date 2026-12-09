@@ -1,0 +1,51 @@
+.uploader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.preview {
+  width: 160px;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 240px;
+}
+
+.info h2 {
+  margin: 0;
+}
+
+.info p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* <input type=file> escondido; o <label> estilizado como botão abre o seletor. */
+.file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file {
+  position: relative;
+  cursor: pointer;
+}
+
+.file.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

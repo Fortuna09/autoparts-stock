@@ -1,0 +1,27 @@
+<section class="hero">
+  <div class="copy">
+    <span class="eyebrow">
+      {{ firstName() ? 'Olá, ' + firstName() + '!' : 'Bem-vindo à AutoParts' }} · Peças e acessórios automotivos
+    </span>
+    <h1>Deixe seu carro com <em>a sua cara</em>.</h1>
+    <p>Rodas, suspensão, iluminação e performance com preço de balcão — e estoque conferido na hora da compra.</p>
+
+    <div class="search-slot">
+      <ng-content />
+    </div>
+
+    <ul class="perks">
+      <li><span aria-hidden="true">✓</span> Retirada na loja</li>
+      <li><span aria-hidden="true">✓</span> Estoque garantido no pedido</li>
+      <li><span aria-hidden="true">✓</span> Histórico em "Meus pedidos"</li>
+    </ul>
+  </div>
+
+  <div class="art" aria-hidden="true">
+    @for (category of highlights; track category; let i = $index) {
+      <div class="tile" [class]="'tile tile-' + i">
+        <app-product-illustration [category]="category" />
+      </div>
+    }
+  </div>
+</section>
