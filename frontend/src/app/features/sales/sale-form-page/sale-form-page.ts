@@ -65,7 +65,7 @@ export class SaleFormPage {
     page: 1,
     pageSize: 100,
   }));
-  protected readonly sellers = this.employees.activeSellersResource();
+  protected readonly sellers = this.employees.activeSellersResource(() => !this.isSeller());
 
   protected readonly products = computed<Product[]>(() =>
     this.catalog.hasValue() ? this.catalog.value().items : [],

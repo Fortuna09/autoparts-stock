@@ -88,10 +88,10 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
       expect(response.status).toBe(400);
     });
 
-    it('vendedor vê a lista de vendedores, mas não cadastra (403)', async () => {
-      const list = await sellerUser.get<Page<EmployeeDto>>('/employees?search=Vendedora de Teste');
-
-      expect(list.body.items.map((e) => e.id)).toEqual([seller.id]);
+    it('vendedor não vê dados dos colegas nem cadastra funcionários (403)', async () => {
+      expect((await sellerUser.get('/employees')).status).toBe(403);
+      expect((await sellerUser.get(`/employees/${seller.id}`)).status).toBe(403);
+      expect((await sellerUser.get(`/employees/${seller.id}/avatar`)).status).toBe(404);
       expect((await sellerUser.post('/employees', { name: 'Intruso', commissionRate: 50 })).status).toBe(403);
     });
   });
@@ -282,6 +282,14 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
 
     it('venda de outro vendedor responde 404 (não revela que existe)', async () => {
       expect((await sellerUser.get(`/sales/${sale.id}`)).status).toBe(404);
+    });
+
+    it('filtrar por outro vendedor não vaza vendas: o filtro é trocado pelo próprio vendedor', async () => {
+      const response = await sellerUser.get<Page<SaleSummaryDto>>(`/sales?employeeId=${seller.id}&pageSize=100`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.items.length).toBeGreaterThan(0);
+      expect(response.body.items.every((s) => s.employeeId === ownEmployee.id)).toBe(true);
     });
 
     it('não cancela venda, nem a própria (403)', async () => {

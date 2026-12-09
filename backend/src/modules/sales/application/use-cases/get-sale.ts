@@ -13,15 +13,16 @@ export class GetSaleUseCase {
   async execute(saleId: string, viewer: AuthenticatedUser): Promise<SaleDetailsDto> {
     const sale = await this.sales.findById(saleId);
     // Para quem não pode ver, respondemos 404 (e não 403) para não revelar que a venda existe.
-    if (!sale || !(await this.canView(sale, viewer))) {
+    if (!sale || !(await this.canView(sale.employeeId, viewer))) {
       throw new NotFoundError('Venda');
     }
     return toSaleDetailsDto(sale);
   }
 
-  private async canView(sale: { createdBy: string; employeeId: string | null }, viewer: AuthenticatedUser) {
-    if (viewer.role === 'ADMIN' || sale.createdBy === viewer.id) return true;
+  /** Admin vê qualquer venda; o vendedor, só aquelas em que ele é o vendedor. */
+  private async canView(saleEmployeeId: string | null, viewer: AuthenticatedUser): Promise<boolean> {
+    if (viewer.role === 'ADMIN') return true;
     const own = await this.sellers.findActiveSellerByUserId(viewer.id);
-    return own !== null && sale.employeeId === own.id;
+    return own !== null && saleEmployeeId === own.id;
   }
 }

@@ -3,7 +3,7 @@
     <div>
       <h1>{{ auth.isAdmin() ? 'Vendas' : 'Minhas vendas' }}</h1>
       <p>
-        {{ auth.isAdmin() ? 'Todas as vendas da loja.' : 'Vendas registradas por você.' }}
+        {{ auth.isAdmin() ? 'Todas as vendas da loja.' : 'Somente as vendas em que você é o vendedor.' }}
       </p>
     </div>
     <a class="btn btn-primary" routerLink="/sales/new">Nova venda</a>
@@ -19,17 +19,19 @@
         <label for="to">Até</label>
         <input id="to" type="date" [formField]="filtersForm.to" />
       </div>
-      <div class="field">
-        <label for="employeeId">Vendedor</label>
-        <select id="employeeId" [formField]="filtersForm.employeeId">
-          <option value="">Todos</option>
-          @if (sellers.hasValue()) {
-            @for (seller of sellers.value().items; track seller.id) {
-              <option [value]="seller.id">{{ seller.name }}</option>
+      @if (auth.isAdmin()) {
+        <div class="field">
+          <label for="employeeId">Vendedor</label>
+          <select id="employeeId" [formField]="filtersForm.employeeId">
+            <option value="">Todos</option>
+            @if (sellers.hasValue()) {
+              @for (seller of sellers.value().items; track seller.id) {
+                <option [value]="seller.id">{{ seller.name }}</option>
+              }
             }
-          }
-        </select>
-      </div>
+          </select>
+        </div>
+      }
       <div class="field">
         <label for="status">Status</label>
         <select id="status" [formField]="filtersForm.status">

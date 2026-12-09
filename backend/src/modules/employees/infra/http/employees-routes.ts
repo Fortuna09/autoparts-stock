@@ -4,6 +4,7 @@ import type { SalesGoalsUseCase } from '../../application/use-cases/sales-goals.
 import type { SellerProfileUseCase } from '../../application/use-cases/seller-profile.js';
 import { z } from 'zod';
 import { STAFF_ROLES } from '../../../../shared/domain/auth.js';
+import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
 import { idParamSchema, pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 import type { CreateEmployeeUseCase } from '../../application/use-cases/create-employee.js';
@@ -69,8 +70,9 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
 
   router.use(deps.guards.authenticate, deps.guards.authorize(...STAFF_ROLES));
 
-  // Admin e vendedor listam funcionários (filtros de vendas e relatórios).
-  router.get('/', async (req, res) => {
+  // Lista e detalhe de funcionários são do admin: um vendedor não vê dados dos colegas
+  // (contato, comissão). Ele acessa só o próprio cadastro em "/me".
+  router.get('/', adminOnly, async (req, res) => {
     res.json(await deps.listEmployees.execute(listEmployeesQuerySchema.parse(req.query)));
   });
 
@@ -103,14 +105,19 @@ export function createEmployeesRouter(deps: EmployeesRoutesDeps): Router {
     res.json(await deps.sellerProfile.removeAvatar(currentUser(req).id));
   });
 
-  router.get('/:id', async (req, res) => {
+  router.get('/:id', adminOnly, async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     res.json(await deps.getEmployee.execute(id));
   });
 
-  // Foto de qualquer funcionário, para a equipe. A URL leva ?v=<versão>, então pode ser cacheada.
+  // Foto: o admin vê a de qualquer funcionário; o vendedor, só a própria.
+  // A URL leva ?v=<versão>, então pode ficar em cache no navegador.
   router.get('/:id/avatar', async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
+    const viewer = currentUser(req);
+    if (viewer.role !== 'ADMIN' && (await deps.sellerProfile.get(viewer.id)).id !== id) {
+      throw new NotFoundError('Foto');
+    }
     const avatar = await deps.sellerProfile.getAvatar(id);
     res
       .set('Content-Type', avatar.contentType)

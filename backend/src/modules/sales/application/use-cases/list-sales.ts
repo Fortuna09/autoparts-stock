@@ -11,11 +11,12 @@ export class ListSalesUseCase {
   ) {}
 
   async execute(filter: SaleListFilter, viewer: AuthenticatedUser): Promise<Page<SaleSummaryDto>> {
-    // Regra de visibilidade: o vendedor só enxerga as próprias vendas; o admin vê todas.
+    // Regra de visibilidade: o admin vê todas; o vendedor SÓ as vendas em que ele é o vendedor —
+    // qualquer filtro de vendedor enviado pelo cliente é sobrescrito pelo funcionário do login.
     let scopedFilter: SaleListFilter = filter;
     if (viewer.role !== 'ADMIN') {
       const own = await this.sellers.findActiveSellerByUserId(viewer.id);
-      scopedFilter = { ...filter, sellerScope: { userId: viewer.id, employeeId: own?.id ?? null } };
+      scopedFilter = { ...filter, employeeId: undefined, sellerScope: { employeeId: own?.id ?? null } };
     }
 
     const { items, total } = await this.sales.list(scopedFilter);
