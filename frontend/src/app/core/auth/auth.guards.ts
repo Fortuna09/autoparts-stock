@@ -26,10 +26,13 @@ export const adminGuard: CanActivateFn = () => {
   return auth.isAdmin() || inject(Router).parseUrl(auth.homeUrl());
 };
 
-/** Loja online: somente clientes. */
-export const customerGuard: CanActivateFn = () => {
+/**
+ * Loja online: aberta a VISITANTES (vitrine pública) e a clientes. A equipe logada volta para a
+ * própria área. Carrinho, pedidos e perfil pedem login à parte (authGuard nas rotas filhas).
+ */
+export const storefrontGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.isCustomer() || inject(Router).parseUrl(auth.homeUrl());
+  return !auth.isAuthenticated() || auth.isCustomer() || inject(Router).parseUrl(auth.homeUrl());
 };
 
 /** Páginas de login/cadastro só para quem ainda não está logado. */

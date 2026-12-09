@@ -18,7 +18,7 @@
   width: 100%;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: linear-gradient(180deg, #fb923c, var(--color-primary));
+  background: var(--color-primary);
 }
 
 .bar-slot:hover .bar {

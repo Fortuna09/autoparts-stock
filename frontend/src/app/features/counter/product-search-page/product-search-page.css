@@ -62,7 +62,7 @@
 .chip.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 /* ---------- Lista ---------- */
@@ -171,7 +171,7 @@ li.sold-out .stock {
 }
 
 .stepper button:hover:not(:disabled) {
-  background: rgb(234 88 12 / 0.14);
+  background: var(--color-border);
 }
 
 .stepper button:disabled {

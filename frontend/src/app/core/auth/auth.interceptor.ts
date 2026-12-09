@@ -15,7 +15,8 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request.clone({ withCredentials: true })).pipe(
     catchError((error: unknown) => {
       const isAuthEndpoint = request.url.includes('/auth/');
-      if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthEndpoint) {
+      // Só é "sessão expirada" se havia sessão: o visitante da loja pública não leva esse aviso.
+      if (error instanceof HttpErrorResponse && error.status === 401 && !isAuthEndpoint && auth.isAuthenticated()) {
         auth.clearSession();
         void router.navigate(['/login'], { queryParams: { expired: true } });
       }

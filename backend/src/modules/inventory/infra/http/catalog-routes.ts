@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import type { AuthGuards } from '../../../../shared/infra/http/auth-guards.js';
 import { idParamSchema, pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 import type { BrowseCatalogUseCase } from '../../application/use-cases/browse-catalog.js';
 import type { ProductImageUseCase } from '../../application/use-cases/product-image.js';
@@ -14,13 +13,15 @@ const catalogQuerySchema = pageQuerySchema.extend({
 export interface CatalogRoutesDeps {
   browseCatalog: BrowseCatalogUseCase;
   productImage: ProductImageUseCase;
-  guards: AuthGuards;
 }
 
-/** Catálogo da loja online: qualquer usuário logado pode navegar (a compra é só do cliente). */
+/**
+ * Catálogo da loja online: PÚBLICO — o visitante navega sem login (é a vitrine da loja).
+ * Só expõe o que já é público (preço, disponibilidade, foto; nunca custo nem saldo exato).
+ * Comprar continua exigindo login de cliente (/store/orders).
+ */
 export function createCatalogRouter(deps: CatalogRoutesDeps): Router {
   const router = Router();
-  router.use(deps.guards.authenticate);
 
   router.get('/', async (req, res) => {
     res.json(await deps.browseCatalog.list(catalogQuerySchema.parse(req.query)));

@@ -19,9 +19,21 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.35rem 0.35rem 0.35rem 1rem;
+  border: 2px solid transparent;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  background: var(--color-input-bg);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.3s;
+}
+
+/* Anel amarelo quando o cliente está digitando. */
+.search:focus-within {
+  border-color: var(--color-yellow);
+  box-shadow:
+    0 0 0 6px rgb(255 214 10 / 0.18),
+    0 10px 30px rgb(0 0 0 / 0.35);
 }
 
 .search svg {
@@ -48,7 +60,22 @@
 }
 
 .section-head h2 {
-  font-size: 1.35rem;
+  position: relative;
+  padding-left: 0.9rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+/* Marcador amarelo e vermelho ("faixa de corrida") antes do título. */
+.section-head h2::before {
+  content: '';
+  position: absolute;
+  top: 0.15em;
+  bottom: 0.15em;
+  left: 0;
+  width: 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--color-yellow) 0 55%, var(--color-accent) 55% 100%);
 }
 
 /* ---------- Categorias ---------- */
@@ -68,16 +95,23 @@
   font-weight: 600;
   color: var(--color-muted);
   cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s,
+    transform 0.2s var(--ease-out);
 }
 
 .chip:hover {
   color: var(--color-text);
+  border-color: var(--color-text);
+  transform: translateY(-2px);
 }
 
 .chip.active {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 /* ---------- Aviso de item adicionado ---------- */
@@ -86,10 +120,20 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.65rem 1rem;
-  border-radius: 10px;
-  background: var(--color-success-soft);
-  color: var(--color-success);
+  padding: 0.7rem 0.7rem 0.7rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-yellow);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  animation: slide-in 0.45s var(--ease-out);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
 }
 
 /* ---------- Grade de produtos ---------- */

@@ -1,19 +1,43 @@
+/* Entrada do site (cliente e equipe): fundo preto com o amarelo e o vermelho da marca. */
 .auth-page {
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 1.5rem;
   background:
-    radial-gradient(circle at 20% 20%, rgb(234 88 12 / 0.18), transparent 40%),
-    linear-gradient(160deg, #111827 0%, #1f2937 100%);
+    radial-gradient(circle at 15% 15%, rgb(255 214 10 / 0.16), transparent 38%),
+    radial-gradient(circle at 90% 95%, rgb(225 29 36 / 0.22), transparent 42%),
+    #070708;
 }
 
 .auth-card {
+  position: relative;
   width: min(420px, 100%);
   display: flex;
   flex-direction: column;
   gap: 1rem;
   padding: 2rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+  animation: card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Faixa amarela e vermelha no topo do cartão. */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #ffd60a 0 70%, #e11d24 70% 100%);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
 }
 
 .auth-card header p {
@@ -27,10 +51,11 @@
   width: 2.4rem;
   height: 2.4rem;
   margin-bottom: 0.75rem;
-  border-radius: 8px;
-  background: var(--color-primary);
-  color: #fff;
-  font-weight: 700;
+  border-radius: 9px;
+  background: #ffd60a;
+  color: #09090a;
+  font-weight: 900;
+  transform: skewX(-8deg);
 }
 
 .switch {
@@ -38,4 +63,20 @@
   text-align: center;
   font-size: 0.9rem;
   color: var(--color-muted);
+}
+
+.back {
+  align-self: center;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card {
+    animation: none;
+  }
 }

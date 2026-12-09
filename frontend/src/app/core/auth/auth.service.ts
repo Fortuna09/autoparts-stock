@@ -61,9 +61,12 @@ export class AuthService {
     return user;
   }
 
-  /** Página inicial de cada perfil: cliente vai para a loja, admin para o dashboard e vendedor para o balcão. */
+  /**
+   * Página inicial de cada perfil: visitante e cliente vão para a loja (a vitrine é pública),
+   * admin para o dashboard e vendedor para o balcão.
+   */
   homeUrl(user: User | null = this.currentUser()): string {
-    if (!user) return '/login';
+    if (!user) return '/store';
     if (user.role === 'CUSTOMER') return '/store';
     return user.role === 'ADMIN' ? '/dashboard' : '/sales/new';
   }

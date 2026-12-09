@@ -134,6 +134,25 @@ describe('loja online e perfis de acesso', () => {
     });
   });
 
+  describe('visitante (sem login)', () => {
+    it('navega pelo catálogo, categorias e fotos sem login', async () => {
+      const catalog = await app.api.get<Page<CatalogProductDto>>('/store/products?search=LOJA-ONLINE');
+      expect(catalog.status).toBe(200);
+      expect(catalog.body.items[0]).toMatchObject({ id: product.id, available: true });
+      expect(catalog.body.items[0]).not.toHaveProperty('costCents');
+
+      expect((await app.api.get<string[]>('/store/products/categories')).status).toBe(200);
+      expect((await app.api.get(`/store/products/${product.id}`)).status).toBe(200);
+    });
+
+    it('não compra nem vê pedidos sem login (401)', async () => {
+      const order = await app.api.post('/store/orders', { items: [{ productId: product.id, quantity: 1 }] });
+      expect(order.status).toBe(401);
+      expect((await app.api.get('/store/orders')).status).toBe(401);
+      expect((await app.api.get('/store/profile')).status).toBe(401);
+    });
+  });
+
   describe('catálogo e checkout', () => {
     let order: OrderDetailsDto;
 
