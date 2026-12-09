@@ -74,7 +74,8 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
 
 | Funcionalidade                                     | Cliente (`CUSTOMER`) | Vendedor (`SELLER`) | Admin (`ADMIN`) |
 | -------------------------------------------------- | :------------------: | :-----------------: | :-------------: |
-| Loja online: catálogo, carrinho e checkout         | ✅                   | ❌                  | ❌              |
+| Loja online: navegar no catálogo                   | ✅ (também sem login) | ❌                 | ❌              |
+| Loja online: carrinho e checkout                   | ✅                   | ❌                  | ❌              |
 | Meus pedidos (online + balcão vinculados à conta)  | ✅                   | ❌                  | ❌              |
 | Trocar a própria senha                             | ✅                   | ✅                  | ✅              |
 | Consultar produtos e estoque                       | ❌                   | ✅ (sem custo)       | ✅ (com custo)   |
@@ -93,10 +94,16 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
 
 - **Isolamento do vendedor:** ele vê SOMENTE as vendas em que é o vendedor (o filtro de vendedor
   enviado por ele é ignorado) e não acessa a lista nem os dados dos colegas; o admin vê tudo.
-- **Loja online:** a vitrine é a página inicial, com banner e fotos dos produtos (sem foto, uma
-  ilustração da categoria). O cabeçalho tem só um ícone (a foto do cliente) que abre o menu com
-  Meu perfil, Meus pedidos, Carrinho e Sair. Em *Meu perfil* o cliente edita nome, telefone e foto,
+- **Loja online:** a vitrine é pública e é a página inicial de quem não está logado, com banner
+  e fotos dos produtos (sem foto, uma ilustração da categoria). O visitante navega à vontade; ao
+  tentar comprar, um popup leva ao login ou ao cadastro e, na volta, o produto já está no
+  carrinho (`/store?comprar=<id>`). Logado, o cabeçalho tem um ícone (a foto do cliente) com Meu
+  perfil, Meus pedidos, Carrinho e Sair. Em *Meu perfil* o cliente edita nome, telefone e foto,
   vê o resumo das compras, os pedidos recentes e troca a senha.
+- **Visual:** a loja tem identidade própria em preto, amarelo e vermelho, com modo claro e
+  escuro (começa pelo do sistema e lembra a escolha) e transições; a gestão e o balcão são
+  propositalmente neutros e sem enfeites. Os dois usam os mesmos tokens CSS (`styles.css`): a
+  loja só troca os valores dentro de `.store-theme`.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
   assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
 - **Balcão do vendedor:** a página inicial é a *Nova venda*. O topo tem só *Nova venda* e
@@ -263,7 +270,7 @@ src/app/
 ```
 
 - **Três áreas, três layouts:** `Shell` (gestão, `adminGuard`), `SellerShell` (balcão) e
-  `StoreShell` (loja, `customerGuard`). Admin e vendedor usam as mesmas URLs (`/sales/new`,
+  `StoreShell` (loja, `storefrontGuard`: visitante ou cliente). Admin e vendedor usam as mesmas URLs (`/sales/new`,
   `/products`...): o `canMatch` `sellerMatch` dá ao vendedor o layout e as telas do balcão e, para
   os demais, a rota "não existe" e o router segue para a da gestão. A rota `/` manda cada perfil
   para a sua página inicial (`AuthService.homeUrl()`).
@@ -292,7 +299,7 @@ src/app/
 | POST   | `/api/auth/register` · `/login` · `/logout` | público (register cria `CUSTOMER`) |
 | GET    | `/api/auth/me`                         | logado   |
 | PATCH  | `/api/auth/me/password`                | logado   |
-| GET    | `/api/store/products` · `/categories` · `/:id` | logado (catálogo sem custo/saldo) |
+| GET    | `/api/store/products` · `/categories` · `/:id` | público (catálogo sem custo/saldo) |
 | GET/POST | `/api/store/orders` · `/api/store/orders/:id` | cliente (só os próprios pedidos) |
 | GET/POST | `/api/customers`                     | admin, vendedor (POST devolve a senha temporária) |
 | GET    | `/api/products` · `/categories` · `/:id` | admin, vendedor |
@@ -308,7 +315,7 @@ src/app/
 | GET    | `/api/employees/:id/goals` · PUT `/:id/goals/:AAAA-MM` (`targetCents`, `null` remove) | admin |
 | GET    | `/api/reports/me/performance`          | vendedor (meta do mês + 6 meses) |
 | PUT/DELETE | `/api/products/:id/image` (binário, até 2 MB) · GET `/api/products/:id/image` | admin · equipe |
-| GET    | `/api/store/products/:id/image`        | logado (só produto ativo) |
+| GET    | `/api/store/products/:id/image`        | público (só produto ativo) |
 | GET/PATCH | `/api/store/profile` · PUT/DELETE/GET `/api/store/profile/avatar` | cliente (o próprio) |
 | GET    | `/api/store/orders/summary`            | cliente (pedidos, total gasto, último pedido) |
 | GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vende e vê só em seu nome) |
