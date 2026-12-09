@@ -46,7 +46,9 @@ então front e API ficam na mesma origem e o cookie de sessão funciona sem conf
 
 **Usuários de demonstração:** criados pelo seed a partir das variáveis `SEED_ADMIN_*`,
 `SEED_SELLER_*` e `SEED_CUSTOMER_*` do `backend/.env` (veja os valores padrão em `backend/.env.example`).
-O cliente de demonstração já tem alguns pedidos online em "Meus pedidos".
+O cliente de demonstração já tem alguns pedidos online em "Meus pedidos". Cada funcionário do seed
+tem o próprio login de vendedor: `SEED_SELLER_EMAIL` é o do Carlos Mendes; os demais entram com o
+próprio e-mail (ex.: `ana.souza@autoparts.local`) e a senha `SEED_SELLER_PASSWORD`.
 Troque-os em qualquer ambiente que não seja a sua máquina.
 
 ### Scripts úteis
@@ -76,17 +78,22 @@ São três perfis, com áreas separadas no front: a **gestão** (menu lateral) p
 | Meus pedidos (online + balcão vinculados à conta)  | ✅                   | ❌                  | ❌              |
 | Trocar a própria senha                             | ✅                   | ✅                  | ✅              |
 | Consultar produtos e estoque                       | ❌                   | ✅ (sem custo)       | ✅ (com custo)   |
-| Registrar venda de balcão                          | ❌                   | ✅                  | ✅              |
+| Registrar venda de balcão                          | ❌                   | ✅ (sempre em seu nome) | ✅ (escolhe o vendedor) |
 | Cadastrar cliente na hora da venda (senha temporária) | ❌                | ✅                  | ✅              |
 | Ver vendas                                         | ❌                   | só as próprias      | todas           |
 | Cancelar venda (estorna estoque)                   | ❌                   | ❌                  | ✅              |
 | Cadastrar/editar produtos, entradas e saídas       | ❌                   | ❌                  | ✅              |
-| Cadastrar funcionários e taxas de comissão         | ❌                   | ❌                  | ✅              |
+| Cadastrar funcionários/vendedores (com login) e comissão | ❌             | ❌                  | ✅              |
 | Dashboard, relatório de vendas, estoque, comissões | ❌                   | ❌                  | ✅              |
-| Cadastrar vendedores e gerenciar usuários          | ❌                   | ❌                  | ✅              |
+| Cadastrar administradores e gerenciar usuários     | ❌                   | ❌                  | ✅              |
 
+- **Vendedor = funcionário:** o login de vendedor nasce no cadastro de *Funcionários* (e-mail +
+  senha inicial) e fica ligado a ele (`employees.user_id`). Ao vender, a API sabe quem vendeu pelo
+  login — não há conta compartilhada de balcão nem lista para escolher o vendedor. Desativar o
+  funcionário bloqueia o login; funcionários antigos sem acesso ganham login por "Liberar login".
+  A gestão de *Usuários* cria apenas administradores.
 - O cadastro público (`/register`) **sempre** cria conta de `CUSTOMER` — o perfil nunca vem do
-  cliente. Pode ser desligado com `ALLOW_PUBLIC_SIGNUP=false`. Vendedores só são criados pelo admin.
+  cliente. Pode ser desligado com `ALLOW_PUBLIC_SIGNUP=false`.
 - **Cliente cadastrado no balcão:** o vendedor informa nome e e-mail na tela de venda; a API gera
   uma senha temporária, mostrada uma única vez, e marca a conta com `mustChangePassword`. O cliente
   entra na loja com ela e é convidado a trocá-la em *Minha conta*.
@@ -262,8 +269,10 @@ src/app/
 | POST/PUT | `/api/products` · `/api/products/:id` | admin   |
 | GET/POST | `/api/products/:id/stock-movements`  | admin    |
 | GET    | `/api/employees` · `/:id`              | admin, vendedor |
-| POST/PUT | `/api/employees` · `/:id`            | admin    |
-| GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vê só as próprias) |
+| GET    | `/api/employees/me`                    | vendedor (o próprio cadastro) |
+| POST/PUT | `/api/employees` · `/:id` (POST aceita `password` = cria o login) | admin |
+| POST   | `/api/employees/:id/login`             | admin (libera login de funcionário antigo) |
+| GET/POST | `/api/sales` · `/api/sales/:id`      | admin, vendedor (vendedor vende e vê só em seu nome) |
 | POST   | `/api/sales/:id/cancel`                | admin    |
 | GET    | `/api/reports/sales` · `/commissions` · `/stock` (`?from=YYYY-MM-DD&to=...`) | admin |
 | GET/POST/PATCH | `/api/users` · `/api/users/:id`  | admin    |

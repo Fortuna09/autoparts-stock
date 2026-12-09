@@ -2,7 +2,7 @@
   <header class="page-header">
     <div>
       <h1>Funcionários</h1>
-      <p>Vendedores e suas taxas de comissão.</p>
+      <p>Vendedores, suas taxas de comissão e o login de cada um.</p>
     </div>
     <a class="btn btn-primary" routerLink="/employees/new">Novo funcionário</a>
   </header>
@@ -36,6 +36,7 @@
                 <th>E-mail</th>
                 <th class="text-right">Comissão</th>
                 <th>Admissão</th>
+                <th>Acesso</th>
                 <th>Status</th>
                 <th></th>
               </tr>
@@ -47,6 +48,13 @@
                   <td class="muted">{{ employee.email ?? '—' }}</td>
                   <td class="text-right">{{ employee.commissionRate / 100 | percent: '1.0-2' }}</td>
                   <td>{{ employee.hiredAt | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                  <td>
+                    @if (employee.hasLogin) {
+                      <span class="badge badge-primary">Com login</span>
+                    } @else {
+                      <span class="badge badge-warning">Sem login</span>
+                    }
+                  </td>
                   <td>
                     @if (employee.active) {
                       <span class="badge badge-success">Ativo</span>

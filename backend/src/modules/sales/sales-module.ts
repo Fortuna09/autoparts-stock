@@ -27,8 +27,8 @@ export function createSalesModule({ db, uow, guards, inventory, sellers, custome
 
   const salesRouter = createSalesRouter({
     createSale: new CreateSaleUseCase(uow, sales, inventory, sellers, customers),
-    listSales: new ListSalesUseCase(sales),
-    getSale: new GetSaleUseCase(sales),
+    listSales: new ListSalesUseCase(sales, sellers),
+    getSale: new GetSaleUseCase(sales, sellers),
     cancelSale: new CancelSaleUseCase(uow, sales, inventory),
     guards,
   });

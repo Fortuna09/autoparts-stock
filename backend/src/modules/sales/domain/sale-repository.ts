@@ -9,6 +9,11 @@ export interface SaleListFilter extends PageQuery {
   channel?: SaleChannel;
   /** Quando informado, restringe às vendas registradas por este usuário. */
   createdBy?: string;
+  /**
+   * Visão do vendedor: vendas em que ele é o vendedor (inclusive as lançadas pelo admin em
+   * nome dele) OU que ele mesmo registrou.
+   */
+  sellerScope?: { userId: string; employeeId: string | null };
   /** Quando informado, restringe às compras deste cliente (ex.: "Meus pedidos" na loja). */
   customerId?: string;
 }

@@ -1,5 +1,6 @@
 import type { PageQuery } from '@core/api/api.models';
 
+/** Funcionário = vendedor que recebe comissão. Com login, ele mesmo registra as próprias vendas. */
 export interface Employee {
   id: string;
   name: string;
@@ -8,6 +9,8 @@ export interface Employee {
   commissionRate: number;
   active: boolean;
   hiredAt: string;
+  /** true quando tem login de vendedor (o e-mail é o login). */
+  hasLogin: boolean;
   createdAt: string;
 }
 
@@ -16,6 +19,8 @@ export interface CreateEmployeePayload {
   email: string | null;
   commissionRate: number;
   hiredAt?: string;
+  /** Senha inicial do login de vendedor; ausente = funcionário sem acesso ao sistema. */
+  password?: string | null;
 }
 
 export interface UpdateEmployeePayload {

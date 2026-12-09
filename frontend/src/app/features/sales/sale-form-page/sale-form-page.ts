@@ -10,7 +10,8 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { toServerError } from '@core/api/api-error';
+import { getErrorMessage, toServerError } from '@core/api/api-error';
+import { AuthService } from '@core/auth/auth.service';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 import { CustomerPicker } from '@features/customers/customer-picker/customer-picker';
@@ -42,6 +43,19 @@ const newItem = (): SaleItemModel => ({ productId: '', quantity: 1 });
 export class SaleFormPage {
   private readonly sales = inject(SalesService);
   private readonly router = inject(Router);
+  private readonly employees = inject(EmployeesService);
+  private readonly auth = inject(AuthService);
+
+  /**
+   * Vendedor = funcionário: o vendedor logado vende sempre em seu próprio nome (a API descobre
+   * pelo login). Só o admin escolhe o vendedor, ao lançar uma venda por alguém.
+   */
+  protected readonly isSeller = computed(() => this.auth.user()?.role === 'SELLER');
+  protected readonly me = this.employees.meResource(() => this.isSeller());
+  protected readonly meError = computed(() => {
+    const error = this.me.error();
+    return error ? getErrorMessage(error, 'Seu login não está ligado a um funcionário.') : null;
+  });
 
   protected readonly catalog = inject(ProductsService).listResource(() => ({
     search: '',
@@ -51,7 +65,7 @@ export class SaleFormPage {
     page: 1,
     pageSize: 100,
   }));
-  protected readonly sellers = inject(EmployeesService).activeSellersResource();
+  protected readonly sellers = this.employees.activeSellersResource();
 
   protected readonly products = computed<Product[]>(() =>
     this.catalog.hasValue() ? this.catalog.value().items : [],
@@ -66,7 +80,9 @@ export class SaleFormPage {
   protected readonly saleForm = form(
     this.model,
     (path) => {
-      required(path.employeeId, { message: 'Selecione o vendedor responsável.' });
+      validate(path.employeeId, ({ value }) =>
+        !this.isSeller() && !value() ? { kind: 'required', message: 'Selecione o vendedor responsável.' } : undefined,
+      );
       maxLength(path.customerName, 120, { message: 'Máximo de 120 caracteres.' });
 
       validate(path.items, ({ value }) =>
@@ -103,7 +119,7 @@ export class SaleFormPage {
           const customer = this.customer();
           try {
             const sale = await this.sales.create({
-              employeeId: value.employeeId,
+              employeeId: this.isSeller() ? null : value.employeeId,
               customerId: customer?.id ?? null,
               customerName: customer ? null : value.customerName.trim() || null,
               items: value.items.map(({ productId, quantity }) => ({ productId, quantity })),
@@ -124,8 +140,9 @@ export class SaleFormPage {
   );
 
   protected readonly commissionPreviewCents = computed(() => {
-    const sellers = this.sellers.hasValue() ? this.sellers.value().items : [];
-    const seller = sellers.find((s) => s.id === this.model().employeeId);
+    const seller = this.isSeller()
+      ? (this.me.hasValue() ? this.me.value() : undefined)
+      : (this.sellers.hasValue() ? this.sellers.value().items : []).find((s) => s.id === this.model().employeeId);
     return seller ? Math.round((this.totalCents() * seller.commissionRate) / 100) : 0;
   });
 

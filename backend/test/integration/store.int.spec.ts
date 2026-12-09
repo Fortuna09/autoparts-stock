@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { UserDto } from '../../src/modules/identity/application/user-dto.js';
 import type { CatalogProductDto } from '../../src/modules/inventory/application/use-cases/browse-catalog.js';
 import type { ProductDto } from '../../src/modules/inventory/application/inventory-dtos.js';
-import type { EmployeeDto } from '../../src/modules/employees/application/employee-dto.js';
 import type {
   OrderDetailsDto,
   OrderSummaryDto,
@@ -28,7 +27,6 @@ describe('loja online e perfis de acesso', () => {
   let seller: ApiClient;
   let customer: ApiClient;
   let product: ProductDto;
-  let employee: EmployeeDto;
 
   beforeAll(async () => {
     app = await startTestApp();
@@ -47,7 +45,6 @@ describe('loja online e perfis de acesso', () => {
         initialStock: 5,
       })
     ).body;
-    employee = (await admin.post<EmployeeDto>('/employees', { name: 'Vendedor Loja', commissionRate: 10 })).body;
   });
 
   afterAll(async () => {
@@ -97,8 +94,8 @@ describe('loja online e perfis de acesso', () => {
       const search = await seller.get<Page<UserDto>>('/customers?search=marcos');
       expect(search.body.items.map((user) => user.id)).toEqual([signup.customer.id]);
 
+      // O vendedor logado não escolhe vendedor: a venda (e a comissão de 5%) é dele.
       const sale = await seller.post<SaleDetailsDto>('/sales', {
-        employeeId: employee.id,
         customerId: signup.customer.id,
         items: [{ productId: product.id, quantity: 1 }],
       });
@@ -108,7 +105,7 @@ describe('loja online e perfis de acesso', () => {
         channel: 'STORE',
         customerId: signup.customer.id,
         customerName: 'Marcos Balcão',
-        commissionCents: 1_500,
+        commissionCents: 750,
       });
     });
 
