@@ -68,12 +68,18 @@
               <tr>
                 <th>Data</th>
                 <th>Venda</th>
-                <th>Canal</th>
-                <th>Vendedor</th>
+                <!-- Canal, vendedor e comissão só para o admin: o vendedor vê apenas as próprias
+                     vendas de balcão, e a comissão dele fica em "Meu perfil". -->
+                @if (auth.isAdmin()) {
+                  <th>Canal</th>
+                  <th>Vendedor</th>
+                }
                 <th>Cliente</th>
                 <th class="text-right">Itens</th>
                 <th class="text-right">Total</th>
-                <th class="text-right">Comissão</th>
+                @if (auth.isAdmin()) {
+                  <th class="text-right">Comissão</th>
+                }
                 <th>Status</th>
                 <th></th>
               </tr>
@@ -83,16 +89,20 @@
                 <tr>
                   <td>{{ sale.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
                   <td><code>#{{ sale.id.slice(0, 8) }}</code></td>
-                  <td>
-                    <span class="badge" [class.badge-primary]="sale.channel === 'ONLINE'">
-                      {{ channelLabels[sale.channel] }}
-                    </span>
-                  </td>
-                  <td>{{ sale.sellerName ?? '—' }}</td>
+                  @if (auth.isAdmin()) {
+                    <td>
+                      <span class="badge" [class.badge-primary]="sale.channel === 'ONLINE'">
+                        {{ channelLabels[sale.channel] }}
+                      </span>
+                    </td>
+                    <td>{{ sale.sellerName ?? '—' }}</td>
+                  }
                   <td class="muted">{{ sale.customerName ?? '—' }}</td>
                   <td class="text-right">{{ sale.itemsCount }}</td>
                   <td class="text-right"><strong>{{ sale.totalCents | cents }}</strong></td>
-                  <td class="text-right muted">{{ sale.commissionCents | cents }}</td>
+                  @if (auth.isAdmin()) {
+                    <td class="text-right muted">{{ sale.commissionCents | cents }}</td>
+                  }
                   <td>
                     <span
                       class="badge"

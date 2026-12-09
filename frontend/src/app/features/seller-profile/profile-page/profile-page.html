@@ -7,12 +7,15 @@
   </header>
 
   @if (loadError(); as message) {
-    <div class="alert alert-error">{{ message }}</div>
+    <div class="alert alert-error">
+      {{ message }}
+      <button class="btn btn-sm" type="button" (click)="retry()">Tentar novamente</button>
+    </div>
   } @else {
     <div class="layout">
       <aside class="side">
-        @if (me.hasValue()) {
-          <app-profile-card [employee]="me.value()" (changed)="onProfileChanged($event)" />
+        @if (profile.profile(); as employee) {
+          <app-profile-card [employee]="employee" (changed)="onProfileChanged($event)" />
         } @else {
           <div class="card empty-state">Carregando perfil...</div>
         }

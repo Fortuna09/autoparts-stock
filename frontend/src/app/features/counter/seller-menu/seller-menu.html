@@ -1,0 +1,36 @@
+<button
+  class="trigger"
+  type="button"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  aria-label="Menu do vendedor"
+  (click)="toggle()"
+>
+  <app-avatar size="md" [name]="profile.displayName()" [src]="profile.avatarUrl()" />
+</button>
+
+@if (open()) {
+  <div class="menu" role="menu">
+    <div class="who">
+      <app-avatar size="md" [name]="profile.displayName()" [src]="profile.avatarUrl()" />
+      <div>
+        <strong>{{ profile.displayName() }}</strong>
+        <span class="muted">{{ profile.profile()?.email ?? 'Vendedor' }}</span>
+      </div>
+    </div>
+
+    <a role="menuitem" routerLink="/profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z" /></svg>
+      Meu perfil
+      <span class="extra">meta e desempenho</span>
+    </a>
+    <a role="menuitem" routerLink="/sales">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM9 12h8v1.6H9V12Zm0 4h8v1.6H9V16Z" /></svg>
+      Minhas vendas
+    </a>
+    <button role="menuitem" type="button" class="logout" (click)="logout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H4v18h6v-2H6V5h4V3Zm6.6 4.6-1.4 1.4 2 2H9v2h8.2l-2 2 1.4 1.4L21 12l-4.4-4.4Z" /></svg>
+      Sair
+    </button>
+  </div>
+}
