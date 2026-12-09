@@ -9,6 +9,11 @@
   <aside class="side">
     @if (state.profile(); as profile) {
       <app-customer-profile-card [profile]="profile" (changed)="onProfileChanged($event)" />
+    } @else if (state.error(); as message) {
+      <div class="card load-error" role="alert">
+        <p>{{ message }}</p>
+        <button class="btn btn-sm btn-primary" type="button" (click)="state.reload()">Tentar novamente</button>
+      </div>
     } @else {
       <div class="card empty-state">Carregando perfil...</div>
     }

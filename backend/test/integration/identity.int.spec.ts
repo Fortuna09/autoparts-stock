@@ -152,6 +152,19 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
       expect(deactivated.body.active).toBe(false);
     });
 
+    it('desativar derruba a sessão já aberta na próxima requisição (401), sem esperar o token expirar', async () => {
+      await app.api.post('/auth/register', { name: 'Sessao Aberta', email: 'sessao@autoparts.test', password: 'Senha1234' });
+      const openSession = await app.api.login('sessao@autoparts.test', 'Senha1234');
+      expect((await openSession.get('/store/profile')).status).toBe(200);
+
+      const target = (await admin.get<Page<UserDto>>('/users?search=sessao@')).body.items[0]!;
+      await admin.patch(`/users/${target.id}`, { active: false });
+
+      const after = await openSession.get('/store/profile');
+      expect(after.status).toBe(401);
+      expect(after.error?.code).toBe('UNAUTHORIZED');
+    });
+
     it('usuário desativado não consegue entrar (403)', async () => {
       const response = await app.api.post('/auth/login', {
         email: 'curioso@autoparts.test',
