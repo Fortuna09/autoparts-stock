@@ -48,7 +48,6 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
   const catalogRouter = createCatalogRouter({
     browseCatalog: new BrowseCatalogUseCase(products),
     productImage,
-    guards,
   });
 
   return {
