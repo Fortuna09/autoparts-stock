@@ -1,10 +1,12 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { debounce, form, FormField } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage } from '@core/api/api-error';
+import { AuthService } from '@core/auth/auth.service';
 import { Pagination } from '@shared/components/pagination/pagination';
 import { CartService } from '../cart.service';
 import { CustomerProfileState } from '../customer-profile.state';
+import { LoginPrompt } from '../login-prompt/login-prompt';
 import { ProductCard } from '../product-card/product-card';
 import { StoreHero } from '../store-hero/store-hero';
 import type { CatalogProduct } from '../store.models';
@@ -12,17 +14,25 @@ import { StoreService } from '../store.service';
 
 const PAGE_SIZE = 12;
 
-/** Vitrine: busca com debounce, filtro por categoria e grade de produtos. */
+/**
+ * Vitrine (pública): busca com debounce, filtro por categoria e grade de produtos.
+ * O visitante navega à vontade; ao tentar comprar, vê o popup de entrar/criar conta.
+ */
 @Component({
   selector: 'app-catalog-page',
-  imports: [FormField, RouterLink, Pagination, ProductCard, StoreHero],
+  imports: [FormField, RouterLink, Pagination, ProductCard, StoreHero, LoginPrompt],
   templateUrl: './catalog-page.html',
   styleUrl: './catalog-page.css',
 })
 export class CatalogPage {
   private readonly store = inject(StoreService);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   protected readonly cart = inject(CartService);
   private readonly profile = inject(CustomerProfileState);
+
+  /** `?comprar=<id>`: produto que o visitante escolheu antes de entrar (volta do login). */
+  readonly comprar = input<string>();
 
   /** Saudação do banner: primeiro nome do cliente. */
   protected readonly firstName = computed(() => this.profile.displayName().split(' ')[0] ?? '');
@@ -45,13 +55,40 @@ export class CatalogPage {
 
   /** Último produto adicionado, para o aviso rápido "adicionado ao carrinho". */
   protected readonly lastAdded = signal<string | null>(null);
+  /** Produto que o visitante tentou comprar (abre o popup de login). */
+  protected readonly loginPrompt = signal<CatalogProduct | null>(null);
+
+  constructor() {
+    effect(() => {
+      const productId = this.comprar();
+      if (productId && this.auth.isCustomer()) untracked(() => void this.addAfterLogin(productId));
+    });
+  }
 
   protected selectCategory(category: string): void {
     this.filters.update((filters) => ({ ...filters, category }));
   }
 
   protected add(product: CatalogProduct): void {
+    if (!this.auth.isAuthenticated()) {
+      this.loginPrompt.set(product);
+      return;
+    }
     this.cart.add(product);
     this.lastAdded.set(product.name);
+  }
+
+  /** Busca o produto de novo (preço e estoque atuais), põe no carrinho e limpa o `?comprar`. */
+  private async addAfterLogin(productId: string): Promise<void> {
+    try {
+      const product = await this.store.getProduct(productId);
+      if (product.available && this.cart.quantityOf(product.id) === 0) {
+        this.cart.add(product);
+        this.lastAdded.set(product.name);
+      }
+    } catch {
+      // Produto saiu da vitrine nesse meio-tempo: só segue sem adicionar.
+    }
+    await this.router.navigate([], { queryParams: { comprar: null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 }

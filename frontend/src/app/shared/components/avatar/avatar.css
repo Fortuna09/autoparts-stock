@@ -5,7 +5,7 @@
   overflow: hidden;
   border-radius: 999px;
   background: var(--color-primary-soft);
-  color: var(--color-primary-hover);
+  color: var(--color-text);
   font-weight: 700;
 }
 

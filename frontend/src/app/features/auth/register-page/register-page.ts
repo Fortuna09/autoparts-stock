@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import {
   email,
   form,
@@ -31,6 +31,9 @@ interface RegisterFormModel extends RegisterPayload {
 export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  /** Para onde voltar depois do login (ex.: a vitrine com o produto escolhido). Repassado ao login. */
+  readonly returnUrl = input<string>();
 
   protected readonly model = signal<RegisterFormModel>({
     name: '',
@@ -68,7 +71,8 @@ export class RegisterPage {
           const { confirmPassword: _ignored, ...payload } = field().value();
           try {
             await this.auth.register(payload);
-            await this.router.navigate(['/login'], { queryParams: { registered: true } });
+            // O login valida o returnUrl (só caminhos internos), então aqui só repassamos.
+            await this.router.navigate(['/login'], { queryParams: { registered: true, returnUrl: this.returnUrl() } });
             return undefined;
           } catch (error) {
             return toServerError(error);

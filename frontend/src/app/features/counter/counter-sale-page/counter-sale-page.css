@@ -93,7 +93,7 @@ li:first-child {
   width: 2.3rem;
   height: 2.3rem;
   border: 0;
-  background: #f9fafb;
+  background: var(--color-surface-2);
   font: inherit;
   font-size: 1.2rem;
   font-weight: 700;
