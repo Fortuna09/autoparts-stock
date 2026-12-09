@@ -3,6 +3,7 @@ import { PgUnitOfWork } from '../shared/infra/database/pg-unit-of-work.js';
 import { AppError } from '../shared/domain/errors.js';
 import type { UserRole } from '../shared/domain/auth.js';
 import { CustomerDirectory } from '../modules/identity/application/customer-directory.js';
+import { SellerAccounts } from '../modules/identity/application/seller-accounts.js';
 import { RegisterUserUseCase } from '../modules/identity/application/use-cases/register-user.js';
 import { PgUserRepository } from '../modules/identity/infra/persistence/pg-user-repository.js';
 import { ScryptPasswordHasher } from '../modules/identity/infra/security/scrypt-password-hasher.js';
@@ -74,8 +75,9 @@ export async function runSeed(
 
   const customers = new CustomerDirectory(users);
   const registerUser = new RegisterUserUseCase(users, new ScryptPasswordHasher());
+  const sellerAccounts = new SellerAccounts(users, registerUser);
   const createProduct = new CreateProductUseCase(uow, products, movements);
-  const createEmployee = new CreateEmployeeUseCase(employees);
+  const createEmployee = new CreateEmployeeUseCase(uow, employees, sellerAccounts);
   const createSale = new CreateSaleUseCase(uow, sales, inventory, new SellerDirectory(employees), customers);
   const placeOnlineOrder = new PlaceOnlineOrderUseCase(uow, sales, inventory, customers);
   const cancelSale = new CancelSaleUseCase(uow, sales, inventory);
@@ -90,7 +92,6 @@ export async function runSeed(
       return created.id;
     };
     const adminId = await ensureUser('Administrador', credentials.adminEmail, credentials.adminPassword, 'ADMIN');
-    const sellerId = await ensureUser('Balcão de Vendas', credentials.sellerEmail, credentials.sellerPassword, 'SELLER');
     const customerId = await ensureUser(
       'Cliente Demonstração',
       credentials.customerEmail,
@@ -98,13 +99,19 @@ export async function runSeed(
       'CUSTOMER',
     );
 
-    // 2) Funcionários -------------------------------------------------------------
+    // 2) Funcionários = vendedores, cada um com o PRÓPRIO login ------------------------
+    // O primeiro usa o e-mail de SEED_SELLER_EMAIL (login de demonstração); os demais, o próprio
+    // e-mail. Todos com a senha SEED_SELLER_PASSWORD.
     const { total: employeeCount } = await employees.list({ page: 1, pageSize: 1, includeInactive: true });
     if (employeeCount === 0) {
-      for (const { salesWeight: _weight, ...employee } of SEED_EMPLOYEES) {
-        await createEmployee.execute(employee);
+      for (const [index, { salesWeight: _weight, ...employee }] of SEED_EMPLOYEES.entries()) {
+        await createEmployee.execute({
+          ...employee,
+          email: index === 0 ? credentials.sellerEmail : employee.email,
+          password: credentials.sellerPassword,
+        });
       }
-      log(`  ${SEED_EMPLOYEES.length} funcionários criados`);
+      log(`  ${SEED_EMPLOYEES.length} vendedores criados, cada um com login (demo: ${credentials.sellerEmail})`);
     }
 
     // 3) Produtos -----------------------------------------------------------------
@@ -124,7 +131,8 @@ export async function runSeed(
       const sellerRows = (await employees.list({ page: 1, pageSize: 50 })).items;
       const sellers = sellerRows.map((employee) => ({
         id: employee.id,
-        weight: SEED_EMPLOYEES.find((seed) => seed.email === employee.email)?.salesWeight ?? 1,
+        userId: employee.userId,
+        weight: SEED_EMPLOYEES.find((seed) => seed.name === employee.name)?.salesWeight ?? 1,
       }));
       const catalog = (await products.list({ page: 1, pageSize: 100 })).items;
 
@@ -143,11 +151,16 @@ export async function runSeed(
           }
 
           try {
+            // Mesma ordem de sorteios de antes: o histórico gerado continua idêntico.
+            const seller = random.weighted(sellers, (candidate) => candidate.weight);
+            const customerName = random.next() < 0.7 ? random.pick(SEED_CUSTOMERS) : null;
+            // 80% das vendas o próprio vendedor registra no login dele; 20% o admin lança por ele.
+            const bySeller = random.next() < 0.8 && seller.userId !== null;
             const sale = await createSale.execute({
-              employeeId: random.weighted(sellers, (seller) => seller.weight).id,
-              customerName: random.next() < 0.7 ? random.pick(SEED_CUSTOMERS) : null,
+              employeeId: seller.id,
+              customerName,
               items: [...chosen].map(([productId, quantity]) => ({ productId, quantity })),
-              userId: random.next() < 0.8 ? sellerId : adminId,
+              actor: bySeller ? { id: seller.userId!, role: 'SELLER' } : { id: adminId, role: 'ADMIN' },
             });
 
             // Retroage a data da venda e das movimentações para simular o histórico.

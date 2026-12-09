@@ -49,7 +49,8 @@ export interface SaleDetails extends SaleSummary {
 }
 
 export interface CreateSalePayload {
-  employeeId: string;
+  /** Só o admin informa; o vendedor logado vende sempre em seu próprio nome. */
+  employeeId: string | null;
   /** Conta do cliente; quando informada, o nome vem da conta. */
   customerId: string | null;
   customerName: string | null;

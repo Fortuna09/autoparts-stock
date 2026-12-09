@@ -19,4 +19,11 @@ export class SellerDirectory {
     if (!employee || !employee.active) return null;
     return { id: employee.id, name: employee.name, commissionRate: employee.commissionRate };
   }
+
+  /** Vendedor (funcionário ativo) ligado a um login. */
+  async findActiveSellerByUserId(userId: string): Promise<SellerInfo | null> {
+    const employee = await this.employees.findByUserId(userId);
+    if (!employee || !employee.active) return null;
+    return { id: employee.id, name: employee.name, commissionRate: employee.commissionRate };
+  }
 }

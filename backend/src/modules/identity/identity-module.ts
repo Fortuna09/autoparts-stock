@@ -3,6 +3,7 @@ import type { TokenService } from '../../shared/application/ports/token-service.
 import type { Database } from '../../shared/infra/database/database.js';
 import type { AuthGuards } from '../../shared/infra/http/auth-guards.js';
 import { CustomerDirectory } from './application/customer-directory.js';
+import { SellerAccounts } from './application/seller-accounts.js';
 import { AuthenticateUserUseCase } from './application/use-cases/authenticate-user.js';
 import { ChangePasswordUseCase } from './application/use-cases/change-password.js';
 import { GetUserProfileUseCase } from './application/use-cases/get-user-profile.js';
@@ -29,6 +30,8 @@ export interface IdentityModule {
   http: HttpModule[];
   /** API pública para outros módulos (vendas vincula a venda à conta do cliente). */
   customerDirectory: CustomerDirectory;
+  /** API pública para funcionários: cria/ativa o login de vendedor. */
+  sellerAccounts: SellerAccounts;
 }
 
 /**
@@ -49,6 +52,7 @@ export function createIdentityModule(deps: IdentityModuleDeps): IdentityModule {
 
   return {
     customerDirectory: new CustomerDirectory(users),
+    sellerAccounts: new SellerAccounts(users, registerUser),
     http: [
       {
         basePath: '/users',

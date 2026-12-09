@@ -141,6 +141,10 @@ export class PgSaleRepository implements SaleRepository {
     if (filter.channel) add('s.channel = ?', filter.channel);
     if (filter.createdBy) add('s.created_by = ?', filter.createdBy);
     if (filter.customerId) add('s.customer_id = ?', filter.customerId);
+    if (filter.sellerScope) {
+      params.push(filter.sellerScope.userId, filter.sellerScope.employeeId);
+      conditions.push(`(s.created_by = $${params.length - 1} OR s.employee_id = $${params.length})`);
+    }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 

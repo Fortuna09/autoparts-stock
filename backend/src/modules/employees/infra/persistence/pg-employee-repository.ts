@@ -12,11 +12,12 @@ interface EmployeeRow {
   commission_rate: number;
   active: boolean;
   hired_at: string;
+  user_id: string | null;
   created_at: Date;
   updated_at: Date;
 }
 
-const COLUMNS = 'id, name, email, commission_rate, active, hired_at, created_at, updated_at';
+const COLUMNS = 'id, name, email, commission_rate, active, hired_at, user_id, created_at, updated_at';
 
 function toDomain(row: EmployeeRow): Employee {
   return Employee.restore({
@@ -26,6 +27,7 @@ function toDomain(row: EmployeeRow): Employee {
     commissionRate: row.commission_rate,
     active: row.active,
     hiredAt: row.hired_at,
+    userId: row.user_id,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   });
@@ -35,6 +37,9 @@ function translateError(error: unknown): never {
   if (isUniqueViolation(error, 'employees_email_unique')) {
     throw new ConflictError('Já existe um funcionário com este e-mail.');
   }
+  if (isUniqueViolation(error, 'employees_user_unique')) {
+    throw new ConflictError('Este login já está ligado a outro funcionário.');
+  }
   throw error;
 }
 
@@ -43,6 +48,11 @@ export class PgEmployeeRepository implements EmployeeRepository {
 
   async findById(id: string): Promise<Employee | null> {
     const row = await this.db.queryOne<EmployeeRow>(`SELECT ${COLUMNS} FROM employees WHERE id = $1`, [id]);
+    return row ? toDomain(row) : null;
+  }
+
+  async findByUserId(userId: string): Promise<Employee | null> {
+    const row = await this.db.queryOne<EmployeeRow>(`SELECT ${COLUMNS} FROM employees WHERE user_id = $1`, [userId]);
     return row ? toDomain(row) : null;
   }
 
@@ -73,10 +83,10 @@ export class PgEmployeeRepository implements EmployeeRepository {
   async create(employee: Employee): Promise<void> {
     await this.db
       .query(
-        `INSERT INTO employees (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        `INSERT INTO employees (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
         [
           employee.id, employee.name, employee.email, employee.commissionRate, employee.active,
-          employee.hiredAt, employee.createdAt, employee.updatedAt,
+          employee.hiredAt, employee.userId, employee.createdAt, employee.updatedAt,
         ],
       )
       .catch(translateError);
@@ -85,9 +95,12 @@ export class PgEmployeeRepository implements EmployeeRepository {
   async update(employee: Employee): Promise<void> {
     await this.db
       .query(
-        `UPDATE employees SET name = $2, email = $3, commission_rate = $4, active = $5, updated_at = $6
+        `UPDATE employees SET name = $2, email = $3, commission_rate = $4, active = $5, user_id = $6, updated_at = $7
          WHERE id = $1`,
-        [employee.id, employee.name, employee.email, employee.commissionRate, employee.active, employee.updatedAt],
+        [
+          employee.id, employee.name, employee.email, employee.commissionRate, employee.active,
+          employee.userId, employee.updatedAt,
+        ],
       )
       .catch(translateError);
   }

@@ -18,8 +18,12 @@ export const changePasswordSchema = z.object({
   newPassword: password,
 });
 
+/**
+ * A gestão de usuários cria apenas ADMINISTRADORES: vendedores nascem no cadastro de
+ * funcionários (login ligado à comissão) e clientes, no cadastro público ou no balcão.
+ */
 export const createUserSchema = registerSchema.extend({
-  role: z.enum(USER_ROLES),
+  role: z.literal('ADMIN', { error: 'Aqui só são criados administradores. Vendedores são cadastrados em Funcionários.' }).default('ADMIN'),
 });
 
 export const updateUserSchema = z

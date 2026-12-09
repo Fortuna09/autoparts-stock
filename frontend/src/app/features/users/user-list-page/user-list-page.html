@@ -3,14 +3,15 @@
     <div>
       <h1>Usuários</h1>
       <p>
-        Somente o administrador cadastra a equipe. Vendedores registram vendas e criam contas de clientes no
-        balcão; clientes acessam apenas a loja online.
+        Todos os acessos ao sistema. Vendedores são cadastrados em
+        <a routerLink="/employees">Funcionários</a> (o login fica ligado à comissão); clientes se cadastram na loja
+        ou no balcão.
       </p>
     </div>
   </header>
 
   <form class="card" [formRoot]="userForm">
-    <h2>Novo membro da equipe</h2>
+    <h2>Novo administrador</h2>
     <div class="form-grid">
       <div class="field">
         <label for="new-name">Nome</label>
@@ -27,19 +28,12 @@
         <input id="new-password" type="password" autocomplete="new-password" [formField]="userForm.password" />
         <app-field-errors [state]="userForm.password()" />
       </div>
-      <div class="field">
-        <label for="new-role">Perfil</label>
-        <select id="new-role" [formField]="userForm.role">
-          <option value="SELLER">Vendedor</option>
-          <option value="ADMIN">Administrador</option>
-        </select>
-      </div>
     </div>
     @for (error of userForm().errors(); track error.kind) {
       <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>
     }
     <button class="btn btn-primary" type="submit" style="margin-top: 1rem" [disabled]="userForm().submitting()">
-      {{ userForm().submitting() ? 'Criando...' : 'Criar usuário' }}
+      {{ userForm().submitting() ? 'Criando...' : 'Criar administrador' }}
     </button>
   </form>
 
@@ -116,11 +110,6 @@
                 <td>
                   @if (!isSelf) {
                     <div class="actions">
-                      @if (user.role !== 'CUSTOMER') {
-                        <button class="btn btn-sm" type="button" [disabled]="busyUserId() === user.id" (click)="toggleRole(user)">
-                          {{ user.role === 'ADMIN' ? 'Tornar vendedor' : 'Tornar admin' }}
-                        </button>
-                      }
                       <button
                         class="btn btn-sm"
                         [class.btn-danger]="user.active"

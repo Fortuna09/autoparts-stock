@@ -10,4 +10,11 @@ export class GetEmployeeUseCase {
     if (!employee) throw new NotFoundError('Funcionário');
     return toEmployeeDto(employee);
   }
+
+  /** Cadastro de funcionário do vendedor logado (a tela de venda mostra nome e comissão). */
+  async byUserId(userId: string): Promise<EmployeeDto> {
+    const employee = await this.employees.findByUserId(userId);
+    if (!employee) throw new NotFoundError('Funcionário vinculado ao seu login');
+    return toEmployeeDto(employee);
+  }
 }
