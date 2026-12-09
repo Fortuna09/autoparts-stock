@@ -8,6 +8,8 @@ export interface EmployeeListFilter extends PageQuery {
 
 export interface EmployeeRepository {
   findById(id: string): Promise<Employee | null>;
+  /** Funcionário ligado a um login de vendedor. */
+  findByUserId(userId: string): Promise<Employee | null>;
   list(filter: EmployeeListFilter): Promise<{ items: Employee[]; total: number }>;
   create(employee: Employee): Promise<void>;
   update(employee: Employee): Promise<void>;

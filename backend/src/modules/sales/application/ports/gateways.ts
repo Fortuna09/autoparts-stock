@@ -27,8 +27,16 @@ export interface InventoryGateway {
   restore(items: StockItemRequest[], context: StockOperationContext): Promise<void>;
 }
 
+export interface SellerInfo {
+  id: string;
+  name: string;
+  commissionRate: number;
+}
+
 export interface SellerGateway {
-  findActiveSeller(employeeId: string): Promise<{ id: string; name: string; commissionRate: number } | null>;
+  findActiveSeller(employeeId: string): Promise<SellerInfo | null>;
+  /** Vendedor (funcionário ativo) ligado ao login de um usuário SELLER. */
+  findActiveSellerByUserId(userId: string): Promise<SellerInfo | null>;
 }
 
 export interface CustomerGateway {

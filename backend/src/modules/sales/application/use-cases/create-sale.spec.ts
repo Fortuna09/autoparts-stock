@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BusinessRuleError } from '../../../../shared/domain/errors.js';
+import { BusinessRuleError, ForbiddenError, ValidationError } from '../../../../shared/domain/errors.js';
 import { FakeUnitOfWork } from '../../../../shared/testing/fakes.js';
 import type { Sale } from '../../domain/sale.js';
 import type { SaleRepository } from '../../domain/sale-repository.js';
@@ -35,14 +35,20 @@ class FakeInventory implements InventoryGateway {
   async restore() {}
 }
 
-const activeSeller = { id: 'emp-1', name: 'Carlos', commissionRate: 5 };
+/** Carlos é funcionário E tem login (user-carlos); Bia é outra vendedora. */
+const carlos = { id: 'emp-1', name: 'Carlos', commissionRate: 5 };
+const bia = { id: 'emp-2', name: 'Bia', commissionRate: 8 };
 const sellers: SellerGateway = {
-  findActiveSeller: async (id) => (id === activeSeller.id ? activeSeller : null),
+  findActiveSeller: async (id) => [carlos, bia].find((seller) => seller.id === id) ?? null,
+  findActiveSellerByUserId: async (userId) => (userId === 'user-carlos' ? carlos : null),
 };
 const activeCustomer = { id: 'cust-1', name: 'Joana Cliente' };
 const customers: CustomerGateway = {
   findActiveCustomer: async (id) => (id === activeCustomer.id ? activeCustomer : null),
 };
+
+const admin = { id: 'user-admin', role: 'ADMIN' as const };
+const carlosLogin = { id: 'user-carlos', role: 'SELLER' as const };
 
 describe('CreateSaleUseCase', () => {
   let sales: InMemorySaleRepository;
@@ -58,7 +64,7 @@ describe('CreateSaleUseCase', () => {
   it('registra a venda com preço do estoque (não do cliente) e calcula a comissão', async () => {
     const sale = await useCase.execute({
       employeeId: 'emp-1',
-      userId: 'user-1',
+      actor: admin,
       items: [{ productId: 'roda', quantity: 1 }, { productId: 'led', quantity: 2 }],
     });
 
@@ -68,9 +74,36 @@ describe('CreateSaleUseCase', () => {
     expect(sales.saved).toHaveLength(1);
   });
 
+  describe('vendedor logado', () => {
+    it('vende em seu próprio nome sem informar o vendedor', async () => {
+      const sale = await useCase.execute({ actor: carlosLogin, items: [{ productId: 'led', quantity: 1 }] });
+
+      expect(sale).toMatchObject({ employeeId: 'emp-1', sellerName: 'Carlos', createdBy: 'user-carlos' });
+    });
+
+    it('não lança venda em nome de outro vendedor (403)', async () => {
+      await expect(
+        useCase.execute({ actor: carlosLogin, employeeId: 'emp-2', items: [{ productId: 'led', quantity: 1 }] }),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+      expect(inventory.withdrawCalls).toHaveLength(0);
+    });
+
+    it('login sem funcionário ligado não vende', async () => {
+      await expect(
+        useCase.execute({ actor: { id: 'user-solto', role: 'SELLER' }, items: [{ productId: 'led', quantity: 1 }] }),
+      ).rejects.toThrow(/não está ligado a um funcionário/);
+    });
+  });
+
+  it('admin precisa escolher o vendedor', async () => {
+    await expect(useCase.execute({ actor: admin, items: [{ productId: 'led', quantity: 1 }] })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
   it('recusa vendedor inexistente ou inativo sem tocar no estoque', async () => {
     await expect(
-      useCase.execute({ employeeId: 'emp-x', userId: 'u', items: [{ productId: 'led', quantity: 1 }] }),
+      useCase.execute({ employeeId: 'emp-x', actor: admin, items: [{ productId: 'led', quantity: 1 }] }),
     ).rejects.toThrow(/Vendedor/);
     expect(inventory.withdrawCalls).toHaveLength(0);
   });
@@ -80,7 +113,7 @@ describe('CreateSaleUseCase', () => {
       employeeId: 'emp-1',
       customerId: 'cust-1',
       customerName: 'Nome digitado errado',
-      userId: 'user-1',
+      actor: admin,
       items: [{ productId: 'led', quantity: 1 }],
     });
 
@@ -91,14 +124,14 @@ describe('CreateSaleUseCase', () => {
 
   it('recusa cliente inexistente sem tocar no estoque', async () => {
     await expect(
-      useCase.execute({ employeeId: 'emp-1', customerId: 'x', userId: 'u', items: [{ productId: 'led', quantity: 1 }] }),
+      useCase.execute({ employeeId: 'emp-1', customerId: 'x', actor: admin, items: [{ productId: 'led', quantity: 1 }] }),
     ).rejects.toThrow(/Cliente/);
     expect(inventory.withdrawCalls).toHaveLength(0);
   });
 
   it('não grava a venda quando falta estoque', async () => {
     await expect(
-      useCase.execute({ employeeId: 'emp-1', userId: 'u', items: [{ productId: 'roda', quantity: 3 }] }),
+      useCase.execute({ employeeId: 'emp-1', actor: admin, items: [{ productId: 'roda', quantity: 3 }] }),
     ).rejects.toBeInstanceOf(BusinessRuleError);
     expect(sales.saved).toHaveLength(0);
   });

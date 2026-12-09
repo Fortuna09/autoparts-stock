@@ -47,19 +47,48 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   const stockOf = async (id: string) => (await admin.get<ProductDto>(`/products/${id}`)).body.stockQuantity;
 
   describe('funcionários (vendedores)', () => {
-    it('admin cadastra vendedor com taxa de comissão', async () => {
+    it('admin cadastra vendedor com taxa de comissão e login próprio', async () => {
       const response = await admin.post<EmployeeDto>('/employees', {
         name: 'Vendedora de Teste',
         email: 'Vendedora@AutoParts.test',
         commissionRate: 10,
+        password: 'Vendedora123',
       });
 
       expect(response.status).toBe(201);
-      expect(response.body).toMatchObject({ commissionRate: 10, email: 'vendedora@autoparts.test', active: true });
+      expect(response.body).toMatchObject({
+        commissionRate: 10,
+        email: 'vendedora@autoparts.test',
+        active: true,
+        hasLogin: true,
+      });
       seller = response.body;
     });
 
-    it('usuário padrão vê a lista de vendedores, mas não cadastra (403)', async () => {
+    it('login de vendedor exige e-mail (400) e não duplica e-mail de outro usuário (409)', async () => {
+      const noEmail = await admin.post('/employees', { name: 'Sem Email', commissionRate: 5, password: 'Senha1234' });
+      expect(noEmail.status).toBe(400);
+
+      const duplicated = await admin.post('/employees', {
+        name: 'Duplicado',
+        email: 'vendedora@autoparts.test',
+        commissionRate: 5,
+        password: 'Senha1234',
+      });
+      expect(duplicated.status).toBe(409);
+    });
+
+    it('vendedores não são criados pela gestão de usuários', async () => {
+      const response = await admin.post('/users', {
+        name: 'Vendedor Solto',
+        email: 'solto@autoparts.test',
+        password: 'Senha1234',
+        role: 'SELLER',
+      });
+      expect(response.status).toBe(400);
+    });
+
+    it('vendedor vê a lista de vendedores, mas não cadastra (403)', async () => {
       const list = await sellerUser.get<Page<EmployeeDto>>('/employees?search=Vendedora de Teste');
 
       expect(list.body.items.map((e) => e.id)).toEqual([seller.id]);
@@ -201,33 +230,57 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
     });
   });
 
-  describe('usuário padrão', () => {
+  describe('vendedor logado (vendedor = funcionário)', () => {
     let sellerProfile: UserDto;
+    let ownEmployee: EmployeeDto;
     let sellerSale: SaleDetailsDto;
 
     beforeAll(async () => {
       sellerProfile = (await sellerUser.get<UserDto>('/auth/me')).body;
+      ownEmployee = (await sellerUser.get<EmployeeDto>('/employees/me')).body;
     });
 
-    it('registra venda em seu nome', async () => {
+    it('GET /employees/me devolve o cadastro de funcionário do próprio login', () => {
+      expect(ownEmployee).toMatchObject({ email: sellerProfile.email, hasLogin: true });
+    });
+
+    it('registra venda sem escolher vendedor: a venda e a comissão são dele', async () => {
       const response = await sellerUser.post<SaleDetailsDto>('/sales', {
-        employeeId: seller.id,
         items: [{ productId: product.id, quantity: 1 }],
       });
 
       expect(response.status).toBe(201);
-      expect(response.body.createdBy).toBe(sellerProfile.id);
+      expect(response.body).toMatchObject({
+        createdBy: sellerProfile.id,
+        employeeId: ownEmployee.id,
+        commissionRate: ownEmployee.commissionRate,
+      });
       sellerSale = response.body;
     });
 
-    it('só enxerga as próprias vendas', async () => {
-      const response = await sellerUser.get<Page<SaleSummaryDto>>('/sales?pageSize=100');
+    it('não registra venda em nome de outro vendedor (403)', async () => {
+      const response = await sellerUser.post('/sales', {
+        employeeId: seller.id,
+        items: [{ productId: otherProduct.id, quantity: 1 }],
+      });
 
-      expect(response.body.items.length).toBeGreaterThan(0);
-      expect(response.body.items.every((s) => s.createdBy === sellerProfile.id)).toBe(true);
+      expect(response.status).toBe(403);
     });
 
-    it('venda de outro usuário responde 404 (não revela que existe)', async () => {
+    it('enxerga as próprias vendas, inclusive as lançadas pelo admin em seu nome', async () => {
+      const byAdmin = await admin.post<SaleDetailsDto>('/sales', {
+        employeeId: ownEmployee.id,
+        items: [{ productId: otherProduct.id, quantity: 1 }],
+      });
+      const response = await sellerUser.get<Page<SaleSummaryDto>>('/sales?pageSize=100');
+      const ids = response.body.items.map((s) => s.id);
+
+      expect(ids).toEqual(expect.arrayContaining([sellerSale.id, byAdmin.body.id]));
+      expect(response.body.items.every((s) => s.employeeId === ownEmployee.id)).toBe(true);
+      expect((await sellerUser.get(`/sales/${byAdmin.body.id}`)).status).toBe(200);
+    });
+
+    it('venda de outro vendedor responde 404 (não revela que existe)', async () => {
       expect((await sellerUser.get(`/sales/${sale.id}`)).status).toBe(404);
     });
 
@@ -239,16 +292,52 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   });
 
   describe('vendedor inativo', () => {
-    it('não pode receber vendas (422)', async () => {
-      const inactiveSeller = await admin.post<EmployeeDto>('/employees', { name: 'Ex-vendedor', commissionRate: 5 });
+    it('não pode receber vendas (422) e o login dele é bloqueado (403)', async () => {
+      const inactiveSeller = await admin.post<EmployeeDto>('/employees', {
+        name: 'Ex-vendedor',
+        email: 'ex@autoparts.test',
+        commissionRate: 5,
+        password: 'ExVendedor123',
+      });
       await admin.put(`/employees/${inactiveSeller.body.id}`, { active: false });
 
       const response = await admin.post('/sales', {
         employeeId: inactiveSeller.body.id,
         items: [{ productId: otherProduct.id, quantity: 1 }],
       });
-
       expect(response.status).toBe(422);
+
+      const login = await app.api.post('/auth/login', { email: 'ex@autoparts.test', password: 'ExVendedor123' });
+      expect(login.status).toBe(403);
+    });
+
+    it('o e-mail de um vendedor com login não muda pelo cadastro de funcionário (422)', async () => {
+      const response = await admin.put(`/employees/${seller.id}`, { email: 'outro@autoparts.test' });
+      expect(response.status).toBe(422);
+    });
+  });
+
+  describe('funcionário antigo, sem login', () => {
+    it('admin libera o acesso e o funcionário passa a vender pelo próprio login', async () => {
+      const legacy = await admin.post<EmployeeDto>('/employees', {
+        name: 'Antigo Sem Login',
+        email: 'antigo@autoparts.test',
+        commissionRate: 7,
+      });
+      expect(legacy.body.hasLogin).toBe(false);
+
+      const granted = await admin.post<EmployeeDto>(`/employees/${legacy.body.id}/login`, { password: 'Antigo1234' });
+      expect(granted.status).toBe(201);
+      expect(granted.body.hasLogin).toBe(true);
+
+      const again = await admin.post(`/employees/${legacy.body.id}/login`, { password: 'Antigo1234' });
+      expect(again.status).toBe(422);
+
+      const legacyLogin = await app.api.login('antigo@autoparts.test', 'Antigo1234');
+      const sold = await legacyLogin.post<SaleDetailsDto>('/sales', {
+        items: [{ productId: otherProduct.id, quantity: 1 }],
+      });
+      expect(sold.body).toMatchObject({ employeeId: legacy.body.id, commissionRate: 7 });
     });
   });
 

@@ -21,8 +21,11 @@
         </div>
 
         <div class="field">
-          <label for="email">E-mail (opcional)</label>
+          <label for="email">{{ model().createLogin || hasLogin() ? 'E-mail (login do vendedor)' : 'E-mail (opcional)' }}</label>
           <input id="email" type="email" [formField]="employeeForm.email" />
+          @if (hasLogin()) {
+            <span class="hint">É o login deste vendedor e não pode ser alterado aqui.</span>
+          }
           <app-field-errors [state]="employeeForm.email()" />
         </div>
 
@@ -41,10 +44,34 @@
         @if (!employeeForm.active().hidden()) {
           <label class="checkbox field-full">
             <input type="checkbox" [formField]="employeeForm.active" />
-            Funcionário ativo (pode ser selecionado em novas vendas)
+            Funcionário ativo (desativar também bloqueia o login dele)
           </label>
         }
       </div>
+
+      <fieldset class="access">
+        <legend>Acesso ao sistema</legend>
+        @if (hasLogin()) {
+          <p class="muted">
+            <span class="badge badge-success">Login ativo</span>
+            Este vendedor entra com o próprio e-mail e registra as vendas em seu nome.
+          </p>
+        } @else {
+          <label class="checkbox">
+            <input type="checkbox" [formField]="employeeForm.createLogin" />
+            {{ isEdit() ? 'Liberar login de vendedor' : 'Criar login de vendedor' }}
+            (ele mesmo registra as vendas e recebe a comissão)
+          </label>
+          @if (!employeeForm.password().hidden()) {
+            <div class="field password">
+              <label for="password">Senha inicial</label>
+              <input id="password" type="password" autocomplete="new-password" [formField]="employeeForm.password" />
+              <span class="hint">Mínimo de 8 caracteres, com letras e números. O vendedor pode trocá-la depois.</span>
+              <app-field-errors [state]="employeeForm.password()" />
+            </div>
+          }
+        }
+      </fieldset>
 
       @for (error of employeeForm().errors(); track error.kind) {
         <div class="alert alert-error" role="alert" style="margin-top: 1rem">{{ error.message }}</div>

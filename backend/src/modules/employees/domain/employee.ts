@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ValidationError } from '../../../shared/domain/errors.js';
+import { BusinessRuleError, ValidationError } from '../../../shared/domain/errors.js';
 
 export interface EmployeeProps {
   id: string;
@@ -10,6 +10,8 @@ export interface EmployeeProps {
   active: boolean;
   /** Data de admissão no formato YYYY-MM-DD. */
   hiredAt: string;
+  /** Login de vendedor (usuário SELLER) ligado a este funcionário; null = sem acesso ao sistema. */
+  userId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +21,7 @@ export interface CreateEmployeeProps {
   email?: string | null;
   commissionRate: number;
   hiredAt?: string;
+  userId?: string | null;
 }
 
 export type UpdateEmployeeProps = Partial<Pick<EmployeeProps, 'name' | 'email' | 'commissionRate' | 'active'>>;
@@ -56,6 +59,7 @@ export class Employee {
       commissionRate: assertCommissionRate(input.commissionRate),
       active: true,
       hiredAt: input.hiredAt ?? now.toISOString().slice(0, 10),
+      userId: input.userId ?? null,
       createdAt: now,
       updatedAt: now,
     });
@@ -71,12 +75,30 @@ export class Employee {
   get commissionRate() { return this.props.commissionRate; }
   get active() { return this.props.active; }
   get hiredAt() { return this.props.hiredAt; }
+  get userId() { return this.props.userId; }
+  get hasLogin(): boolean { return this.props.userId !== null; }
   get createdAt() { return this.props.createdAt; }
   get updatedAt() { return this.props.updatedAt; }
 
+  /** Liga o funcionário ao login de vendedor recém-criado. */
+  linkLogin(userId: string): void {
+    if (this.props.userId) {
+      throw new BusinessRuleError('Este funcionário já tem acesso ao sistema.');
+    }
+    this.props.userId = userId;
+    this.props.updatedAt = new Date();
+  }
+
   update(changes: UpdateEmployeeProps): void {
     if (changes.name !== undefined) this.props.name = normalizeName(changes.name);
-    if (changes.email !== undefined) this.props.email = normalizeEmail(changes.email);
+    if (changes.email !== undefined) {
+      const email = normalizeEmail(changes.email);
+      // Com login, o e-mail do funcionário É o login do vendedor: mudar só aqui os separaria.
+      if (this.hasLogin && email !== this.props.email) {
+        throw new BusinessRuleError('O e-mail é o login deste vendedor e não pode ser alterado aqui.');
+      }
+      this.props.email = email;
+    }
     if (changes.commissionRate !== undefined) this.props.commissionRate = assertCommissionRate(changes.commissionRate);
     if (changes.active !== undefined) this.props.active = changes.active;
     this.props.updatedAt = new Date();

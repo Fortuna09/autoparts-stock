@@ -26,6 +26,16 @@ export class EmployeesService {
     });
   }
 
+  /** Cadastro de funcionário do vendedor logado (nome e comissão na tela de venda). */
+  meResource(enabled: () => boolean) {
+    return httpResource<Employee>(() => (enabled() ? `${this.baseUrl}/me` : undefined));
+  }
+
+  /** Libera o login de vendedor para um funcionário que ainda não tem acesso. */
+  grantLogin(id: string, password: string): Promise<Employee> {
+    return firstValueFrom(this.http.post<Employee>(`${this.baseUrl}/${id}/login`, { password }));
+  }
+
   create(payload: CreateEmployeePayload): Promise<Employee> {
     return firstValueFrom(this.http.post<Employee>(this.baseUrl, payload));
   }

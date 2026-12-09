@@ -1,18 +1,29 @@
 import type { UnitOfWork } from '../../../../shared/application/ports/unit-of-work.js';
-import { BusinessRuleError } from '../../../../shared/domain/errors.js';
+import type { AuthenticatedUser } from '../../../../shared/domain/auth.js';
+import { BusinessRuleError, ForbiddenError, ValidationError } from '../../../../shared/domain/errors.js';
 import { assertValidSaleItems, Sale } from '../../domain/sale.js';
 import type { SaleRepository } from '../../domain/sale-repository.js';
-import type { CustomerGateway, InventoryGateway, SellerGateway, StockItemRequest } from '../ports/gateways.js';
+import type {
+  CustomerGateway,
+  InventoryGateway,
+  SellerGateway,
+  SellerInfo,
+  StockItemRequest,
+} from '../ports/gateways.js';
 import { toSaleDetailsDto, type SaleDetailsDto } from '../sale-dtos.js';
 
 export interface CreateSaleInput {
-  employeeId: string;
+  /**
+   * Vendedor da venda. O VENDEDOR logado não informa: a venda é sempre dele (vem do login).
+   * O ADMIN informa, ao lançar uma venda em nome de um vendedor.
+   */
+  employeeId?: string | null;
   /** Conta do cliente (ex.: criada pelo vendedor no balcão). */
   customerId?: string | null;
   /** Nome livre, para cliente sem conta. Ignorado quando `customerId` é informado. */
   customerName?: string | null;
   items: StockItemRequest[];
-  userId: string;
+  actor: Pick<AuthenticatedUser, 'id' | 'role'>;
 }
 
 /** Venda de balcão, registrada pela equipe da loja. */
@@ -31,10 +42,7 @@ export class CreateSaleUseCase {
 
     // Tudo ou nada: se faltar estoque de UM item, nenhuma baixa e nenhuma venda são gravadas.
     return this.uow.run(async () => {
-      const seller = await this.sellers.findActiveSeller(input.employeeId);
-      if (!seller) {
-        throw new BusinessRuleError('Vendedor não encontrado ou inativo.');
-      }
+      const seller = await this.resolveSeller(input);
 
       const customer = input.customerId ? await this.customers.findActiveCustomer(input.customerId) : null;
       if (input.customerId && !customer) {
@@ -44,14 +52,14 @@ export class CreateSaleUseCase {
       const saleId = Sale.nextId();
       const reserved = await this.inventory.withdraw(input.items, {
         referenceId: saleId,
-        userId: input.userId,
+        userId: input.actor.id,
         reason: `Venda ${saleId.slice(0, 8)}`,
       });
 
       const sale = Sale.create({
         id: saleId,
         seller,
-        createdBy: input.userId,
+        createdBy: input.actor.id,
         customer,
         customerName: input.customerName ?? null,
         items: reserved,
@@ -60,5 +68,28 @@ export class CreateSaleUseCase {
 
       return toSaleDetailsDto(sale);
     });
+  }
+
+  private async resolveSeller({ actor, employeeId }: CreateSaleInput): Promise<SellerInfo> {
+    if (actor.role === 'SELLER') {
+      const own = await this.sellers.findActiveSellerByUserId(actor.id);
+      if (!own) {
+        throw new BusinessRuleError('Seu login não está ligado a um funcionário ativo. Procure um administrador.');
+      }
+      // Vendedor não lança venda (nem comissão) em nome de outro vendedor.
+      if (employeeId && employeeId !== own.id) {
+        throw new ForbiddenError('Vendedores só registram vendas em seu próprio nome.');
+      }
+      return own;
+    }
+
+    if (!employeeId) {
+      throw new ValidationError('Selecione o vendedor responsável pela venda.');
+    }
+    const seller = await this.sellers.findActiveSeller(employeeId);
+    if (!seller) {
+      throw new BusinessRuleError('Vendedor não encontrado ou inativo.');
+    }
+    return seller;
   }
 }
