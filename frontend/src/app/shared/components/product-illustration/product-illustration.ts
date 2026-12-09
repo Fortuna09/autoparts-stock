@@ -25,8 +25,11 @@ const KIND_BY_CATEGORY: Record<string, Kind> = {
   visual: 'visual',
 };
 
-/** Cor fixa por categoria: cada categoria tem sempre o mesmo tom. */
-const TONES = ['#ea580c', '#0f766e', '#4338ca', '#b45309', '#be123c', '#0369a1', '#4d7c0f', '#7c3aed'];
+/**
+ * Tom fixo por categoria (cada categoria tem sempre o mesmo). Grafites levemente tingidos:
+ * a ilustração é só o "sem foto" e não deve brigar com as fotos reais nem com a marca.
+ */
+const TONES = ['#2c2c30', '#34302a', '#332a2b', '#2a2f31', '#2f2f2a', '#30292f', '#2b302b', '#36332e'];
 
 export function categoryTone(category: string): string {
   let hash = 0;
