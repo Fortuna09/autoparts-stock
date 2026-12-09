@@ -18,11 +18,11 @@ export class StoreTheme {
   readonly mode = this.modeState.asReadonly();
 
   /**
-   * Alterna o tema. Com a View Transitions API, o tema novo se revela num círculo que nasce no
-   * botão (`origin`); sem ela, ou com "reduzir movimento", troca direto.
+   * Escolhe o tema. Com a View Transitions API, o tema novo se revela num círculo que nasce no
+   * botão clicado (`origin`); sem ela, ou com "reduzir movimento", troca direto.
    */
-  toggle(origin?: HTMLElement): void {
-    const next: StoreThemeMode = this.modeState() === 'dark' ? 'light' : 'dark';
+  set(next: StoreThemeMode, origin?: HTMLElement): void {
+    if (next === this.modeState()) return;
     const apply = () => {
       this.modeState.set(next);
       save(next);

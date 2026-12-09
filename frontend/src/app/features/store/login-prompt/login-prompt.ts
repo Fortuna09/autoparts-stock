@@ -1,11 +1,12 @@
-import { Component, computed, effect, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { CatalogProduct } from '../store.models';
+import { LoginPromptState } from './login-prompt.state';
 
 /**
- * Popup para o VISITANTE que tentou comprar: leva ao login ou ao cadastro e, ao voltar, a loja
- * já põe no carrinho o produto escolhido (via `?comprar=<id>` no returnUrl).
+ * Popup para o VISITANTE que tentou comprar ou abrir o carrinho: leva ao login ou ao cadastro
+ * e, na volta, segue de onde parou (o produto vai para o carrinho ou o carrinho abre).
  * Usa o <dialog> nativo: foco preso no popup, Esc fecha e o fundo fica inerte.
+ * Fica uma vez só no StoreShell; quem quer abrir usa o LoginPromptState.
  */
 @Component({
   selector: 'app-login-prompt',
@@ -14,23 +15,15 @@ import type { CatalogProduct } from '../store.models';
   styleUrl: './login-prompt.css',
 })
 export class LoginPrompt {
-  /** Produto que o visitante quis comprar; null = popup fechado. */
-  readonly product = input<CatalogProduct | null>(null);
-  readonly closed = output<void>();
-
+  protected readonly state = inject(LoginPromptState);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-
-  /** Volta para a vitrine já com o pedido de adicionar este produto. */
-  protected readonly returnUrl = computed(() => {
-    const product = this.product();
-    return product ? `/store?comprar=${product.id}` : '/store';
-  });
 
   constructor() {
     effect(() => {
       const element = this.dialog().nativeElement;
-      if (this.product() && !element.open) element.showModal();
-      if (!this.product() && element.open) element.close();
+      const request = this.state.request();
+      if (request && !element.open) element.showModal();
+      if (!request && element.open) element.close();
     });
   }
 
