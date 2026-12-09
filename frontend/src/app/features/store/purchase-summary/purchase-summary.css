@@ -30,12 +30,13 @@
 /* O total gasto ganha destaque com as cores da marca. */
 .stat.highlight {
   border-color: transparent;
-  color: #fff;
-  background: linear-gradient(135deg, var(--color-primary), #9a3412);
+  color: var(--color-on-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
 }
 
 .stat.highlight span {
-  color: #ffedd5;
+  color: inherit;
+  opacity: 0.75;
 }
 
 @media (max-width: 760px) {
