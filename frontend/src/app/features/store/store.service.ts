@@ -31,6 +31,11 @@ export class StoreService {
     return httpResource<string[]>(() => `${this.productsUrl}/categories`, { defaultValue: [] });
   }
 
+  /** Um produto da vitrine (ex.: o que o visitante quis comprar antes de entrar). */
+  getProduct(id: string): Promise<CatalogProduct> {
+    return firstValueFrom(this.http.get<CatalogProduct>(`${this.productsUrl}/${id}`));
+  }
+
   // ---------- Pedidos ----------
 
   ordersResource(query: () => PageQuery) {

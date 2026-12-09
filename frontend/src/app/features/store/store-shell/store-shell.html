@@ -1,11 +1,40 @@
-<div class="store">
+<div class="store store-theme" [attr.data-theme]="theme.mode()">
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" routerLink="/store" aria-label="AutoParts — página inicial da loja">
         <span class="brand-mark">AP</span>
         <span>AutoParts <small>Loja</small></span>
       </a>
-      <app-account-menu />
+
+      <div class="tools">
+        <button
+          #themeButton
+          class="theme-toggle"
+          type="button"
+          [attr.aria-label]="theme.mode() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+          [attr.aria-pressed]="theme.mode() === 'dark'"
+          (click)="theme.toggle(themeButton)"
+        >
+          <!-- Sol e lua no mesmo botão: um gira para fora enquanto o outro entra. -->
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5 1 3h-2l1-3Zm0 20-1-3h2l-1 3ZM2 12l3-1v2l-3-1Zm20 0-3 1v-2l3 1ZM4.9 4.9l2.8 1.4-1.4 1.4-1.4-2.8Zm14.2 14.2-2.8-1.4 1.4-1.4 1.4 2.8ZM4.9 19.1l1.4-2.8 1.4 1.4-2.8 1.4ZM19.1 4.9l-1.4 2.8-1.4-1.4 2.8-1.4Z"
+            />
+          </svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5Z" />
+          </svg>
+        </button>
+
+        @if (auth.isAuthenticated()) {
+          <app-account-menu />
+        } @else {
+          <a class="btn btn-sm ghost" routerLink="/login" [queryParams]="{ returnUrl: '/store' }">Entrar</a>
+          <a class="btn btn-sm btn-primary" routerLink="/register" [queryParams]="{ returnUrl: '/store' }">
+            Criar conta
+          </a>
+        }
+      </div>
     </div>
   </header>
 

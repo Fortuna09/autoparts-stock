@@ -44,6 +44,9 @@
       {{ registerForm().submitting() ? 'Criando conta...' : 'Criar conta' }}
     </button>
 
-    <p class="switch">Já tem conta? <a routerLink="/login">Entrar</a></p>
+    <p class="switch">
+      Já tem conta? <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Entrar</a>
+    </p>
+    <a class="back" routerLink="/store">← Ver a loja sem entrar</a>
   </form>
 </div>

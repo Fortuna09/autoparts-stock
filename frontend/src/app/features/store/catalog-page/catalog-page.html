@@ -51,8 +51,15 @@
     <p class="empty-state">Nenhum produto encontrado para esta busca.</p>
   } @else {
     <div class="grid-products">
-      @for (product of result.items; track product.id) {
-        <app-product-card [product]="product" [inCart]="cart.quantityOf(product.id)" (addToCart)="add($event)" />
+      @for (product of result.items; track product.id; let i = $index) {
+        <!-- rise-in + --i: os cards entram em cascata (ver .store-theme .rise-in no styles.css). -->
+        <app-product-card
+          class="rise-in"
+          [style.--i]="i"
+          [product]="product"
+          [inCart]="cart.quantityOf(product.id)"
+          (addToCart)="add($event)"
+        />
       }
     </div>
     <app-pagination
@@ -65,3 +72,5 @@
 } @else {
   <p class="empty-state">Carregando produtos...</p>
 }
+
+<app-login-prompt [product]="loginPrompt()" (closed)="loginPrompt.set(null)" />

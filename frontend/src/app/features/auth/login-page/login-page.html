@@ -33,6 +33,9 @@
       {{ loginForm().submitting() ? 'Entrando...' : 'Entrar' }}
     </button>
 
-    <p class="switch">Ainda não tem conta? <a routerLink="/register">Cadastre-se</a></p>
+    <p class="switch">
+      Ainda não tem conta? <a routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Cadastre-se</a>
+    </p>
+    <a class="back" routerLink="/store">← Ver a loja sem entrar</a>
   </form>
 </div>

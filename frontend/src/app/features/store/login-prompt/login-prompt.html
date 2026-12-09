@@ -1,0 +1,27 @@
+<dialog #dialog aria-labelledby="login-prompt-title" (close)="closed.emit()" (click)="onBackdropClick($event)">
+  <div class="panel">
+    <button class="close" type="button" aria-label="Fechar" (click)="dialog.close()">×</button>
+
+    <span class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2ZM1 2v2h2l3.6 7.6-1.35 2.4c-.16.3-.25.6-.25 1 0 1.1.9 2 2 2h12v-2H7.4a.25.25 0 0 1-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1Zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z"
+        />
+      </svg>
+    </span>
+
+    <h2 id="login-prompt-title">Falta pouco para comprar</h2>
+    @if (product(); as item) {
+      <p>
+        Entre na sua conta para levar <strong>{{ item.name }}</strong>. Ele já vai estar no carrinho
+        quando você voltar.
+      </p>
+    }
+
+    <div class="actions">
+      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Entrar</a>
+      <a class="btn" routerLink="/register" [queryParams]="{ returnUrl: returnUrl() }">Criar conta grátis</a>
+    </div>
+    <button class="later" type="button" (click)="dialog.close()">Continuar olhando a loja</button>
+  </div>
+</dialog>

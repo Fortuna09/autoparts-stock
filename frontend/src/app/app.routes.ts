@@ -1,12 +1,12 @@
 import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
-import { adminGuard, authGuard, customerGuard, guestGuard, sellerMatch } from '@core/auth/auth.guards';
+import { adminGuard, authGuard, guestGuard, sellerMatch, storefrontGuard } from '@core/auth/auth.guards';
 import { AuthService } from '@core/auth/auth.service';
 import { Shell } from '@core/layout/shell/shell';
 
 /**
  * Três áreas com layouts diferentes, cada uma carregada sob demanda (lazy loading):
- * - /store: loja online do CLIENTE (StoreShell, cabeçalho com o ícone da conta);
+ * - /store: loja online (StoreShell) — vitrine PÚBLICA; comprar, pedidos e perfil pedem login de cliente;
  * - balcão do VENDEDOR (SellerShell, topo enxuto com Nova venda, Produtos e o ícone do perfil);
  * - gestão do ADMIN (Shell, menu lateral).
  * Vendedor e admin usam as mesmas URLs (/sales/new, /products...): o `canMatch` escolhe o
@@ -33,7 +33,7 @@ export const routes: Routes = [
   },
   {
     path: 'store',
-    canActivate: [authGuard, customerGuard],
+    canActivate: [storefrontGuard],
     loadChildren: () => import('@features/store/store.routes').then((m) => m.STORE_ROUTES),
   },
   {
