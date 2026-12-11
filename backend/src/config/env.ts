@@ -16,6 +16,8 @@ const envSchema = z.object({
 
   CORS_ORIGIN: z.string().default('http://localhost:4200'),
   ALLOW_PUBLIC_SIGNUP: z.stringbool().default(true),
+  // Quantos proxies reversos ficam à frente da API (0 em dev; 2 com Netlify -> Render).
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;

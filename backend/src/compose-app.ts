@@ -18,6 +18,8 @@ export interface AppConfig {
   jwtExpiresInMinutes: number;
   allowPublicSignup: boolean;
   secureCookies: boolean;
+  /** Quantos proxies reversos confiar para descobrir o IP do cliente (0 = nenhum). */
+  trustProxyHops?: number;
 }
 
 /**
@@ -58,6 +60,7 @@ export function composeApp(db: Database, config: AppConfig) {
 
   return createApp({
     corsOrigin: config.corsOrigin,
+    trustProxyHops: config.trustProxyHops,
     modules: [...identity.http, ...inventory.http, ...employees.http, ...sales, ...reports],
   });
 }

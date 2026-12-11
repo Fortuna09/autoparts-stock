@@ -1,0 +1,46 @@
+# Blueprint do Render: no painel, "New > Blueprint" e aponte para este repositório.
+# Banco: PostgreSQL do Supabase (DATABASE_URL = connection string do "Session pooler").
+services:
+  - type: web
+    name: autoparts-stock-api
+    runtime: node
+    plan: free
+    region: virginia # mesma costa do Supabase (us-east-1)
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    # Aplica as migrations pendentes a cada deploy; com SEED_ON_START=true roda o seed
+    # (idempotente: só cria o que falta) antes de subir a API.
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: APP_TIMEZONE
+        value: America/Sao_Paulo
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: JWT_EXPIRES_IN_MINUTES
+        value: "480"
+      # Netlify (proxy) -> Render (proxy) -> API
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: ALLOW_PUBLIC_SIGNUP
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # Preenchidos no painel (não ficam no repositório):
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SEED_ON_START
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_SELLER_PASSWORD
+        sync: false
+      - key: SEED_CUSTOMER_PASSWORD
+        sync: false

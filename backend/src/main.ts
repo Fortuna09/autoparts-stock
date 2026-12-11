@@ -20,6 +20,7 @@ async function bootstrap() {
     jwtExpiresInMinutes: env.JWT_EXPIRES_IN_MINUTES,
     allowPublicSignup: env.ALLOW_PUBLIC_SIGNUP,
     secureCookies: env.NODE_ENV === 'production',
+    trustProxyHops: env.TRUST_PROXY_HOPS,
   });
 
   const server = app.listen(env.PORT, () => {

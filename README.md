@@ -297,6 +297,27 @@ src/app/
 
 ---
 
+## Deploy (Netlify + Render + Supabase)
+
+| Peça     | Onde      | Configuração                                                        |
+| -------- | --------- | ------------------------------------------------------------------- |
+| Banco    | Supabase  | PostgreSQL gerenciado (o Docker fica só para desenvolvimento local) |
+| API      | Render    | `render.yaml` (Blueprint), plano free                               |
+| Frontend | Netlify   | `netlify.toml`: build do Angular + proxy `/api/*` → Render          |
+
+- **Mesma origem:** o navegador só fala com o Netlify; o Netlify repassa `/api/*` ao Render. Por
+  isso o cookie `SameSite=Strict` funciona sem mudar a segurança da sessão.
+- **`DATABASE_URL`:** use a connection string do **Session pooler** do Supabase (IPv4, porta 5432)
+  terminada em `?sslmode=require&uselibpqcompat=true` (TLS obrigatório).
+- **Migrations** rodam a cada deploy (`npm run start:render`). Com `SEED_ON_START=true` o seed
+  (idempotente) também roda; defina `SEED_*_PASSWORD` fortes no painel do Render.
+- **Data API do Supabase fechada:** as tabelas do schema `public` têm RLS ligado e nenhum
+  privilégio para `anon`/`authenticated` (inclusive por *default privileges* nas futuras), então a
+  única porta de entrada é a API Express.
+- **Plano free do Render:** a API dorme após ~15 min sem uso; a primeira requisição leva ~1 min.
+
+---
+
 ## Endpoints
 
 | Método | Rota                                   | Acesso   |
