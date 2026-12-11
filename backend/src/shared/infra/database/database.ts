@@ -49,7 +49,13 @@ export class PgDatabase implements Database {
     this.pool = new pg.Pool({
       connectionString,
       max: maxConnections,
-      options: `-c TimeZone=${timezone}`,
+    });
+    // Fuso definido por SET em cada conexão nova (e não pelo parâmetro de inicialização `options`),
+    // porque poolers como o Supavisor do Supabase não repassam `options`. O `timezone` já chega
+    // validado como nome IANA pelo env.ts; o escape de aspas é só uma defesa extra.
+    const setTimezone = `SET TIME ZONE '${timezone.replaceAll("'", "''")}'`;
+    this.pool.on('connect', (client) => {
+      client.query(setTimezone).catch((error: unknown) => console.error('[pg-pool] falha ao definir o fuso', error));
     });
     this.pool.on('error', (error) => console.error('[pg-pool] erro em conexão ociosa', error));
   }

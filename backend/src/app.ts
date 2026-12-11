@@ -12,11 +12,17 @@ export interface HttpModule {
 
 export interface AppOptions {
   corsOrigin: string;
+  /** Proxies reversos à frente da API (ex.: Netlify + Render = 2). Usado pelo rate limit. */
+  trustProxyHops?: number;
   modules: HttpModule[];
 }
 
-export function createApp({ corsOrigin, modules }: AppOptions) {
+export function createApp({ corsOrigin, trustProxyHops = 0, modules }: AppOptions) {
   const app = express();
+  if (trustProxyHops > 0) {
+    // Atrás de proxies, o IP real do cliente vem do X-Forwarded-For (o rate limit do login depende disso).
+    app.set('trust proxy', trustProxyHops);
+  }
 
   app.use(helmet());
   app.use(
