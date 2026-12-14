@@ -50,6 +50,18 @@ describe('modelos de carro e compatibilidade', () => {
     expect(response.body.genericCount).toEqual(expect.any(Number));
   });
 
+  it('o total conta cada peça uma vez, mesmo a que serve em vários modelos', async () => {
+    // SKU fora do padrão "FIT-" para não aparecer nas buscas dos outros testes.
+    await admin.post('/products', product('MULTI-VW-TOTAL', ['gol', 'fox', 'polo']));
+
+    const vehicles = (await app.api.get<VehicleListDto>('/store/vehicles')).body;
+    const catalogTotal = (await app.api.get<Page<CatalogProductDto>>('/store/products?pageSize=1')).body.total;
+
+    expect(vehicles.totalCount).toBe(catalogTotal);
+    const summed = vehicles.genericCount + vehicles.models.reduce((sum, model) => sum + model.productCount, 0);
+    expect(summed).toBeGreaterThan(vehicles.totalCount);
+  });
+
   it('cadastra a compatibilidade normalizada (minúsculas, sem repetição, em ordem)', async () => {
     const response = await admin.post<ProductDto>('/products', product('FIT-GOL-FOX', ['GOL', 'fox', 'gol']));
 

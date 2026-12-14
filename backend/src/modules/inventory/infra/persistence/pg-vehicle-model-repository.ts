@@ -12,8 +12,12 @@ interface VehicleRow {
 export class PgVehicleModelRepository implements VehicleModelRepository {
   constructor(private readonly db: Database) {}
 
-  async listWithProductCounts(): Promise<{ models: VehicleModelWithCount[]; genericCount: number }> {
-    const [rows, generic] = await Promise.all([
+  async listWithProductCounts(): Promise<{
+    models: VehicleModelWithCount[];
+    genericCount: number;
+    totalCount: number;
+  }> {
+    const [rows, generic, total] = await Promise.all([
       this.db.query<VehicleRow>(
         `SELECT v.slug, v.make, v.name, v.generation,
                 (SELECT COUNT(*) FROM product_fitments f
@@ -26,6 +30,7 @@ export class PgVehicleModelRepository implements VehicleModelRepository {
         `SELECT COUNT(*)::int AS total FROM products p
           WHERE p.active AND NOT EXISTS (SELECT 1 FROM product_fitments f WHERE f.product_id = p.id)`,
       ),
+      this.db.queryOne<{ total: number }>('SELECT COUNT(*)::int AS total FROM products WHERE active'),
     ]);
 
     return {
@@ -37,6 +42,7 @@ export class PgVehicleModelRepository implements VehicleModelRepository {
         productCount: Number(row.product_count),
       })),
       genericCount: Number(generic?.total ?? 0),
+      totalCount: Number(total?.total ?? 0),
     };
   }
 }

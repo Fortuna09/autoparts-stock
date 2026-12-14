@@ -16,6 +16,9 @@ export interface VehicleModelWithCount extends VehicleModel {
 export const GENERIC_VEHICLE = 'generic';
 
 export interface VehicleModelRepository {
-  /** Modelos na ordem de exibição, com quantas peças ativas cada um tem, e quantas são genéricas. */
-  listWithProductCounts(): Promise<{ models: VehicleModelWithCount[]; genericCount: number }>;
+  /**
+   * Modelos na ordem de exibição, com quantas peças ativas cada um tem, quantas são genéricas e
+   * o total de peças ativas (uma peça que serve em vários modelos conta UMA vez no total).
+   */
+  listWithProductCounts(): Promise<{ models: VehicleModelWithCount[]; genericCount: number; totalCount: number }>;
 }

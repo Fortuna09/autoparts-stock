@@ -13,6 +13,8 @@ export interface VehicleListDto {
   models: VehicleModelDto[];
   /** Peças ativas genéricas (sem modelo específico: servem em qualquer carro). */
   genericCount: number;
+  /** Todas as peças ativas (a que serve em vários modelos conta uma vez). */
+  totalCount: number;
 }
 
 /** "Escolha seu carro": modelos do catálogo com a contagem de peças de cada um. */
