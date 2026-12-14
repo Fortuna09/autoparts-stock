@@ -31,6 +31,11 @@ export class CatalogPage {
   protected readonly cart = inject(CartService);
   private readonly profile = inject(CustomerProfileState);
 
+  /** Número de corrida do card: a posição dele no grid inteiro (01, 02... continua na página 2). */
+  protected raceNumber(index: number): number {
+    return (this.page() - 1) * PAGE_SIZE + index + 1;
+  }
+
   /** `?comprar=<id>`: produto que o visitante escolheu antes de entrar (volta do login). */
   readonly comprar = input<string>();
 

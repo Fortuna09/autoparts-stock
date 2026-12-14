@@ -1,27 +1,36 @@
 <section class="hero">
-  <div class="copy">
-    <span class="eyebrow">
-      {{ firstName() ? 'Olá, ' + firstName() + '!' : 'Bem-vindo à AutoParts' }} · Peças e acessórios automotivos
-    </span>
-    <h1>Deixe seu carro com <em>a sua cara</em>.</h1>
-    <p>Rodas, suspensão, iluminação e performance com preço de balcão — e estoque conferido na hora da compra.</p>
+  <div class="poster">
+    <p class="kicker">
+      <span class="tag">{{ firstName() ? 'Olá, ' + firstName() : 'Loja aberta' }}</span>
+      Peças e acessórios automotivos
+    </p>
+
+    <!-- Cada linha entra com um corte da esquerda para a direita (uma vez só). -->
+    <h1 class="headline">
+      <span class="line" style="--d: 0">Peças pra</span>
+      <span class="line" style="--d: 1"><span class="sticker">andar</span></span>
+      <span class="line outline" style="--d: 2">na frente.</span>
+    </h1>
 
     <div class="search-slot">
       <ng-content />
     </div>
-
-    <ul class="perks">
-      <li><span aria-hidden="true">✓</span> Retirada na loja</li>
-      <li><span aria-hidden="true">✓</span> Estoque garantido no pedido</li>
-      <li><span aria-hidden="true">✓</span> Histórico em "Meus pedidos"</li>
-    </ul>
   </div>
 
-  <div class="art" aria-hidden="true">
-    @for (tile of tiles(); track tile.key; let i = $index) {
-      <div [class]="'tile tile-' + i">
-        <app-product-image [src]="tile.src" [category]="tile.category" [name]="tile.name" />
+  @if (spotlight(); as item) {
+    <figure class="spotlight">
+      <div class="shot">
+        <app-product-image [src]="spotlightImage()" [category]="item.category" [name]="item.name" />
       </div>
-    }
-  </div>
+      <span class="roundel" aria-hidden="true">01</span>
+      <figcaption class="plate pit-wall">
+        <span class="label">Em destaque · {{ item.category }}</span>
+        <strong>{{ item.name }}</strong>
+        <span class="price">{{ item.priceCents | cents }}</span>
+        @if (item.available) {
+          <button class="btn btn-primary btn-sm" type="button" (click)="pick.emit(item)">Quero essa</button>
+        }
+      </figcaption>
+    </figure>
+  }
 </section>

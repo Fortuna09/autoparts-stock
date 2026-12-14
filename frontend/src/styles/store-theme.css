@@ -1,132 +1,220 @@
 /* ==========================================================================
-   Loja online — tema próprio em preto, amarelo e vermelho, claro e escuro.
-   O StoreShell põe `.store-theme` e `data-theme="light|dark"` na raiz da loja; os tokens
-   abaixo substituem os de `tokens.css` só dali para dentro (inclusive no popup <dialog>).
-   Paleta sóbria: amarelo dourado e vermelho escuro como ACENTO, nunca como fundo de página.
+   Loja online — "cartaz de pit lane".
+   Linguagem de automobilismo: tipografia condensada em itálico, números de corrida, cortes
+   diagonais, faixas de pintura (livery) e quadriculado só em detalhes. Zero gradiente decorativo,
+   zero sombra flutuante, zero canto arredondado.
+   O StoreShell põe `.store-theme` + `data-theme="light|dark"` na raiz da loja; os tokens abaixo
+   substituem os de `tokens.css` só dali para dentro (inclusive no popup <dialog>).
    ========================================================================== */
 
-/* ---------- Tokens comuns aos dois modos ---------- */
+/* ---------- Comum aos dois modos ---------- */
 .store-theme {
-  --color-yellow: #e5b100;
-  --radius: 4px;
-  --radius-sm: 3px;
+  --font: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Cores de pintura: amarelo de corrida, vermelho de sinalização e asfalto. */
+  --color-yellow: #f5c400;
+  --color-red: #d7261e;
+  --color-asphalt: #111111;
+  --color-chalk: #f2f0ea;
+  --livery: linear-gradient(90deg, var(--color-yellow) 0 62%, var(--color-red) 62% 84%, var(--color-chalk) 84% 100%);
+
+  --radius: 0;
+  --radius-sm: 0;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
+  font-family: var(--font);
   color: var(--color-text);
   background: var(--color-bg);
 }
 
-/* ---------- Modo claro: cinza "concreto", não branco ---------- */
+/* ---------- Modo claro: papel de cartaz ---------- */
 .store-theme[data-theme='light'] {
-  --color-bg: #e6e6e3;
-  --color-surface: #f4f4f2;
-  --color-surface-2: #dcdcd8;
-  --color-border: #cacac5;
-  --color-border-strong: #b1b1ab;
-  --color-text: #111112;
-  --color-muted: #54544f;
-  --color-input-bg: #fbfbfa;
+  --color-bg: #ecebe5;
+  --color-surface: #f8f7f3;
+  --color-surface-2: #e1dfd7;
+  --color-border: #cdcac0;
+  --color-border-strong: #141414;
+  --color-rule: #141414;
+  --color-text: #141414;
+  --color-muted: #5b5850;
+  --color-input-bg: #ffffff;
 
-  --color-primary: #e5b100;
-  --color-primary-hover: #cc9e00;
-  --color-primary-soft: rgb(229 177 0 / 0.2);
-  --color-on-primary: #111112;
-  --color-accent: #b3121b;
-  --color-link: #b3121b;
-  --color-success: #166534;
-  --color-success-soft: #d5ead9;
-  --color-danger: #b3121b;
-  --color-danger-soft: #f1d6d6;
-  --color-danger-border: #dfa3a3;
-  --color-warning: #7a5a00;
-  --color-warning-soft: #efe3bd;
+  --color-primary: var(--color-yellow);
+  --color-primary-hover: #141414;
+  --color-primary-soft: rgb(245 196 0 / 0.25);
+  --color-on-primary: #141414;
+  --color-accent: var(--color-red);
+  --color-link: #b11d16;
+  --color-success: #17663a;
+  --color-success-soft: #d6e8da;
+  --color-danger: #b11d16;
+  --color-danger-soft: #f2d7d3;
+  --color-danger-border: #b11d16;
+  --color-warning: #7a5b00;
+  --color-warning-soft: #f3e4ad;
 
-  --shadow: 0 1px 2px rgb(17 17 18 / 0.06);
-  --shadow-lift: 0 14px 30px rgb(17 17 18 / 0.18);
+  --shadow: none;
+  --shadow-lift: 6px 6px 0 #141414;
   color-scheme: light;
 }
 
-/* ---------- Modo escuro: grafite ---------- */
+/* ---------- Modo escuro: asfalto ---------- */
 .store-theme[data-theme='dark'] {
-  --color-bg: #0c0c0d;
-  --color-surface: #151517;
-  --color-surface-2: #1d1d20;
-  --color-border: #2b2b2f;
-  --color-border-strong: #3b3b40;
-  --color-text: #ececea;
-  --color-muted: #9a9a95;
-  --color-input-bg: #101012;
+  --color-bg: #0f0f0f;
+  --color-surface: #171717;
+  --color-surface-2: #222222;
+  --color-border: #2e2e2e;
+  --color-border-strong: #f2f0ea;
+  --color-rule: #f2f0ea;
+  --color-text: #f2f0ea;
+  --color-muted: #9d9a91;
+  --color-input-bg: #0b0b0b;
 
-  --color-primary: #e5b100;
-  --color-primary-hover: #f0c020;
-  --color-primary-soft: rgb(229 177 0 / 0.12);
-  --color-on-primary: #0c0c0d;
-  --color-accent: #d62633;
-  --color-link: #e5b100;
-  --color-success: #4ade80;
-  --color-success-soft: rgb(74 222 128 / 0.1);
-  --color-danger: #e5484d;
-  --color-danger-soft: rgb(229 72 77 / 0.12);
-  --color-danger-border: rgb(229 72 77 / 0.4);
-  --color-warning: #e5b100;
-  --color-warning-soft: rgb(229 177 0 / 0.12);
+  --color-primary: var(--color-yellow);
+  --color-primary-hover: #f2f0ea;
+  --color-primary-soft: rgb(245 196 0 / 0.14);
+  --color-on-primary: #111111;
+  --color-accent: #ef3b31;
+  --color-link: var(--color-yellow);
+  --color-success: #4fd17d;
+  --color-success-soft: rgb(79 209 125 / 0.12);
+  --color-danger: #ef3b31;
+  --color-danger-soft: rgb(239 59 49 / 0.14);
+  --color-danger-border: #ef3b31;
+  --color-warning: var(--color-yellow);
+  --color-warning-soft: rgb(245 196 0 / 0.12);
 
   --shadow: none;
-  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.6);
+  --shadow-lift: 6px 6px 0 var(--color-yellow);
   color-scheme: dark;
 }
 
-/* ---------- Botões da loja: firmes, com brilho discreto e leve afundar ao clicar ---------- */
+/* ---------- Tipografia: títulos como placa de pit ---------- */
+.store-theme h1,
+.store-theme h2,
+.store-theme h3 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+}
+
+.store-theme .page-header h1 {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+}
+
+.store-theme .page-header {
+  padding-bottom: 1rem;
+  border-bottom: 3px solid var(--color-rule);
+}
+
+.store-theme .card h2 {
+  font-size: 1.4rem;
+}
+
+.store-theme code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.store-theme .stat span,
+.store-theme th,
+.store-theme .field label,
+.store-theme .badge {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.store-theme .stat strong {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.9rem;
+}
+
+/* ---------- Cartões: chapa reta com fio, sem sombra flutuante ---------- */
+.store-theme .card,
+.store-theme .stat {
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+}
+
+/* ---------- Botões ---------- */
 .store-theme .btn {
-  position: relative;
-  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-color: var(--color-rule);
   transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s,
+    background-color 0.15s,
+    color 0.15s,
     transform 0.15s var(--ease-out);
 }
 
-.store-theme .btn:active:not(:disabled) {
-  transform: scale(0.97);
+.store-theme .btn-sm {
+  font-size: 0.9rem;
 }
 
+/* Primário em paralelogramo, como placa de patrocínio; no hover inverte (sem reflexo/brilho). */
 .store-theme .btn-primary {
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  --cut: 12px;
+  padding-inline: 1.5rem;
+  border: 0;
+  clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
 }
 
-.store-theme .btn-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
-  transform: translateX(-120%);
-  transition: transform 0.6s var(--ease-out);
-  pointer-events: none;
+.store-theme .btn-primary.btn-sm {
+  --cut: 9px;
+  padding-inline: 1.1rem;
 }
 
-.store-theme .btn-primary:hover::after {
-  transform: translateX(120%);
+.store-theme .btn-primary:hover:not(:disabled),
+.store-theme .btn-primary:focus-visible {
+  background: var(--color-primary-hover);
+  color: var(--color-yellow);
 }
 
-.store-theme .card {
-  transition:
-    background-color 0.3s,
-    border-color 0.3s;
+.store-theme .btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
-/* ---------- Entrada em cascata: o elemento define `--i` (índice) ---------- */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
+/* ---------- Detalhes de pista (utilitários) ---------- */
+/* Quadriculado de bandeira: use num elemento fino (faixa), nunca como fundo de bloco. */
+.store-theme .checker {
+  background: repeating-conic-gradient(var(--color-rule) 0 25%, transparent 0 50%) 0 0 / 10px 10px;
 }
 
-.store-theme .rise-in {
-  animation: rise-in 0.5s var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+/*
+ * Zona "muro do pit": sempre asfalto, nos dois modos (cabeçalho, rodapé, placas). Redefine os
+ * tokens só ali dentro, então o que estiver dentro (carrinho, menu da conta) fica escuro sozinho.
+ */
+.store-theme .pit-wall {
+  --color-bg: #0b0b0b;
+  --color-surface: #161616;
+  --color-surface-2: #232323;
+  --color-border: #303030;
+  --color-rule: #f2f0ea;
+  --color-text: #f2f0ea;
+  --color-muted: #9d9a91;
+  --color-primary-hover: #f2f0ea;
+  --color-danger: #ef3b31;
+  --shadow-lift: 6px 6px 0 var(--color-yellow);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Faixa de pintura amarelo / vermelho / giz. */
+.store-theme .livery {
+  height: 5px;
+  background: var(--livery);
 }
 
 /* ---------- Troca de tema: revelação circular a partir do botão (View Transitions API) ---------- */
@@ -156,6 +244,7 @@
   .store-theme *::after,
   ::view-transition-new(root) {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
