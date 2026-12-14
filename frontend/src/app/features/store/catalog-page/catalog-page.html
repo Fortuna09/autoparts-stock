@@ -14,6 +14,8 @@
   </div>
 </app-store-hero>
 
+<app-vehicle-picker [vehicles]="vehicles.value()" [selected]="vehicle()" (select)="selectVehicle($event)" />
+
 <div class="layout">
   <!-- Torre de cronometragem (como nas transmissões de F1): as categorias são as posições. -->
   <nav class="tower pit-wall" aria-label="Categorias">
@@ -49,7 +51,7 @@
 
   <section class="results" aria-live="polite">
     <div class="section-head">
-      <h2>{{ filters().category || 'Todas as peças' }}</h2>
+      <h2>{{ sectionTitle() }}</h2>
       <div class="checker strip" aria-hidden="true"></div>
     </div>
 
@@ -65,13 +67,19 @@
     } @else if (catalog.hasValue()) {
       @let result = catalog.value();
       @if (result.items.length === 0) {
-        <p class="empty-state">Nenhuma peça encontrada para esta busca.</p>
+        <div class="empty-state empty">
+          <p>Nenhuma peça encontrada com esses filtros.</p>
+          @if (vehicle()) {
+            <button class="btn btn-sm" type="button" (click)="selectVehicle('')">Ver todos os carros</button>
+          }
+        </div>
       } @else {
         <div class="grid-products">
           @for (product of result.items; track product.id; let i = $index) {
             <app-product-card
               [product]="product"
               [number]="raceNumber(i)"
+              [fits]="fitsOf(product)"
               [inCart]="cart.quantityOf(product.id)"
               (addToCart)="add($event)"
             />
