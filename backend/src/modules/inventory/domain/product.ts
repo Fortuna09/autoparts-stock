@@ -15,6 +15,11 @@ export interface ProductProps {
   active: boolean;
   /** Data da imagem atual (null = sem imagem); também é a "versão" usada na URL da imagem. */
   imageUpdatedAt: Date | null;
+  /**
+   * Modelos de carro em que a peça serve (slugs de vehicle_models, ex.: "gol").
+   * Lista vazia = peça GENÉRICA (universal, serve em qualquer carro).
+   */
+  vehicleSlugs: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,11 +34,28 @@ export interface CreateProductProps {
   costCents: number;
   minStock: number;
   initialStock?: number;
+  vehicleSlugs?: string[];
 }
 
 export type UpdateProductProps = Partial<
-  Pick<ProductProps, 'name' | 'description' | 'category' | 'brand' | 'priceCents' | 'costCents' | 'minStock' | 'active'>
+  Pick<
+    ProductProps,
+    'name' | 'description' | 'category' | 'brand' | 'priceCents' | 'costCents' | 'minStock' | 'active' | 'vehicleSlugs'
+  >
 >;
+
+const VEHICLE_SLUG_REGEX = /^[a-z0-9-]{2,40}$/;
+
+/** Minúsculas, sem repetição e em ordem; "generic" é reservado ao filtro de universais. */
+export function normalizeVehicleSlugs(slugs: readonly string[]): string[] {
+  const normalized = [...new Set(slugs.map((slug) => slug.trim().toLowerCase()))].sort();
+  for (const slug of normalized) {
+    if (!VEHICLE_SLUG_REGEX.test(slug) || slug === 'generic') {
+      throw new ValidationError(`Modelo de carro inválido: "${slug}".`);
+    }
+  }
+  return normalized;
+}
 
 const SKU_REGEX = /^[A-Z0-9][A-Z0-9-]{2,39}$/;
 
@@ -98,6 +120,7 @@ export class Product {
       minStock: assertNonNegativeInteger(input.minStock, 'Estoque mínimo'),
       active: true,
       imageUpdatedAt: null,
+      vehicleSlugs: normalizeVehicleSlugs(input.vehicleSlugs ?? []),
       createdAt: now,
       updatedAt: now,
     });
@@ -119,6 +142,9 @@ export class Product {
   get minStock() { return this.props.minStock; }
   get active() { return this.props.active; }
   get imageUpdatedAt() { return this.props.imageUpdatedAt; }
+  get vehicleSlugs(): readonly string[] { return this.props.vehicleSlugs; }
+  /** Sem modelo específico: serve em qualquer carro. */
+  get isGeneric(): boolean { return this.props.vehicleSlugs.length === 0; }
   get createdAt() { return this.props.createdAt; }
   get updatedAt() { return this.props.updatedAt; }
 
@@ -136,6 +162,7 @@ export class Product {
     if (changes.costCents !== undefined) this.props.costCents = assertNonNegativeInteger(changes.costCents, 'Custo');
     if (changes.minStock !== undefined) this.props.minStock = assertNonNegativeInteger(changes.minStock, 'Estoque mínimo');
     if (changes.active !== undefined) this.props.active = changes.active;
+    if (changes.vehicleSlugs !== undefined) this.props.vehicleSlugs = normalizeVehicleSlugs(changes.vehicleSlugs);
     this.touch();
   }
 
