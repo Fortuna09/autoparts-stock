@@ -24,6 +24,15 @@ export class StoreShell {
   protected readonly theme = inject(StoreTheme);
   protected readonly year = new Date().getFullYear();
 
+  /** O que a loja garante, correndo no ticker abaixo do cabeçalho. */
+  protected readonly tickerItems = [
+    'Retirada na loja',
+    'Preço de balcão',
+    'Estoque conferido no pedido',
+    'Histórico em Meus pedidos',
+    'Rodas · Suspensão · Freios · Escape',
+  ];
+
   constructor() {
     // Foto e nome do cliente para o ícone do cabeçalho (sem login, não faz nada).
     void inject(CustomerProfileState).ensureLoaded();

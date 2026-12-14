@@ -2,18 +2,19 @@
 <article class="product" [class.unavailable]="!item.available">
   <div class="cover">
     <app-product-image [src]="imageUrl()" [category]="item.category" [name]="item.name" />
-    <span class="category">{{ item.category }}</span>
+    @if (raceNumber(); as n) {
+      <span class="roundel" aria-hidden="true">{{ n }}</span>
+    }
     @if (!item.available) {
-      <span class="sold-out">Esgotado</span>
+      <!-- Fita zebrada atravessando a foto. -->
+      <div class="tape" aria-hidden="true"><span>Esgotado · Esgotado · Esgotado · Esgotado</span></div>
     }
   </div>
 
   <div class="body">
-    <span class="brand">{{ item.brand ?? 'AutoParts' }} · <code>{{ item.sku }}</code></span>
+    <span class="meta">{{ item.category }} <code>{{ item.sku }}</code></span>
     <h3>{{ item.name }}</h3>
-    @if (item.description) {
-      <p class="description">{{ item.description }}</p>
-    }
+    <span class="brand">{{ item.brand ?? 'AutoParts' }}</span>
   </div>
 
   <footer class="footer">
@@ -21,11 +22,15 @@
     @if (item.available) {
       <button class="btn btn-primary btn-sm" type="button" [disabled]="reachedLimit()" (click)="addToCart.emit(item)">
         @if (inCart() > 0) {
-          {{ reachedLimit() ? 'Limite no carrinho' : 'Adicionar mais (' + inCart() + ')' }}
+          {{ reachedLimit() ? 'Limite' : '+ Mais um (' + inCart() + ')' }}
         } @else {
-          Adicionar ao carrinho
+          + Carrinho
         }
       </button>
+    } @else {
+      <span class="out">Esgotado</span>
     }
   </footer>
+
+  <span class="livery-bar" aria-hidden="true"></span>
 </article>
