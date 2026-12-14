@@ -11,6 +11,7 @@ import type {
   StockMovementPayload,
   StockMovementResult,
   UpdateProductPayload,
+  VehicleList,
 } from './product.models';
 
 /**
@@ -37,6 +38,13 @@ export class ProductsService {
 
   categoriesResource() {
     return httpResource<string[]>(() => `${this.baseUrl}/categories`, { defaultValue: [] });
+  }
+
+  /** Modelos de carro do catálogo (compatibilidade no cadastro, filtro no balcão). */
+  vehiclesResource() {
+    return httpResource<VehicleList>(() => `${API_URL}/store/vehicles`, {
+      defaultValue: { models: [], genericCount: 0, totalCount: 0 },
+    });
   }
 
   movementsResource(id: () => string, query: () => PageQuery) {
