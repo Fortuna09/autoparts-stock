@@ -12,7 +12,9 @@ import { RegisterStockMovementUseCase } from './application/use-cases/register-s
 import { UpdateProductUseCase } from './application/use-cases/update-product.js';
 import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
 import { ProductImageUseCase } from './application/use-cases/product-image.js';
-import { createCatalogRouter } from './infra/http/catalog-routes.js';
+import { createCatalogRouter, createVehiclesRouter } from './infra/http/catalog-routes.js';
+import { ListVehicleModelsUseCase } from './application/use-cases/list-vehicle-models.js';
+import { PgVehicleModelRepository } from './infra/persistence/pg-vehicle-model-repository.js';
 import { createProductsRouter } from './infra/http/products-routes.js';
 import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
 import { PgStockMovementRepository } from './infra/persistence/pg-stock-movement-repository.js';
@@ -54,6 +56,10 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
     http: [
       { basePath: '/products', router },
       { basePath: '/store/products', router: catalogRouter },
+      {
+        basePath: '/store/vehicles',
+        router: createVehiclesRouter(new ListVehicleModelsUseCase(new PgVehicleModelRepository(db))),
+      },
     ],
     facade: new InventoryFacade(products, movements),
   };

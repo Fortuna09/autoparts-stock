@@ -17,6 +17,8 @@ export interface ProductDto {
   active: boolean;
   /** Versão da imagem (timestamp) ou null sem imagem: `/api/products/:id/image?v=<versão>`. */
   imageVersion: number | null;
+  /** Modelos de carro em que serve (slugs); vazio = genérico (qualquer carro). */
+  vehicleSlugs: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -40,6 +42,7 @@ export function toProductDto(product: Product, { includeCost }: ProductViewOptio
     lowStock: product.isLowStock,
     active: product.active,
     imageVersion: product.imageUpdatedAt?.getTime() ?? null,
+    vehicleSlugs: [...product.vehicleSlugs],
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
   };

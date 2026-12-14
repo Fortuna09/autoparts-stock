@@ -3,6 +3,10 @@ import { pageQuerySchema } from '../../../../shared/infra/http/schemas.js';
 
 const cents = z.number().int('Valor deve estar em centavos (inteiro).').min(0).max(100_000_000);
 const optionalText = (max: number) => z.string().trim().max(max).nullish();
+/** Modelos de carro em que a peça serve (slugs); lista vazia = peça genérica. */
+const vehicleSlugs = z.array(z.string().trim().toLowerCase().min(2).max(40)).max(30);
+/** Filtro por modelo de carro: slug ("gol") ou "generic" para as universais. */
+const vehicleFilter = z.string().trim().toLowerCase().max(40).optional();
 
 export const createProductSchema = z.object({
   sku: z.string().trim().min(3).max(40),
@@ -14,6 +18,7 @@ export const createProductSchema = z.object({
   costCents: cents,
   minStock: z.number().int().min(0),
   initialStock: z.number().int().min(0).default(0),
+  vehicleSlugs: vehicleSlugs.default([]),
 });
 
 export const updateProductSchema = z.object({
@@ -25,6 +30,7 @@ export const updateProductSchema = z.object({
   costCents: cents.optional(),
   minStock: z.number().int().min(0).optional(),
   active: z.boolean().optional(),
+  vehicleSlugs: vehicleSlugs.optional(),
 });
 
 export const stockMovementSchema = z.object({
@@ -38,4 +44,12 @@ export const listProductsQuerySchema = pageQuerySchema.extend({
   category: z.string().trim().max(80).optional(),
   lowStock: z.stringbool().optional(),
   includeInactive: z.stringbool().optional(),
+  vehicle: vehicleFilter,
+});
+
+/** Vitrine da loja online (pública). */
+export const catalogQuerySchema = pageQuerySchema.extend({
+  search: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(80).optional(),
+  vehicle: vehicleFilter,
 });

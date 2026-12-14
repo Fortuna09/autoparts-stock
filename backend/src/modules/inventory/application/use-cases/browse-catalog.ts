@@ -21,11 +21,15 @@ export interface CatalogProductDto {
   maxQuantity: number;
   /** Versão da imagem ou null: `/api/store/products/:id/image?v=<versão>`. */
   imageVersion: number | null;
+  /** Modelos de carro em que serve (slugs); vazio = genérico (qualquer carro). */
+  vehicleSlugs: string[];
 }
 
 export interface CatalogFilter extends PageQuery {
   search?: string;
   category?: string;
+  /** Slug do modelo ("gol") ou "generic" para as peças universais. */
+  vehicle?: string;
 }
 
 const MAX_PER_ORDER = 10;
@@ -42,6 +46,7 @@ function toCatalogDto(product: Product): CatalogProductDto {
     available: product.stockQuantity > 0,
     maxQuantity: Math.min(product.stockQuantity, MAX_PER_ORDER),
     imageVersion: product.imageUpdatedAt?.getTime() ?? null,
+    vehicleSlugs: [...product.vehicleSlugs],
   };
 }
 
