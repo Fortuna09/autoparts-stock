@@ -88,6 +88,23 @@
           <app-field-errors [state]="productForm.description()" />
         </div>
 
+        <fieldset class="field field-full vehicles">
+          <legend>Compatível com</legend>
+          <span class="hint">Nenhum marcado = peça genérica (serve em qualquer carro).</span>
+          <div class="vehicle-options">
+            @for (vehicle of vehicles.value().models; track vehicle.slug) {
+              <label class="checkbox">
+                <input
+                  type="checkbox"
+                  [checked]="fitsVehicle(vehicle.slug)"
+                  (change)="toggleVehicle(vehicle.slug, $any($event.target).checked)"
+                />
+                {{ vehicle.make }} {{ vehicle.name }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
         @if (!productForm.active().hidden()) {
           <label class="checkbox field-full">
             <input type="checkbox" [formField]="productForm.active" />
