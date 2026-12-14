@@ -15,6 +15,12 @@
     <span class="meta">{{ item.category }} <code>{{ item.sku }}</code></span>
     <h3>{{ item.name }}</h3>
     <span class="brand">{{ item.brand ?? 'AutoParts' }}</span>
+    <!-- Em quais carros serve: placa amarela para específica, contorno para universal. -->
+    @if (fits().length > 0) {
+      <span class="fits"><span class="fits-label">Serve em</span> {{ fits().join(' · ') }}</span>
+    } @else {
+      <span class="fits universal">Universal · qualquer carro</span>
+    }
   </div>
 
   <footer class="footer">

@@ -126,6 +126,38 @@ h3 {
   padding: 0.25rem 0.9rem 1rem;
 }
 
+/* ---------- Compatibilidade ---------- */
+.fits {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--color-yellow);
+  color: #111111;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fits-label {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.fits.universal {
+  border: 1px dashed var(--color-muted);
+  background: transparent;
+  color: var(--color-muted);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
 .price {
   font-family: var(--font-display);
   font-style: italic;

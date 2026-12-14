@@ -18,6 +18,8 @@ export class ProductCard {
   readonly product = input.required<CatalogProduct>();
   /** Posição no grid (vira o número de corrida: 1 -> "01"). */
   readonly number = input<number | null>(null);
+  /** Nomes dos carros em que a peça serve; vazio = genérica (qualquer carro). */
+  readonly fits = input<string[]>([]);
   /** Quantas unidades deste produto já estão no carrinho. */
   readonly inCart = input(0);
   readonly addToCart = output<CatalogProduct>();

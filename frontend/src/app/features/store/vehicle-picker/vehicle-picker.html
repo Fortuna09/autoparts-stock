@@ -1,0 +1,69 @@
+@let list = vehicles();
+@let current = selected();
+
+<section class="garage" aria-labelledby="garage-title">
+  <header class="garage-head">
+    <h2 id="garage-title">Escolha seu carro</h2>
+    <p>Filtre as peças pelo modelo. As genéricas servem em qualquer carro.</p>
+  </header>
+
+  <div class="slots" role="group" aria-label="Modelos de carro">
+    <button type="button" class="slot all" [class.active]="current === ''" [attr.aria-pressed]="current === ''" (click)="select.emit('')">
+      <span class="art" aria-hidden="true"></span>
+      <span class="info">
+        <span class="make">Catálogo</span>
+        <span class="name">Todos</span>
+        <span class="count">{{ totalCount() }} peças</span>
+      </span>
+    </button>
+
+    @for (model of list.models; track model.slug) {
+      <button
+        type="button"
+        class="slot"
+        [class.active]="current === model.slug"
+        [attr.aria-pressed]="current === model.slug"
+        [attr.title]="model.make + ' ' + model.name + (model.generation ? ' · ' + model.generation : '')"
+        (click)="choose(model.slug)"
+      >
+        <span class="art">
+          @if (missingPhotos().has(model.slug)) {
+            <span class="badge-make" aria-hidden="true">{{ model.make.slice(0, 2) }}</span>
+          } @else {
+            <img [src]="photoUrl(model.slug)" alt="" loading="lazy" (error)="onPhotoError(model.slug)" />
+          }
+        </span>
+        <span class="info">
+          <span class="make">{{ model.make }}</span>
+          <span class="name">{{ model.name }}</span>
+          @if (model.generation) {
+            <span class="gen">{{ model.generation }}</span>
+          }
+          <span class="count">{{ model.productCount }} {{ model.productCount === 1 ? 'peça' : 'peças' }}</span>
+        </span>
+      </button>
+    }
+
+    <button
+      type="button"
+      class="slot generic"
+      [class.active]="current === generic"
+      [attr.aria-pressed]="current === generic"
+      (click)="choose(generic)"
+    >
+      <span class="art" aria-hidden="true">
+        <!-- Chave de boca: serve em qualquer carro. -->
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M22.6 19 13.5 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1 0-1.4Z"
+          />
+        </svg>
+      </span>
+      <span class="info">
+        <span class="make">Qualquer carro</span>
+        <span class="name">Genéricos</span>
+        <span class="count">{{ list.genericCount }} peças</span>
+      </span>
+    </button>
+  </div>
+</section>
