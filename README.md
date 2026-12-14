@@ -101,9 +101,13 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
   total) e a **conta**, que reúne Meu perfil, Meus pedidos e Sair (ou Entrar/Criar conta, para o
   visitante) e o seletor de aparência claro/escuro. Em *Meu perfil* o cliente edita nome,
   telefone e foto, vê o resumo das compras, os pedidos recentes e troca a senha.
-- **Visual:** a loja tem identidade própria, sóbria, em grafite com amarelo dourado e vermelho
-  escuro como acento, modo claro e escuro (começa pelo do sistema e lembra a escolha), cantos
-  retos e transições; a gestão e o balcão são propositalmente neutros e sem enfeites. O CSS global
+- **Visual:** a loja fala a língua do automobilismo ("cartaz de pit lane"): tipografia Barlow
+  Condensed em itálico, cartaz com a manchete gigante e o produto em destaque com número de
+  corrida, categorias como torre de cronometragem (P1, P2…), cards com "roundel" numerado e fita
+  zebrada no esgotado, ticker com as garantias da loja e bandeira quadriculada no rodapé. Modo
+  claro (papel de cartaz) e escuro (asfalto), começando pelo do sistema e lembrando a escolha.
+  Sem gradientes decorativos, brilhos, sombras flutuantes nem cantos arredondados. A gestão e o
+  balcão são propositalmente neutros e sem enfeites. O CSS global
   fica em `frontend/src/styles/` (`tokens.css`, `base.css`, `components.css`, `store-theme.css`):
   todos usam os mesmos tokens e a loja só troca os valores dentro de `.store-theme`.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
