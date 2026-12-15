@@ -45,9 +45,20 @@ export class ProductListPage {
     pageSize: PAGE_SIZE,
   }));
   protected readonly categories = this.products.categoriesResource();
+  protected readonly vehicles = this.products.vehiclesResource();
+  private readonly vehicleNames = computed(
+    () => new Map(this.vehicles.value().models.map((model) => [model.slug, model.name])),
+  );
 
   protected readonly errorMessage = computed(() => {
     const error = this.productsResource.error();
     return error ? getErrorMessage(error) : null;
   });
+
+  /** "Gol · Fox" ou "Genérica" (sem modelo específico). */
+  protected fitsLabel(vehicleSlugs: readonly string[]): string {
+    if (vehicleSlugs.length === 0) return 'Genérica';
+    const names = this.vehicleNames();
+    return vehicleSlugs.map((slug) => names.get(slug) ?? slug).join(' · ');
+  }
 }

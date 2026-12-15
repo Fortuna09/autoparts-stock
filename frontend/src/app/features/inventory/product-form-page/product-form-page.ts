@@ -31,6 +31,8 @@ interface ProductFormModel {
   minStock: number;
   initialStock: number;
   active: boolean;
+  /** Modelos de carro em que serve; vazio = genérica. */
+  vehicleSlugs: string[];
 }
 
 const EMPTY_PRODUCT: ProductFormModel = {
@@ -44,6 +46,7 @@ const EMPTY_PRODUCT: ProductFormModel = {
   minStock: 0,
   initialStock: 0,
   active: true,
+  vehicleSlugs: [],
 };
 
 function toFormModel(product: Product): ProductFormModel {
@@ -58,6 +61,7 @@ function toFormModel(product: Product): ProductFormModel {
     minStock: product.minStock,
     initialStock: 0,
     active: product.active,
+    vehicleSlugs: [...product.vehicleSlugs],
   };
 }
 
@@ -71,6 +75,7 @@ function toUpdatePayload(model: ProductFormModel): UpdateProductPayload {
     costCents: reaisToCents(model.cost ?? 0),
     minStock: model.minStock,
     active: model.active,
+    vehicleSlugs: model.vehicleSlugs,
   };
 }
 
@@ -87,6 +92,7 @@ function toCreatePayload(model: ProductFormModel): CreateProductPayload {
   selector: 'app-product-form-page',
   imports: [FormField, FormRoot, FieldErrors, RouterLink, ProductImageUploader],
   templateUrl: './product-form-page.html',
+  styleUrl: './product-form-page.css',
 })
 export class ProductFormPage {
   private readonly products = inject(ProductsService);
@@ -98,6 +104,7 @@ export class ProductFormPage {
 
   protected readonly productResource = this.products.productResource(() => this.id());
   protected readonly categories = this.products.categoriesResource();
+  protected readonly vehicles = this.products.vehiclesResource();
 
   /**
    * Produto exibido no bloco da foto. Fica num signal à parte: trocar a foto NÃO reinicia o
@@ -164,4 +171,18 @@ export class ProductFormPage {
       },
     },
   );
+
+  protected fitsVehicle(slug: string): boolean {
+    return this.model().vehicleSlugs.includes(slug);
+  }
+
+  /** Marca/desmarca um modelo (a lista de checkboxes não é um campo simples do Signal Forms). */
+  protected toggleVehicle(slug: string, checked: boolean): void {
+    this.model.update((model) => ({
+      ...model,
+      vehicleSlugs: checked
+        ? [...new Set([...model.vehicleSlugs, slug])]
+        : model.vehicleSlugs.filter((current) => current !== slug),
+    }));
+  }
 }

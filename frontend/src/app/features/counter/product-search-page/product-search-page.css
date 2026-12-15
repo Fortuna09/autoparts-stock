@@ -235,3 +235,19 @@ li.sold-out .stock {
     flex: 1;
   }
 }
+
+/* ---------- Carro do cliente ---------- */
+.car {
+  max-width: 320px;
+}
+
+.fits {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.fits.generic {
+  color: var(--color-muted);
+  font-weight: 500;
+}

@@ -3,130 +3,198 @@
 }
 
 .product {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 2px solid var(--color-rule);
   background: var(--color-surface);
-  box-shadow: var(--shadow);
-  transition:
-    transform 0.3s var(--ease-out),
-    box-shadow 0.3s,
-    border-color 0.3s,
-    background-color 0.3s;
 }
 
-/* Hover: o card sobe, ganha borda amarela e a foto aproxima. */
-.product:hover {
-  transform: translateY(-6px);
-  border-color: var(--color-yellow);
-  box-shadow: var(--shadow-lift);
-}
-
-.product.unavailable {
-  opacity: 0.7;
-}
-
-.product.unavailable:hover {
-  transform: none;
-  border-color: var(--color-border);
-  box-shadow: var(--shadow);
-}
-
-/* Foto (ou ilustração da categoria) em formato quadrado-largo. */
+/* ---------- Foto ---------- */
 .cover {
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  border-bottom: 2px solid var(--color-rule);
+  background: #111111;
 }
 
 .cover app-product-image {
   display: block;
   height: 100%;
-  transition: transform 0.6s var(--ease-out);
 }
 
-.product:hover .cover app-product-image {
-  transform: scale(1.07);
-}
-
-.category {
+/* Número de corrida (roundel): no hover vira amarelo. */
+.roundel {
   position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  padding: 0.2rem 0.65rem;
-  border-radius: 2px;
-  background: rgb(9 9 10 / 0.78);
-  backdrop-filter: blur(6px);
+  top: 0.6rem;
+  left: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid #111111;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 0.2s;
+}
+
+.product:hover .roundel {
+  background: var(--color-yellow);
+}
+
+/* Esgotado: fita zebrada amarela e preta atravessando a foto. */
+.tape {
+  position: absolute;
+  top: 50%;
+  left: -15%;
+  width: 130%;
+  padding: 0.35rem 0;
+  transform: translateY(-50%) rotate(-8deg);
+  background: repeating-linear-gradient(-45deg, var(--color-yellow) 0 14px, #111111 14px 28px);
+  text-align: center;
+}
+
+.tape span {
+  padding: 0.1rem 0.6rem;
+  background: #111111;
   color: var(--color-yellow);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.sold-out {
-  position: absolute;
-  right: 0.65rem;
-  bottom: 0.65rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 6px;
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-style: italic;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  transform: rotate(-3deg);
+  white-space: nowrap;
 }
 
+.product.unavailable app-product-image {
+  filter: grayscale(1) brightness(0.75);
+}
+
+/* ---------- Texto ---------- */
 .body {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
   flex: 1;
-  padding: 0.95rem 1rem 0.5rem;
+  padding: 0.85rem 0.9rem 0.6rem;
 }
 
-.brand {
-  font-size: 0.75rem;
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.meta code {
+  font-size: 0.72rem;
+  letter-spacing: 0;
   color: var(--color-muted);
 }
 
 h3 {
-  font-size: 1.02rem;
-  line-height: 1.3;
+  font-size: 1.3rem;
+  line-height: 1;
 }
 
-.description {
-  margin: 0;
+.brand {
   font-size: 0.85rem;
   color: var(--color-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
+/* ---------- Preço e ação ---------- */
 .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.75rem 1rem 1rem;
+  padding: 0.25rem 0.9rem 1rem;
 }
 
-/* Preço longo empurra o botão para a linha de baixo em vez de quebrar o texto do botão. */
+/* ---------- Compatibilidade ---------- */
+.fits {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--color-yellow);
+  color: #111111;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fits-label {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.fits.universal {
+  border: 1px dashed var(--color-muted);
+  background: transparent;
+  color: var(--color-muted);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.price {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
 .footer .btn {
   white-space: nowrap;
 }
 
-.price {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--color-accent);
+.out {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Faixa de pintura que corre pela base no hover. */
+.livery-bar {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  left: -2px;
+  height: 5px;
+  background: var(--livery);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.product:hover .livery-bar {
+  transform: scaleX(1);
+}
+
+.product.unavailable .livery-bar {
+  display: none;
 }

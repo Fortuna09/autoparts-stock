@@ -1,9 +1,9 @@
 <div class="store store-theme" [attr.data-theme]="theme.mode()">
-  <header class="topbar">
+  <!-- "Muro do pit": cabeçalho sempre escuro (nos dois modos), com um fio vermelho embaixo. -->
+  <header class="topbar pit-wall">
     <div class="container topbar-inner">
       <a class="brand" routerLink="/store" aria-label="AutoParts — página inicial da loja">
-        <span class="brand-mark">AP</span>
-        <span>AutoParts <small>Loja</small></span>
+        AutoParts<span class="slash" aria-hidden="true">/</span><small>Loja</small>
       </a>
 
       <!-- Só dois ícones: carrinho e conta. Tema, perfil, pedidos e entrar ficam no menu da conta. -->
@@ -13,6 +13,19 @@
       </div>
     </div>
   </header>
+
+  <!-- Ticker de transmissão: as informações da loja correndo (para quem pede menos movimento, fica parado). -->
+  <div class="ticker">
+    <div class="track">
+      @for (copy of [1, 2]; track copy) {
+        <ul [attr.aria-hidden]="copy === 2 ? 'true' : null">
+          @for (item of tickerItems; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
 
   @if (auth.user()?.mustChangePassword) {
     <div class="password-banner" role="status">
@@ -27,10 +40,12 @@
     <router-outlet />
   </main>
 
-  <footer class="footer">
+  <footer class="footer pit-wall">
+    <div class="checker flag" aria-hidden="true"></div>
     <div class="container footer-inner">
-      <span>© {{ year }} AutoParts · Peças e acessórios automotivos</span>
-      <span class="muted">Retirada na loja · Preço e estoque conferidos na finalização</span>
+      <span class="footer-brand">AutoParts<span class="slash">/</span>Loja</span>
+      <span>Peças e acessórios automotivos · Retirada na loja</span>
+      <span class="muted">© {{ year }}</span>
     </div>
   </footer>
 

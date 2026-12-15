@@ -16,6 +16,8 @@ export interface Product {
   active: boolean;
   /** Versão da imagem (timestamp) ou null sem foto — ver `productImageUrl()`. */
   imageVersion: number | null;
+  /** Modelos de carro em que serve (slugs); vazio = genérico (qualquer carro). */
+  vehicleSlugs: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -30,6 +32,24 @@ export interface CreateProductPayload {
   costCents: number;
   minStock: number;
   initialStock: number;
+  /** Vazio = peça genérica. */
+  vehicleSlugs: string[];
+}
+
+/** Modelo de carro do catálogo (GET /api/store/vehicles). */
+export interface VehicleModel {
+  slug: string;
+  make: string;
+  name: string;
+  generation: string | null;
+  productCount: number;
+}
+
+export interface VehicleList {
+  models: VehicleModel[];
+  genericCount: number;
+  /** Todas as peças ativas (a que serve em vários modelos conta uma vez). */
+  totalCount: number;
 }
 
 export type UpdateProductPayload = Partial<Omit<CreateProductPayload, 'sku' | 'initialStock'>> & {
@@ -41,6 +61,8 @@ export interface ProductFilters extends PageQuery {
   category: string;
   lowStock: boolean;
   includeInactive: boolean;
+  /** Slug do carro ("gol"), "generic" para as universais ou "" para todas. */
+  vehicle?: string;
 }
 
 export type StockMovementType = 'IN' | 'OUT' | 'SALE' | 'SALE_CANCEL';

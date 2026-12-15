@@ -31,8 +31,7 @@ dialog:not([open]) {
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(4px);
+  background: rgb(0 0 0 / 0.72);
   transition:
     background-color 0.25s,
     overlay 0.25s allow-discrete,
@@ -55,13 +54,13 @@ dialog::backdrop {
   text-align: center;
 }
 
-/* Faixa de "pista" amarela e vermelha no topo do popup. */
+/* Faixa quadriculada de bandeira no topo do popup. */
 .panel::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
-  background: linear-gradient(90deg, var(--color-yellow) 0 60%, var(--color-accent) 60% 100%);
+  height: 10px;
+  background: repeating-conic-gradient(var(--color-rule) 0 25%, transparent 0 50%) 0 0 / 10px 10px;
 }
 
 .close {
@@ -92,9 +91,9 @@ dialog::backdrop {
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: var(--radius);
   background: var(--color-primary);
-  animation: pop 0.5s var(--ease-out) 0.1s both;
+  transform: skewX(-10deg);
+  animation: pop 0.4s var(--ease-out) 0.1s both;
 }
 
 .icon svg {
@@ -105,7 +104,7 @@ dialog::backdrop {
 
 @keyframes pop {
   from {
-    transform: scale(0.4) rotate(-20deg);
+    transform: skewX(-10deg) translateX(-24px);
     opacity: 0;
   }
 }

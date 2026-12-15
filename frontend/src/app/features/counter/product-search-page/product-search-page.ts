@@ -28,9 +28,10 @@ export class ProductSearchPage {
 
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
-  protected readonly filters = signal({ search: '', category: '' });
+  /** `vehicle`: carro do cliente ("gol"), "generic" para universais ou "" para todos. */
+  protected readonly filters = signal({ search: '', category: '', vehicle: '' });
   protected readonly filtersForm = form(this.filters, (path) => debounce(path.search, 300));
-  /** Volta para a página 1 sempre que a busca ou a categoria mudam. */
+  /** Volta para a página 1 sempre que a busca, a categoria ou o carro mudam. */
   protected readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
 
   protected readonly results = this.products.listResource(() => ({
@@ -41,6 +42,17 @@ export class ProductSearchPage {
     pageSize: PAGE_SIZE,
   }));
   protected readonly categories = this.products.categoriesResource();
+  protected readonly vehicles = this.products.vehiclesResource();
+  private readonly vehicleNames = computed(
+    () => new Map(this.vehicles.value().models.map((model) => [model.slug, model.name])),
+  );
+
+  /** "Gol · Fox" ou "Genérica". */
+  protected fitsLabel(vehicleSlugs: readonly string[]): string {
+    if (vehicleSlugs.length === 0) return 'Genérica';
+    const names = this.vehicleNames();
+    return vehicleSlugs.map((slug) => names.get(slug) ?? slug).join(' · ');
+  }
 
   protected readonly errorMessage = computed(() => {
     const error = this.results.error();

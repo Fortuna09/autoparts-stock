@@ -20,6 +20,17 @@
     />
   </div>
 
+  <div class="field car">
+    <label for="vehicle">Carro do cliente</label>
+    <select id="vehicle" [formField]="filtersForm.vehicle">
+      <option value="">Todos os carros</option>
+      @for (vehicle of vehicles.value().models; track vehicle.slug) {
+        <option [value]="vehicle.slug">{{ vehicle.make }} {{ vehicle.name }}</option>
+      }
+      <option value="generic">Só genéricas (qualquer carro)</option>
+    </select>
+  </div>
+
   @if (categories.hasValue() && categories.value().length > 0) {
     <div class="chips" role="group" aria-label="Categoria">
       <button type="button" class="chip" [class.active]="current.category === ''" (click)="selectCategory('')">
@@ -60,6 +71,9 @@
                 <strong>{{ product.name }}</strong>
                 <span class="muted">
                   <code>{{ product.sku }}</code> · {{ product.brand ?? product.category }}
+                </span>
+                <span class="fits" [class.generic]="product.vehicleSlugs.length === 0">
+                  {{ fitsLabel(product.vehicleSlugs) }}
                 </span>
                 <span class="stock" [class.low]="product.lowStock && product.stockQuantity > 0">
                   @if (product.stockQuantity === 0) {
