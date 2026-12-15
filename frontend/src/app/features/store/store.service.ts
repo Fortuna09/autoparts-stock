@@ -11,6 +11,7 @@ import type {
   OrderDetails,
   OrderSummary,
   PlaceOrderPayload,
+  VehicleList,
 } from './store.models';
 
 /** API da loja online: catálogo, pedidos e perfil do próprio cliente. */
@@ -29,6 +30,13 @@ export class StoreService {
 
   categoriesResource() {
     return httpResource<string[]>(() => `${this.productsUrl}/categories`, { defaultValue: [] });
+  }
+
+  /** Modelos de carro com a contagem de peças (público). */
+  vehiclesResource() {
+    return httpResource<VehicleList>(() => `${API_URL}/store/vehicles`, {
+      defaultValue: { models: [], genericCount: 0, totalCount: 0 },
+    });
   }
 
   /** Um produto da vitrine (ex.: o que o visitante quis comprar antes de entrar). */

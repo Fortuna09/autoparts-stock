@@ -15,6 +15,34 @@ export interface CatalogProduct {
   maxQuantity: number;
   /** Versão da foto ou null (sem foto: a loja mostra a ilustração da categoria). */
   imageVersion: number | null;
+  /** Modelos de carro em que serve (slugs); vazio = genérica (qualquer carro). */
+  vehicleSlugs: string[];
+}
+
+/** Valor do filtro de carro que pede as peças universais. */
+export const GENERIC_VEHICLE = 'generic';
+
+/** Modelo de carro do catálogo (GET /api/store/vehicles). */
+export interface VehicleModel {
+  slug: string;
+  make: string;
+  name: string;
+  generation: string | null;
+  /** Peças ativas específicas deste modelo. */
+  productCount: number;
+}
+
+export interface VehicleList {
+  models: VehicleModel[];
+  /** Peças genéricas (servem em qualquer carro). */
+  genericCount: number;
+  /** Todas as peças ativas (a que serve em vários modelos conta uma vez). */
+  totalCount: number;
+}
+
+/** Foto do carro no seletor "escolha seu carro" (arquivos em public/vehicles/). */
+export function vehiclePhotoUrl(slug: string): string {
+  return `vehicles/${slug}.jpg`;
 }
 
 /** Perfil do cliente (GET /api/store/profile). */
@@ -39,6 +67,8 @@ export interface CustomerSummary {
 export interface CatalogFilters extends PageQuery {
   search: string;
   category: string;
+  /** Slug do carro ("gol"), "generic" para as universais ou "" para todas. */
+  vehicle: string;
 }
 
 /** Item do carrinho (vive só no navegador até o checkout). */

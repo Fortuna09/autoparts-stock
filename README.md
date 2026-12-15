@@ -94,6 +94,12 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
 
 - **Isolamento do vendedor:** ele vê SOMENTE as vendas em que é o vendedor (o filtro de vendedor
   enviado por ele é ignorado) e não acessa a lista nem os dados dos colegas; o admin vê tudo.
+- **Peças por carro:** cada peça pode servir em um ou mais modelos (Polo, Gol, Ka, Fox, Jetta,
+  Astra, Civic, Sandero — tabela `vehicle_models`, criada pela migration 009); a que não serve em
+  nenhum específico é **genérica** (universal). Na loja, "Escolha seu carro" filtra a vitrine
+  (`/store?carro=gol` ou `?carro=generic`, e o navegador lembra o último carro); cada card diz
+  "Serve em Gol · Fox" ou "Universal". O admin marca a compatibilidade no cadastro do produto e o
+  vendedor filtra pelo carro do cliente na busca do balcão.
 - **Loja online:** a vitrine é pública e é a página inicial de quem não está logado, com banner
   e fotos dos produtos (sem foto, uma ilustração da categoria). O visitante navega à vontade; ao
   tentar comprar, um popup leva ao login ou ao cadastro e, na volta, o produto já está no
@@ -101,16 +107,22 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
   total) e a **conta**, que reúne Meu perfil, Meus pedidos e Sair (ou Entrar/Criar conta, para o
   visitante) e o seletor de aparência claro/escuro. Em *Meu perfil* o cliente edita nome,
   telefone e foto, vê o resumo das compras, os pedidos recentes e troca a senha.
-- **Visual:** a loja tem identidade própria, sóbria, em grafite com amarelo dourado e vermelho
-  escuro como acento, modo claro e escuro (começa pelo do sistema e lembra a escolha), cantos
-  retos e transições; a gestão e o balcão são propositalmente neutros e sem enfeites. O CSS global
+- **Visual:** a loja fala a língua do automobilismo ("cartaz de pit lane"): tipografia Barlow
+  Condensed em itálico, cartaz com a manchete gigante e o produto em destaque com número de
+  corrida, categorias como torre de cronometragem (P1, P2…), cards com "roundel" numerado e fita
+  zebrada no esgotado, ticker com as garantias da loja e bandeira quadriculada no rodapé. Modo
+  claro (papel de cartaz) e escuro (asfalto), começando pelo do sistema e lembrando a escolha.
+  Sem gradientes decorativos, brilhos, sombras flutuantes nem cantos arredondados. A gestão e o
+  balcão são propositalmente neutros e sem enfeites. O CSS global
   fica em `frontend/src/styles/` (`tokens.css`, `base.css`, `components.css`, `store-theme.css`):
   todos usam os mesmos tokens e a loja só troca os valores dentro de `.store-theme`.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
   assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
   Os produtos do seed já vêm com **fotos reais de peças** (`backend/database/seed-images/`, do
-  Wikimedia Commons com licença livre; autores e licenças em `CREDITS.md`). Rodar o seed num
-  banco existente põe as fotos nos produtos do seed que ainda não têm.
+  Wikimedia Commons com licença livre; autores e licenças em `CREDITS.md`). As peças de um modelo
+  mostram o próprio carro na área da peça (não há foto livre da peça avulsa de fabricante); as
+  fotos do "Escolha seu carro" ficam em `frontend/public/vehicles/` (com `CREDITS.md`). Rodar o
+  seed num banco existente acrescenta os produtos do seed que faltam e as fotos que faltam.
 - **Balcão do vendedor:** a página inicial é a *Nova venda*. O topo tem só *Nova venda* e
   *Produtos* — uma busca simples (nome, SKU ou marca, com categorias como atalho) onde cada peça é
   adicionada direto na venda em andamento, com a quantidade ajustada ali mesmo. O resto (Meu perfil,
@@ -322,7 +334,8 @@ src/app/
 | POST   | `/api/auth/register` · `/login` · `/logout` | público (register cria `CUSTOMER`) |
 | GET    | `/api/auth/me`                         | logado   |
 | PATCH  | `/api/auth/me/password`                | logado   |
-| GET    | `/api/store/products` · `/categories` · `/:id` | público (catálogo sem custo/saldo) |
+| GET    | `/api/store/products` · `/categories` · `/:id` | público (catálogo sem custo/saldo; `?vehicle=gol` ou `generic`) |
+| GET    | `/api/store/vehicles`                  | público (modelos de carro com contagem de peças) |
 | GET/POST | `/api/store/orders` · `/api/store/orders/:id` | cliente (só os próprios pedidos) |
 | GET/POST | `/api/customers`                     | admin, vendedor (POST devolve a senha temporária) |
 | GET    | `/api/products` · `/categories` · `/:id` | admin, vendedor |

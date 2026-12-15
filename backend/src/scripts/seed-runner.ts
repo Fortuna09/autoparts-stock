@@ -25,7 +25,7 @@ import { CancelSaleUseCase } from '../modules/sales/application/use-cases/cancel
 import { CreateSaleUseCase } from '../modules/sales/application/use-cases/create-sale.js';
 import { PlaceOnlineOrderUseCase } from '../modules/sales/application/use-cases/place-online-order.js';
 import { PgSaleRepository } from '../modules/sales/infra/persistence/pg-sale-repository.js';
-import { SEED_CUSTOMERS, SEED_EMPLOYEES, SEED_PRODUCTS } from './seed-data.js';
+import { SEED_CUSTOMERS, SEED_EMPLOYEES, SEED_PRODUCTS, SEED_VEHICLE_PRODUCTS } from './seed-data.js';
 
 const DAYS_OF_HISTORY = 60;
 
@@ -142,21 +142,33 @@ export async function runSeed(
     }
 
     // 3) Produtos -----------------------------------------------------------------
+    // Genéricas (servem em qualquer carro) + específicas de cada modelo.
+    const allSeedProducts = [...SEED_PRODUCTS, ...SEED_VEHICLE_PRODUCTS];
     const { total: productCount } = await products.list({ page: 1, pageSize: 1, includeInactive: true });
     if (productCount === 0) {
-      for (const product of SEED_PRODUCTS) {
+      for (const product of allSeedProducts) {
         await createProduct.execute({ ...product, userId: adminId });
       }
       await db.query(`UPDATE products SET created_at = now() - INTERVAL '${DAYS_OF_HISTORY + 1} days'`);
       await db.query(`UPDATE stock_movements SET created_at = now() - INTERVAL '${DAYS_OF_HISTORY + 1} days'`);
-      log(`  ${SEED_PRODUCTS.length} produtos criados com estoque inicial`);
+      log(`  ${allSeedProducts.length} produtos criados com estoque inicial`);
+    } else {
+      // Banco já populado (ex.: deploy): acrescenta só os produtos do seed que ainda não existem.
+      // findBySku acha também os desativados, então um produto que o admin desligou não volta.
+      let added = 0;
+      for (const product of allSeedProducts) {
+        if (await products.findBySku(product.sku)) continue;
+        await createProduct.execute({ ...product, userId: adminId });
+        added++;
+      }
+      if (added > 0) log(`  ${added} produtos novos do seed acrescentados`);
     }
 
     // 3b) Fotos reais dos produtos (seed-images/<SKU>.jpg; créditos em seed-images/CREDITS.md).
     // Roda também em banco já populado: só põe foto em produto do seed que ainda não tem.
     const productImages = new PgImageStore(db, 'product_images', 'product_id');
     let photos = 0;
-    for (const { sku } of SEED_PRODUCTS) {
+    for (const { sku } of allSeedProducts) {
       const file = resolve(SEED_IMAGES_DIR, `${sku}.jpg`);
       if (!existsSync(file)) continue;
       const product = await products.findBySku(sku);

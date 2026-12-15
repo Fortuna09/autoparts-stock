@@ -11,6 +11,10 @@ export class UpdateProductUseCase {
     if (!product) throw new NotFoundError('Produto');
 
     product.update(changes);
+    // Compatibilidade primeiro: modelo inexistente falha antes de gravar o resto.
+    if (changes.vehicleSlugs !== undefined) {
+      await this.products.replaceVehicleFitments(product.id, product.vehicleSlugs);
+    }
     await this.products.update(product);
 
     return toProductDto(product, { includeCost: true });
