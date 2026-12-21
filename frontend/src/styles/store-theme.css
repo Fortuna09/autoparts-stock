@@ -10,7 +10,7 @@
 /* ---------- Comum aos dois modos ---------- */
 .store-theme {
   --font: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
-  /* Só para a marca ("nativa."). */
+  /* Só para a marca ("autoparts."). */
   --font-brand: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 

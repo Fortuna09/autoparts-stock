@@ -15,8 +15,8 @@ export interface Brand {
 
 /** Marca da loja online e das telas de login. Para trocar o nome, basta mudar aqui. */
 export const BRAND: Brand = {
-  name: 'Nativa',
-  wordmark: 'nativa.',
+  name: 'AutoParts',
+  wordmark: 'autoparts.',
   tagline: 'Peças e acessórios para o seu carro.',
   social: [],
 };
