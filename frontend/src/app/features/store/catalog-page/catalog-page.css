@@ -1,262 +1,63 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* ---------- Busca (projetada dentro do cartaz) ---------- */
-.search {
-  display: flex;
-  align-items: stretch;
-  height: 3.5rem;
-  border: 3px solid var(--color-rule);
-  background: var(--color-input-bg);
-  transition: box-shadow 0.15s;
-}
-
-/* Foco: sombra dura amarela deslocada, como etiqueta colada (nada de brilho). */
-.search:focus-within {
-  box-shadow: 6px 6px 0 var(--color-yellow);
-}
-
-.search-label {
-  display: grid;
-  place-items: center;
-  padding: 0 1rem;
-  background: var(--color-rule);
-  color: var(--color-bg);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  padding: 0 1rem;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-size: 1.05rem;
-}
-
-.search svg {
-  align-self: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 1rem;
-  fill: var(--color-muted);
-  flex-shrink: 0;
-}
-
-/* ---------- Torre de categorias + resultados ---------- */
-.layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start;
-  gap: 2rem;
-}
-
-.tower {
-  position: sticky;
-  top: 110px;
-  display: flex;
-  flex-direction: column;
-  border-top: 5px solid var(--color-red);
-}
-
-.tower-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0.6rem 0.8rem;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 1.3rem;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.tower-count {
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-style: normal;
-  letter-spacing: 0.08em;
-  color: var(--color-muted);
-}
-
-.row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.6rem 1fr;
-  align-items: stretch;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.pos {
-  display: grid;
-  place-items: center;
-  padding: 0.45rem 0;
-  background: var(--color-surface-2);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 0.95rem;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
-}
-
-.name {
-  padding: 0.45rem 0.75rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.02rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: transform 0.2s var(--ease-out);
-}
-
-.row:hover .name {
-  transform: translateX(4px);
-}
-
-.row:focus-visible {
-  outline: 2px solid var(--color-yellow);
-  outline-offset: -2px;
-}
-
-/* Posição selecionada: número no amarelo e a barra vermelha de "líder". */
-.row.active .pos {
-  background: var(--color-yellow);
-  color: #111111;
-}
-
-.row.active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 5px;
-  background: var(--color-red);
-}
-
-/* ---------- Cabeçalho da seção ---------- */
-.results {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+/* A coluna flex não pode crescer com a rolagem lateral das pílulas. */
+:host > * {
   min-width: 0;
 }
 
-.section-head {
+.head {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.section-head h2 {
-  flex-shrink: 0;
-  font-size: clamp(2rem, 3.6vw, 2.8rem);
-}
-
-/* Faixa quadriculada que vai até o fim da linha, como a linha de chegada. */
-.strip {
-  flex: 1;
-  height: 12px;
-  background-size: 12px 12px;
-  opacity: 0.85;
-}
-
-/* ---------- Aviso de item adicionado ---------- */
-.added {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0.6rem 0.6rem 1rem;
-  border: 2px solid var(--color-rule);
-  border-left: 10px solid var(--color-yellow);
-  background: var(--color-surface);
-  font-weight: 600;
-  animation: slide-in 0.35s var(--ease-out);
+  gap: 0.75rem 1.5rem;
 }
 
-@keyframes slide-in {
-  from {
-    transform: translateX(-16px);
-    opacity: 0;
-  }
+.head h1 {
+  overflow-wrap: anywhere;
 }
 
-/* ---------- Grade de produtos ---------- */
+.head p {
+  margin: 0.4rem 0 0;
+}
+
 .grid-products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1.5rem 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.25rem 1.5rem;
+  transition: opacity 0.2s;
 }
 
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
-
-  /* No celular a torre deita: vira uma faixa rolável de posições. */
-  .tower {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-    border-top: 0;
-    border-left: 5px solid var(--color-red);
-    scrollbar-width: none;
-  }
-
-  .tower-head {
-    display: none;
-  }
-
-  .row {
-    flex-shrink: 0;
-    border-bottom: 0;
-    border-right: 1px solid var(--color-border);
-  }
-
-  .row.active::after {
-    top: auto;
-    left: 0;
-    width: auto;
-    height: 4px;
-  }
+.grid-products.loading {
+  opacity: 0.55;
 }
 
-/* ---------- Vazio ---------- */
 .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  color: var(--color-muted);
 }
 
 .empty p {
   margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .grid-products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .grid-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1rem;
+  }
 }

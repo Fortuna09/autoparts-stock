@@ -1,99 +1,71 @@
-<app-store-hero [firstName]="firstName()" [featured]="featured()" (pick)="add($event)">
-  <label class="sr-only" for="store-search">Buscar produtos</label>
-  <div class="search">
-    <span class="search-label" aria-hidden="true">Busca</span>
-    <input
-      id="store-search"
-      type="search"
-      placeholder="Nome, marca ou código da peça"
-      [formField]="filtersForm.search"
-    />
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" />
-    </svg>
-  </div>
-</app-store-hero>
-
-<app-vehicle-picker [vehicles]="vehicles.value()" [selected]="vehicle()" (select)="selectVehicle($event)" />
-
-<div class="layout">
-  <!-- Torre de cronometragem (como nas transmissões de F1): as categorias são as posições. -->
-  <nav class="tower pit-wall" aria-label="Categorias">
-    <header class="tower-head">
-      <span>Grid</span>
-      @if (catalog.hasValue()) {
-        <span class="tower-count">{{ catalog.value().total }} peças</span>
-      }
-    </header>
-    <button
-      type="button"
-      class="row"
-      [class.active]="filters().category === ''"
-      [attr.aria-pressed]="filters().category === ''"
-      (click)="selectCategory('')"
-    >
-      <span class="pos">P1</span>
-      <span class="name">Todas</span>
-    </button>
-    @for (category of categories.value(); track category; let i = $index) {
-      <button
-        type="button"
-        class="row"
-        [class.active]="filters().category === category"
-        [attr.aria-pressed]="filters().category === category"
-        (click)="selectCategory(category)"
-      >
-        <span class="pos">P{{ i + 2 }}</span>
-        <span class="name">{{ category }}</span>
-      </button>
-    }
-  </nav>
-
-  <section class="results" aria-live="polite">
-    <div class="section-head">
-      <h2>{{ sectionTitle() }}</h2>
-      <div class="checker strip" aria-hidden="true"></div>
-    </div>
-
-    @if (lastAdded(); as name) {
-      <div class="added" role="status">
-        <span><strong>{{ name }}</strong> foi para o carrinho.</span>
-        <a class="btn btn-sm btn-primary" routerLink="/store/cart">Ver carrinho</a>
-      </div>
-    }
-
-    @if (errorMessage(); as message) {
-      <div class="alert alert-error">{{ message }}</div>
-    } @else if (catalog.hasValue()) {
-      @let result = catalog.value();
-      @if (result.items.length === 0) {
-        <div class="empty-state empty">
-          <p>Nenhuma peça encontrada com esses filtros.</p>
-          @if (vehicle()) {
-            <button class="btn btn-sm" type="button" (click)="selectVehicle('')">Ver todos os carros</button>
-          }
-        </div>
+<header class="head">
+  <div aria-live="polite">
+    <h1 class="section-title">{{ title() }}</h1>
+    <p class="muted">
+      @if (result(); as current) {
+        {{ current.total }} {{ current.total === 1 ? 'peça encontrada' : 'peças encontradas' }}
       } @else {
-        <div class="grid-products">
-          @for (product of result.items; track product.id; let i = $index) {
-            <app-product-card
-              [product]="product"
-              [number]="raceNumber(i)"
-              [fits]="fitsOf(product)"
-              [inCart]="cart.quantityOf(product.id)"
-              (addToCart)="add($event)"
-            />
-          }
-        </div>
-        <app-pagination
-          [page]="result.page"
-          [totalPages]="result.totalPages"
-          [total]="result.total"
-          (pageChange)="page.set($event)"
+        &nbsp;
+      }
+    </p>
+  </div>
+  @if (!pickerOpen()) {
+    <a class="btn" [routerLink]="[]" queryParamsHandling="preserve" [fragment]="pickerFragment">Buscar por veículo</a>
+  }
+</header>
+
+@if (pickerOpen()) {
+  <app-vehicle-picker
+    [vehicles]="facets.vehicles()"
+    [selected]="filters().vehicle"
+    (select)="selectVehicle($event)"
+  />
+}
+
+<div class="pills" role="group" aria-label="Filtrar por categoria">
+  <button class="pill" type="button" [attr.aria-pressed]="filters().category === ''" (click)="selectCategory('')">
+    Todas
+  </button>
+  @for (category of facets.categories(); track category) {
+    <button
+      class="pill"
+      type="button"
+      [attr.aria-pressed]="filters().category === category"
+      (click)="selectCategory(category)"
+    >
+      {{ category }}
+    </button>
+  }
+</div>
+
+@if (errorMessage(); as message) {
+  <div class="alert alert-error" role="alert">{{ message }}</div>
+} @else if (result(); as current) {
+  @if (current.items.length === 0) {
+    <div class="card empty">
+      <p>Nenhuma peça encontrada com esses filtros.</p>
+      @if (hasFilters()) {
+        <button class="btn btn-primary" type="button" (click)="clearFilters()">Ver todos os produtos</button>
+      }
+    </div>
+  } @else {
+    <div class="grid-products" [class.loading]="catalog.isLoading()" [attr.aria-busy]="catalog.isLoading()">
+      @for (product of current.items; track product.id) {
+        <app-product-card
+          [product]="product"
+          [fits]="facets.fitsOf(product)"
+          [inCart]="cart.quantityOf(product.id)"
+          (addToCart)="shopping.add($event)"
         />
       }
-    } @else {
-      <p class="empty-state">Carregando peças...</p>
-    }
-  </section>
-</div>
+    </div>
+    <app-pagination
+      [page]="current.page"
+      [totalPages]="current.totalPages"
+      [total]="current.total"
+      (pageChange)="page.set($event)"
+    />
+  }
+} @else {
+  <p class="empty-state">Carregando peças...</p>
+}

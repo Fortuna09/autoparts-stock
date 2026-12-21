@@ -2,8 +2,8 @@ import { Component, computed, input, output, signal } from '@angular/core';
 import { GENERIC_VEHICLE, vehiclePhotoUrl, type VehicleList } from '../store.models';
 
 /**
- * "Escolha seu carro": uma vaga de grid por modelo (foto, marca, modelo, geração e quantas
- * peças tem), mais "Todos" e "Genéricos" (peças que servem em qualquer carro).
+ * "Qual o seu carro?": um cartão por modelo (foto, marca, modelo, geração e quantas peças tem),
+ * mais "Todos" e "Universais" (peças que servem em qualquer carro).
  * Só apresenta: quem usa decide o que fazer com a escolha (`select`).
  */
 @Component({

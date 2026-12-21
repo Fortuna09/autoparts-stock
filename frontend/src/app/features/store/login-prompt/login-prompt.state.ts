@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { CATALOG_PATH } from '../store-location.service';
 import type { CatalogProduct } from '../store.models';
 
 export interface LoginPromptRequest {
@@ -20,7 +21,7 @@ export class LoginPromptState {
 
   /** Visitante quis comprar: ao voltar do login, `?comprar=<id>` põe o produto no carrinho. */
   forProduct(product: CatalogProduct): void {
-    this.state.set({ product, returnUrl: `/store?comprar=${product.id}` });
+    this.state.set({ product, returnUrl: `${CATALOG_PATH}?comprar=${product.id}` });
   }
 
   /** Visitante clicou no carrinho. */

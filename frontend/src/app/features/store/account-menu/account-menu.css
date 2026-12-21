@@ -26,13 +26,22 @@
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 999px;
-  background: var(--color-surface-2);
+}
+
+.guest-icon,
+.trigger app-avatar,
+.who app-avatar {
+  background: #fbe9bd;
+  color: #211f23;
 }
 
 .guest-icon svg {
-  width: 20px;
-  height: 20px;
-  fill: var(--color-text);
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
 }
 
 /* ---------- Menu ---------- */
@@ -44,7 +53,6 @@
   width: 280px;
   padding: 0.4rem;
   border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-yellow);
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: var(--shadow-lift);

@@ -80,6 +80,15 @@ describe('modelos de carro e compatibilidade', () => {
     expect((await catalog('search=FIT-')).sort()).toEqual(['FIT-GOL-FOX', 'FIT-UNIVERSAL']);
   });
 
+  it('a busca por texto encontra a peça pelo modelo ou pela marca do carro', async () => {
+    // Nem o nome nem o SKU citam o carro: só a compatibilidade liga a peça ao Civic.
+    await admin.post('/products', product('BUSCA-CARRO', ['civic']));
+
+    expect(await catalog('search=civic&pageSize=100')).toContain('BUSCA-CARRO');
+    expect(await catalog('search=honda&pageSize=100')).toContain('BUSCA-CARRO');
+    expect(await catalog('search=sandero&pageSize=100')).not.toContain('BUSCA-CARRO');
+  });
+
   it('a vitrine informa em quais carros a peça serve', async () => {
     const [item] = (await app.api.get<Page<CatalogProductDto>>('/store/products?search=FIT-GOL-FOX')).body.items;
     expect(item?.vehicleSlugs).toEqual(['fox', 'gol']);

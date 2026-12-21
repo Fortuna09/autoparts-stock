@@ -14,6 +14,7 @@ import { Router, RouterLink } from '@angular/router';
 import { toServerError } from '@core/api/api-error';
 import type { RegisterPayload } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
+import { BRAND } from '@core/brand';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 import { EMAIL_PATTERN, EMAIL_PATTERN_MESSAGE, PASSWORD_PATTERN } from '@shared/utils/validation';
 
@@ -31,6 +32,7 @@ interface RegisterFormModel extends RegisterPayload {
 export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected readonly brand = BRAND;
 
   /** Para onde voltar depois do login (ex.: a vitrine com o produto escolhido). Repassado ao login. */
   readonly returnUrl = input<string>();

@@ -93,7 +93,13 @@ export class PgProductRepository implements ProductRepository {
     if (!filter.includeInactive) conditions.push('active = TRUE');
     if (filter.search) {
       params.push(toContainsPattern(filter.search));
-      conditions.push(`(name ILIKE $${params.length} OR sku ILIKE $${params.length} OR brand ILIKE $${params.length})`);
+      const term = `$${params.length}`;
+      // Também pelo carro: "gol" ou "honda" traz as peças que servem nele, mesmo sem citá-lo no nome.
+      conditions.push(
+        `(name ILIKE ${term} OR sku ILIKE ${term} OR brand ILIKE ${term} OR EXISTS (
+           SELECT 1 FROM product_fitments f JOIN vehicle_models v ON v.slug = f.vehicle_slug
+            WHERE f.product_id = products.id AND (v.name ILIKE ${term} OR v.make ILIKE ${term})))`,
+      );
     }
     if (filter.category) {
       params.push(filter.category);

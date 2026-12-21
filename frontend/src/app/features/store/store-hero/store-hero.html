@@ -1,36 +1,12 @@
-<section class="hero">
-  <div class="poster">
-    <p class="kicker">
-      <span class="tag">{{ firstName() ? 'Olá, ' + firstName() : 'Loja aberta' }}</span>
-      Peças e acessórios automotivos
-    </p>
-
-    <!-- Cada linha entra com um corte da esquerda para a direita (uma vez só). -->
-    <h1 class="headline">
-      <span class="line" style="--d: 0">Peças pra</span>
-      <span class="line" style="--d: 1"><span class="sticker">andar</span></span>
-      <span class="line outline" style="--d: 2">na frente.</span>
-    </h1>
-
-    <div class="search-slot">
-      <ng-content />
-    </div>
+<section class="hero dark-zone" aria-labelledby="hero-title">
+  <div class="text">
+    <p class="eyebrow">Autopeças / Acessórios</p>
+    <h1 id="hero-title">A peça certa pro&nbsp;seu&nbsp;carro.</h1>
+    <p class="lead">Peças de reposição e acessórios para cuidar do seu carro e deixar tudo do seu jeito.</p>
+    <a class="btn btn-yellow" [routerLink]="catalogPath">Ver autopeças</a>
   </div>
-
-  @if (spotlight(); as item) {
-    <figure class="spotlight">
-      <div class="shot">
-        <app-product-image [src]="spotlightImage()" [category]="item.category" [name]="item.name" />
-      </div>
-      <span class="roundel" aria-hidden="true">01</span>
-      <figcaption class="plate pit-wall">
-        <span class="label">Em destaque · {{ item.category }}</span>
-        <strong>{{ item.name }}</strong>
-        <span class="price">{{ item.priceCents | cents }}</span>
-        @if (item.available) {
-          <button class="btn btn-primary btn-sm" type="button" (click)="pick.emit(item)">Quero essa</button>
-        }
-      </figcaption>
-    </figure>
-  }
+  <div class="photo">
+    <img src="store/hero.jpg" alt="Pinça de freio vermelha montada em um disco de freio" fetchpriority="high" />
+    <span class="tag">Manutenção e estilo</span>
+  </div>
 </section>

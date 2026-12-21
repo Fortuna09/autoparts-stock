@@ -10,7 +10,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideSignalFormsConfig } from '@angular/forms/signals';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from '@core/auth/auth.interceptor';
 import { AuthService } from '@core/auth/auth.service';
@@ -21,7 +21,12 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     // withComponentInputBinding: parâmetros de rota (ex.: :id) chegam como input() no componente.
-    provideRouter(routes, withComponentInputBinding()),
+    // withInMemoryScrolling: página nova abre no topo e "voltar" retorna à rolagem em que estava.
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+    ),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     // Antes da primeira navegação, descobre se já existe uma sessão válida (cookie httpOnly).
     provideAppInitializer(() => inject(AuthService).restoreSession()),

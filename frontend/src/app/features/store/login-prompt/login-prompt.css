@@ -54,15 +54,6 @@ dialog::backdrop {
   text-align: center;
 }
 
-/* Faixa quadriculada de bandeira no topo do popup. */
-.panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 10px;
-  background: repeating-conic-gradient(var(--color-rule) 0 25%, transparent 0 50%) 0 0 / 10px 10px;
-}
-
 .close {
   position: absolute;
   top: 0.75rem;
@@ -91,22 +82,19 @@ dialog::backdrop {
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  background: var(--color-primary);
-  transform: skewX(-10deg);
-  animation: pop 0.4s var(--ease-out) 0.1s both;
+  border-radius: 999px;
+  background: var(--gradient-red);
+  color: var(--color-on-primary);
 }
 
 .icon svg {
   width: 26px;
   height: 26px;
-  fill: var(--color-on-primary);
-}
-
-@keyframes pop {
-  from {
-    transform: skewX(-10deg) translateX(-24px);
-    opacity: 0;
-  }
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 h2 {
