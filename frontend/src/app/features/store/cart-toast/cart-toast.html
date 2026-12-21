@@ -1,0 +1,9 @@
+<!-- A região existe sempre: o leitor de tela só anuncia mudanças em regiões que já estavam na página. -->
+<div class="region" role="status">
+  @if (shopping.notice(); as notice) {
+    <div class="toast dark-zone">
+      <span><strong>{{ notice.name }}</strong> foi para o carrinho.</span>
+      <a class="btn btn-sm btn-yellow" routerLink="/store/cart" (click)="shopping.dismissNotice()">Ver carrinho</a>
+    </div>
+  }
+</div>

@@ -1,0 +1,82 @@
+<app-store-hero />
+
+<ul class="perks">
+  <li>
+    <strong>Retirada na loja</strong>
+    <span>Compre online e busque no balcão</span>
+  </li>
+  <li>
+    <strong>Preço e estoque</strong>
+    <span>Confirmados ao finalizar a compra</span>
+  </li>
+  <li>
+    <a [routerLink]="catalogPath" fragment="carro">
+      <strong>Busca por veículo</strong>
+      <span>Filtre pelo modelo do seu carro</span>
+    </a>
+  </li>
+  <li>
+    <a routerLink="/store/orders">
+      <strong>Seus pedidos</strong>
+      <span>Acompanhe em Meus pedidos</span>
+    </a>
+  </li>
+</ul>
+
+<section class="featured" aria-labelledby="featured-title">
+  <header class="featured-head">
+    <div>
+      <h2 id="featured-title" class="section-title">Peças em destaque</h2>
+      <p class="muted">Da revisão do dia a dia à customização do seu carro.</p>
+    </div>
+    <a class="more" [routerLink]="catalogPath" [queryParams]="{ categoria: category() || null }">
+      {{ category() ? 'Ver tudo em ' + category() : 'Ver todos os produtos' }}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+    </a>
+  </header>
+
+  <div class="pills" role="group" aria-label="Filtrar destaques por categoria">
+    <button class="pill" type="button" [attr.aria-pressed]="category() === ''" (click)="category.set('')">
+      Destaques
+    </button>
+    @for (name of facets.categories(); track name) {
+      <button class="pill" type="button" [attr.aria-pressed]="category() === name" (click)="category.set(name)">
+        {{ name }}
+      </button>
+    }
+  </div>
+
+  @if (errorMessage(); as message) {
+    <div class="alert alert-error" role="alert">{{ message }}</div>
+  } @else if (products().length > 0) {
+    <div class="grid-products" [class.loading]="loading()" [attr.aria-busy]="loading()">
+      @for (product of products(); track product.id) {
+        <app-product-card
+          [product]="product"
+          [fits]="facets.fitsOf(product)"
+          [inCart]="cart.quantityOf(product.id)"
+          (addToCart)="shopping.add($event)"
+        />
+      }
+    </div>
+  } @else {
+    <p class="empty-state">{{ loading() ? 'Carregando peças...' : 'Nenhuma peça disponível no momento.' }}</p>
+  }
+</section>
+
+<section class="by-car dark-zone" aria-labelledby="car-title">
+  <div>
+    <p class="eyebrow">Busca por veículo</p>
+    <h2 id="car-title">Qual o seu carro?</h2>
+    <p>Escolha o modelo para ver as peças compatíveis.</p>
+  </div>
+  <div class="by-car-actions">
+    @if (savedCar(); as car) {
+      <a class="saved" [routerLink]="catalogPath" [queryParams]="{ carro: car.slug }">Ver peças para {{ car.name }}</a>
+    }
+    <a class="btn btn-primary" [routerLink]="catalogPath" fragment="carro">
+      Buscar por veículo
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+    </a>
+  </div>
+</section>
