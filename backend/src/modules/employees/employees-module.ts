@@ -10,6 +10,7 @@ import { GrantSellerLoginUseCase } from './application/use-cases/grant-seller-lo
 import { ListEmployeesUseCase } from './application/use-cases/list-employees.js';
 import { UpdateEmployeeUseCase } from './application/use-cases/update-employee.js';
 import { createEmployeesRouter } from './infra/http/employees-routes.js';
+import { employeesDocs } from './infra/http/employees-docs.js';
 import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
 import { PgEmployeeRepository } from './infra/persistence/pg-employee-repository.js';
 import { PgSalesGoalRepository } from './infra/persistence/pg-sales-goal-repository.js';
@@ -47,7 +48,7 @@ export function createEmployeesModule({ db, uow, guards, accounts }: EmployeesMo
   });
 
   return {
-    http: [{ basePath: '/employees', router }],
+    http: [{ basePath: '/employees', router, docs: employeesDocs }],
     sellerDirectory: new SellerDirectory(employees),
   };
 }
