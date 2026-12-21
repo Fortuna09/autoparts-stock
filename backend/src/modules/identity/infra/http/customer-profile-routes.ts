@@ -4,7 +4,7 @@ import { currentUser, type AuthGuards } from '../../../../shared/infra/http/auth
 import { rawImageBody, sendImage, uploadedBytes } from '../../../../shared/infra/http/image-response.js';
 import { CUSTOMER_AVATAR_MAX_BYTES, type CustomerProfileUseCase } from '../../application/use-cases/customer-profile.js';
 
-const updateProfileSchema = z
+export const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2, 'Informe o nome (mín. 2 caracteres).').max(120).optional(),
     phone: z.string().trim().max(20).nullable().optional(),
