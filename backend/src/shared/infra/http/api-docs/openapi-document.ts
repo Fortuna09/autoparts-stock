@@ -29,6 +29,7 @@ const ERROR_DESCRIPTIONS: Record<ErrorStatus, string> = {
   403: 'Sem permissão',
   404: 'Não encontrado',
   409: 'Conflito com um registro existente',
+  413: 'Arquivo acima do limite',
   422: 'Regra de negócio não atendida',
   429: 'Muitas tentativas; aguarde alguns minutos',
 };
@@ -132,6 +133,7 @@ export function expectedErrors(route: RouteDoc): ErrorStatus[] {
   if (route.params || route.query || route.body) errors.add(400);
   if (route.access !== 'PUBLIC') errors.add(401).add(403);
   if (route.params) errors.add(404);
+  if (route.body === IMAGE) errors.add(413);
   return [...errors].sort((a, b) => a - b);
 }
 
