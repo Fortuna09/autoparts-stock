@@ -3,7 +3,7 @@
    - tokens.css       cores, cantos e fonte (padrão = gestão, visual clean)
    - base.css         reset, tipografia e estrutura de página
    - components.css   botões, formulários, alertas, tabelas e badges
-   - store-theme.css  tema da loja online (claro/escuro, preto/amarelo/vermelho) e efeitos
+   - store-theme.css  tema da loja online (claro/escuro; grafite, vinho e âmbar)
    A ordem importa: o tema da loja vem por último para sobrescrever os tokens.
    ========================================================================== */
 @import './styles/tokens.css';

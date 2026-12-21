@@ -1,27 +1,28 @@
 /* ==========================================================================
-   Loja online — "cartaz de pit lane".
-   Linguagem de automobilismo: tipografia condensada em itálico, números de corrida, cortes
-   diagonais, faixas de pintura (livery) e quadriculado só em detalhes. Zero gradiente decorativo,
-   zero sombra flutuante, zero canto arredondado.
+   Loja online — grafite, vinho e âmbar sobre papel claro.
+   Cabeçalho e rodapé grafite, blocos de destaque em degradê vinho, botões âmbar (sobre escuro)
+   ou vermelhos (sobre claro), cantos levemente arredondados e sombras suaves.
    O StoreShell põe `.store-theme` + `data-theme="light|dark"` na raiz da loja; os tokens abaixo
    substituem os de `tokens.css` só dali para dentro (inclusive no popup <dialog>).
+   As telas de login/cadastro usam o mesmo tema, sempre no modo claro.
    ========================================================================== */
 
 /* ---------- Comum aos dois modos ---------- */
 .store-theme {
-  --font: 'Barlow', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --font: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  /* Só para a marca ("nativa."). */
+  --font-brand: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* Cores de pintura: amarelo de corrida, vermelho de sinalização e asfalto. */
-  --color-yellow: #f5c400;
-  --color-red: #d7261e;
-  --color-asphalt: #111111;
-  --color-chalk: #f2f0ea;
-  --livery: linear-gradient(90deg, var(--color-yellow) 0 62%, var(--color-red) 62% 84%, var(--color-chalk) 84% 100%);
+  --color-yellow: #f6b73c;
+  --color-red: #a3152f;
+  --color-ink: #1b1a1e;
+  --gradient-wine: linear-gradient(100deg, #211e23 0%, #4b1421 62%, #741529 100%);
+  --gradient-red: linear-gradient(180deg, #b61c39, #8f1129);
+  --gradient-yellow: linear-gradient(180deg, #ffc650, #f4ab2d);
 
-  --radius: 0;
-  --radius-sm: 0;
+  --radius: 8px;
+  --radius-sm: 6px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   font-family: var(--font);
@@ -29,91 +30,110 @@
   background: var(--color-bg);
 }
 
-/* ---------- Modo claro: papel de cartaz ---------- */
+/* ---------- Modo claro ---------- */
 .store-theme[data-theme='light'] {
-  --color-bg: #ecebe5;
-  --color-surface: #f8f7f3;
-  --color-surface-2: #e1dfd7;
-  --color-border: #cdcac0;
-  --color-border-strong: #141414;
-  --color-rule: #141414;
-  --color-text: #141414;
-  --color-muted: #5b5850;
+  --color-bg: #f4f2ee;
+  --color-surface: #ffffff;
+  --color-surface-2: #ebe7e0;
+  --color-border: #e1dcd3;
+  --color-border-strong: #cdc6ba;
+  --color-text: #211f23;
+  --color-muted: #6a6569;
   --color-input-bg: #ffffff;
+  /* Fundo das fotos de produto. */
+  --color-photo: #e6e1da;
 
-  --color-primary: var(--color-yellow);
-  --color-primary-hover: #141414;
-  --color-primary-soft: rgb(245 196 0 / 0.25);
-  --color-on-primary: #141414;
+  --color-primary: var(--color-red);
+  --color-primary-hover: #861026;
+  --color-primary-soft: rgb(163 21 47 / 0.12);
+  --color-on-primary: #ffffff;
   --color-accent: var(--color-red);
-  --color-link: #b11d16;
+  --color-link: var(--color-red);
   --color-success: #17663a;
-  --color-success-soft: #d6e8da;
-  --color-danger: #b11d16;
-  --color-danger-soft: #f2d7d3;
-  --color-danger-border: #b11d16;
-  --color-warning: #7a5b00;
-  --color-warning-soft: #f3e4ad;
+  --color-success-soft: #dcebdf;
+  --color-danger: #b3261e;
+  --color-danger-soft: #f8e1de;
+  --color-danger-border: #e9b9b4;
+  --color-warning: #7a5200;
+  --color-warning-soft: #fdf0d2;
+  /* Pílulas de categoria não selecionadas. */
+  --color-pill: #fbf5e6;
+  --color-pill-border: #e3cc98;
 
-  --shadow: none;
-  --shadow-lift: 6px 6px 0 #141414;
+  --shadow: 0 1px 2px rgb(33 31 35 / 0.05), 0 6px 18px rgb(33 31 35 / 0.06);
+  --shadow-lift: 0 18px 44px rgb(33 31 35 / 0.22);
   color-scheme: light;
 }
 
-/* ---------- Modo escuro: asfalto ---------- */
+/* ---------- Modo escuro ---------- */
 .store-theme[data-theme='dark'] {
-  --color-bg: #0f0f0f;
-  --color-surface: #171717;
-  --color-surface-2: #222222;
-  --color-border: #2e2e2e;
-  --color-border-strong: #f2f0ea;
-  --color-rule: #f2f0ea;
-  --color-text: #f2f0ea;
-  --color-muted: #9d9a91;
-  --color-input-bg: #0b0b0b;
+  --color-bg: #141316;
+  --color-surface: #1e1c21;
+  --color-surface-2: #2a282e;
+  --color-border: #35323a;
+  --color-border-strong: #4b4751;
+  --color-text: #f3f0ea;
+  --color-muted: #a8a3a9;
+  --color-input-bg: #18171a;
+  --color-photo: #2a282e;
 
-  --color-primary: var(--color-yellow);
-  --color-primary-hover: #f2f0ea;
-  --color-primary-soft: rgb(245 196 0 / 0.14);
-  --color-on-primary: #111111;
-  --color-accent: #ef3b31;
+  --color-primary: #b61c39;
+  --color-primary-hover: #cf2a49;
+  --color-primary-soft: rgb(246 183 60 / 0.2);
+  --color-on-primary: #ffffff;
+  --color-accent: #ff7d92;
   --color-link: var(--color-yellow);
-  --color-success: #4fd17d;
-  --color-success-soft: rgb(79 209 125 / 0.12);
-  --color-danger: #ef3b31;
-  --color-danger-soft: rgb(239 59 49 / 0.14);
-  --color-danger-border: #ef3b31;
+  --color-success: #62d08c;
+  --color-success-soft: rgb(98 208 140 / 0.14);
+  --color-danger: #ff8a80;
+  --color-danger-soft: rgb(255 138 128 / 0.13);
+  --color-danger-border: rgb(255 138 128 / 0.45);
   --color-warning: var(--color-yellow);
-  --color-warning-soft: rgb(245 196 0 / 0.12);
+  --color-warning-soft: rgb(246 183 60 / 0.13);
+  --color-pill: #232126;
+  --color-pill-border: #55493a;
 
-  --shadow: none;
-  --shadow-lift: 6px 6px 0 var(--color-yellow);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(0 0 0 / 0.25);
+  --shadow-lift: 0 18px 44px rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 
-/* ---------- Tipografia: títulos como placa de pit ---------- */
+/*
+ * Zona escura: grafite nos dois modos (cabeçalho, rodapé, banner). Redefine os tokens só ali
+ * dentro, então o que estiver dentro (carrinho, menu da conta) fica escuro sozinho.
+ */
+.store-theme .dark-zone {
+  --color-bg: var(--color-ink);
+  --color-surface: #26242a;
+  --color-surface-2: #333037;
+  --color-border: #3b383f;
+  --color-border-strong: #55515a;
+  --color-text: #f6f3ee;
+  --color-muted: #b4afb5;
+  --color-link: var(--color-yellow);
+  --color-danger: #ff8a80;
+  --color-primary-soft: rgb(246 183 60 / 0.25);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* ---------- Tipografia ---------- */
 .store-theme h1,
 .store-theme h2,
 .store-theme h3 {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.005em;
-  line-height: 0.95;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
 }
 
-.store-theme .page-header h1 {
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-}
-
-.store-theme .page-header {
-  padding-bottom: 1rem;
-  border-bottom: 3px solid var(--color-rule);
+.store-theme .page-header h1,
+.store-theme .section-title {
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
 }
 
 .store-theme .card h2 {
-  font-size: 1.4rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
 }
 
 .store-theme code {
@@ -121,100 +141,114 @@
   font-size: 0.85em;
 }
 
-.store-theme .stat span,
-.store-theme th,
-.store-theme .field label,
-.store-theme .badge {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+/* Rótulo pequeno em âmbar acima de um título ("AUTOPEÇAS / ACESSÓRIOS"). Use sobre fundo escuro. */
+.store-theme .eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--color-yellow);
 }
 
-.store-theme .stat strong {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 1.9rem;
-}
-
-/* ---------- Cartões: chapa reta com fio, sem sombra flutuante ---------- */
-.store-theme .card,
-.store-theme .stat {
-  border: 1px solid var(--color-border);
-  box-shadow: none;
+/* A marca: serifada, em minúsculas, com ponto final. */
+.store-theme .wordmark {
+  font-family: var(--font-brand);
+  font-size: 2.1rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
 }
 
 /* ---------- Botões ---------- */
 .store-theme .btn {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border-color: var(--color-rule);
+  font-weight: 500;
+  border-color: var(--color-border-strong);
   transition:
     background-color 0.15s,
-    color 0.15s,
+    border-color 0.15s,
+    filter 0.15s,
     transform 0.15s var(--ease-out);
-}
-
-.store-theme .btn-sm {
-  font-size: 0.9rem;
-}
-
-/* Primário em paralelogramo, como placa de patrocínio; no hover inverte (sem reflexo/brilho). */
-.store-theme .btn-primary {
-  --cut: 12px;
-  padding-inline: 1.5rem;
-  border: 0;
-  clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
-}
-
-.store-theme .btn-primary.btn-sm {
-  --cut: 9px;
-  padding-inline: 1.1rem;
-}
-
-.store-theme .btn-primary:hover:not(:disabled),
-.store-theme .btn-primary:focus-visible {
-  background: var(--color-primary-hover);
-  color: var(--color-yellow);
 }
 
 .store-theme .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-/* ---------- Detalhes de pista (utilitários) ---------- */
-/* Quadriculado de bandeira: use num elemento fino (faixa), nunca como fundo de bloco. */
-.store-theme .checker {
-  background: repeating-conic-gradient(var(--color-rule) 0 25%, transparent 0 50%) 0 0 / 10px 10px;
+.store-theme .btn-primary,
+.store-theme .btn-yellow {
+  border-color: transparent;
 }
 
-/*
- * Zona "muro do pit": sempre asfalto, nos dois modos (cabeçalho, rodapé, placas). Redefine os
- * tokens só ali dentro, então o que estiver dentro (carrinho, menu da conta) fica escuro sozinho.
- */
-.store-theme .pit-wall {
-  --color-bg: #0b0b0b;
-  --color-surface: #161616;
-  --color-surface-2: #232323;
-  --color-border: #303030;
-  --color-rule: #f2f0ea;
-  --color-text: #f2f0ea;
-  --color-muted: #9d9a91;
-  --color-primary-hover: #f2f0ea;
-  --color-danger: #ef3b31;
-  --shadow-lift: 6px 6px 0 var(--color-yellow);
+.store-theme .btn-primary {
+  background: var(--gradient-red);
+  color: var(--color-on-primary);
+}
+
+/* Âmbar: ação principal sobre fundo escuro. */
+.store-theme .btn-yellow {
+  background: var(--gradient-yellow);
+  color: var(--color-ink);
+}
+
+.store-theme .btn-primary:hover:not(:disabled),
+.store-theme .btn-yellow:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.store-theme .btn-danger {
+  border-color: var(--color-danger-border);
+}
+
+.store-theme :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Pílulas (filtro de categoria) ---------- */
+.store-theme .pills {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  /* Folga para a sombra e o contorno de foco não serem cortados pela rolagem. */
+  margin: -4px;
+  padding: 4px;
+  scrollbar-width: none;
+}
+
+.store-theme .pill {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-pill-border);
+  border-radius: 999px;
+  background: var(--color-pill);
   color: var(--color-text);
-  background: var(--color-bg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
 }
 
-/* Faixa de pintura amarelo / vermelho / giz. */
-.store-theme .livery {
-  height: 5px;
-  background: var(--livery);
+.store-theme .pill:hover {
+  border-color: var(--color-red);
+}
+
+.store-theme .pill[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--gradient-red);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(163 21 47 / 0.28);
+}
+
+/* ---------- Produto sem foto: desenho escuro sobre o mesmo fundo das fotos ---------- */
+.store-theme app-product-illustration {
+  color: var(--color-muted);
+  background: var(--color-photo);
+}
+
+.store-theme app-product-illustration::after {
+  display: none;
 }
 
 /* ---------- Troca de tema: revelação circular a partir do botão (View Transitions API) ---------- */
