@@ -1,184 +1,87 @@
-/* Cartaz: tipografia gigante à esquerda, produto em destaque com corte diagonal à direita. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: stretch;
-  gap: 2.5rem;
-  padding-bottom: 2.25rem;
-  border-bottom: 3px solid var(--color-rule);
+  grid-template-columns: minmax(0, 0.47fr) minmax(0, 0.53fr);
+  min-height: 460px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgb(33 31 35 / 0.18);
 }
 
-.poster {
+/* O degradê é da coluna do texto (e não do banner todo) para o vinho chegar cheio até a foto. */
+.text {
+  background: var(--gradient-wine);
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  min-width: 0;
+  padding: 3rem;
 }
 
-.kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+.text h1 {
+  margin: 1.6rem 0 1.4rem;
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
 }
 
-/* Etiqueta vermelha em paralelogramo, como placa de equipe. */
-.tag {
-  padding: 0.2rem 0.9rem;
-  background: var(--color-red);
-  color: #ffffff;
-  font-style: italic;
-  font-weight: 800;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+.lead {
+  max-width: 24.5rem;
+  margin: 0 0 1.75rem;
+  line-height: 1.5;
 }
 
-.headline {
-  margin: 0.9rem 0 1.75rem;
-  font-size: clamp(3.4rem, 8.4vw, 7.4rem);
-  font-weight: 900;
-  line-height: 0.86;
-  letter-spacing: -0.012em;
+.text .btn {
+  padding: 0.85rem 1.6rem;
 }
 
-.line {
-  display: block;
-  animation: wipe 0.7s var(--ease-out) both;
-  animation-delay: calc(var(--d) * 110ms + 80ms);
-}
-
-@keyframes wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-14px);
-  }
-  to {
-    clip-path: inset(0 -10% 0 0);
-  }
-}
-
-/* "ANDAR" num adesivo amarelo (contraste bom nos dois modos). */
-.sticker {
-  display: inline-block;
-  padding: 0 0.12em 0 0.06em;
-  background: var(--color-yellow);
-  color: #111111;
-}
-
-/* "NA FRENTE." só no contorno. */
-.outline {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--color-text);
-}
-
-.search-slot {
-  max-width: 580px;
-}
-
-/* ---------- Produto em destaque ---------- */
-.spotlight {
+/* ---------- Foto ---------- */
+.photo {
   position: relative;
-  min-height: 440px;
-  margin: 0;
+  min-height: 260px;
 }
 
-/* Faixa amarela em paralelogramo atrás da foto. */
-.spotlight::before {
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 45%;
+}
+
+/* Escurece e aquece a foto (que tem fundo claro) para ela conversar com o vinho ao lado. */
+.photo::after {
   content: '';
   position: absolute;
-  inset: 1.5rem -0.25rem -0.5rem 3rem;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(116 21 41 / 0.75), transparent 28%),
+    radial-gradient(circle at 62% 42%, rgb(255 226 178 / 0.35) 15%, rgb(150 88 58 / 0.8) 85%);
+  mix-blend-mode: multiply;
+}
+
+.tag {
+  position: absolute;
+  right: 2.5rem;
+  bottom: 1.5rem;
+  z-index: 1;
+  padding: 0.5rem 0.95rem;
   background: var(--color-yellow);
-  clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
-}
-
-.shot {
-  position: absolute;
-  inset: 0 1.75rem 2.75rem 0;
-  overflow: hidden;
-  background: #111111;
-  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-.shot app-product-image {
-  display: block;
-  height: 100%;
-}
-
-/* Número de corrida: o "roundel" branco da lateral do carro. */
-.roundel {
-  position: absolute;
-  top: 1rem;
-  left: 15%;
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
-  border: 3px solid #111111;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #111111;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.plate {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  max-width: min(78%, 360px);
-  padding: 0.9rem 1.1rem 1rem;
-  border-left: 6px solid var(--color-red);
-}
-
-.plate .label {
-  font-family: var(--font-display);
-  font-weight: 700;
+  color: var(--color-ink);
   font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-yellow);
 }
 
-.plate strong {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 1.4rem;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.plate .price {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 800;
-  font-size: 1.6rem;
-}
-
-.plate .btn {
-  align-self: flex-start;
-  margin-top: 0.45rem;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
   }
 
-  .spotlight {
-    min-height: 320px;
+  .text {
+    padding: 2.25rem 1.5rem;
+  }
+
+  .tag {
+    right: 1.25rem;
+    bottom: 1.25rem;
   }
 }

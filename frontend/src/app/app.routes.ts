@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard, sellerMatch, storefrontGuard } from '@core/auth/auth.guards';
 import { AuthService } from '@core/auth/auth.service';
+import { BRAND } from '@core/brand';
 import { Shell } from '@core/layout/shell/shell';
 
 /**
@@ -16,13 +17,13 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    title: 'Entrar · AutoParts',
+    title: `Entrar · ${BRAND.name}`,
     loadComponent: () => import('@features/auth/login-page/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'register',
     canActivate: [guestGuard],
-    title: 'Criar conta · AutoParts',
+    title: `Criar conta · ${BRAND.name}`,
     loadComponent: () => import('@features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
   {

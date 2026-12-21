@@ -12,7 +12,7 @@
     <app-avatar size="md" [name]="profile.displayName()" [src]="profile.avatarUrl()" />
   } @else {
     <span class="guest-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z" /></svg>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" /><path d="M5 19.5c.6-3.4 3.4-5 7-5s6.4 1.6 7 5" /></svg>
     </span>
   }
 </button>
@@ -38,7 +38,7 @@
       </a>
     } @else {
       <div class="guest">
-        <strong>Bem-vindo à AutoParts</strong>
+        <strong>Boas-vindas à {{ brand.name }}</strong>
         <span class="muted">Entre para comprar e acompanhar seus pedidos.</span>
         <div class="guest-actions">
           <a class="btn btn-primary btn-sm" routerLink="/login" [queryParams]="{ returnUrl: '/store' }">Entrar</a>

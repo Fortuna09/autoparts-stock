@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { BRAND } from '@core/brand';
 import { Avatar } from '@shared/components/avatar/avatar';
 import { CustomerProfileState } from '../customer-profile.state';
 import { StoreTheme, type StoreThemeMode } from '../store-theme.service';
@@ -29,6 +30,7 @@ export class AccountMenu {
   protected readonly profile = inject(CustomerProfileState);
   protected readonly theme = inject(StoreTheme);
 
+  protected readonly brand = BRAND;
   protected readonly open = signal(false);
 
   constructor() {

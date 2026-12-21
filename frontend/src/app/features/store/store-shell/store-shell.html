@@ -1,12 +1,12 @@
 <div class="store store-theme" [attr.data-theme]="theme.mode()">
-  <!-- "Muro do pit": cabeçalho sempre escuro (nos dois modos), com um fio vermelho embaixo. -->
-  <header class="topbar pit-wall">
+  <!-- Cabeçalho grafite nos dois modos: marca, busca, carrinho e conta. -->
+  <header class="topbar dark-zone">
     <div class="container topbar-inner">
-      <a class="brand" routerLink="/store" aria-label="AutoParts — página inicial da loja">
-        AutoParts<span class="slash" aria-hidden="true">/</span><small>Loja</small>
+      <a class="wordmark" [routerLink]="homePath" [attr.aria-label]="brand.name + ' — página inicial da loja'">
+        {{ brand.wordmark }}
       </a>
-
-      <!-- Só dois ícones: carrinho e conta. Tema, perfil, pedidos e entrar ficam no menu da conta. -->
+      <app-store-search class="search" />
+      <!-- Tema, perfil, pedidos e entrar ficam no menu da conta. -->
       <div class="tools">
         <app-cart-button />
         <app-account-menu />
@@ -14,18 +14,35 @@
     </div>
   </header>
 
-  <!-- Ticker de transmissão: as informações da loja correndo (para quem pede menos movimento, fica parado). -->
-  <div class="ticker">
-    <div class="track">
-      @for (copy of [1, 2]; track copy) {
-        <ul [attr.aria-hidden]="copy === 2 ? 'true' : null">
-          @for (item of tickerItems; track item) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-      }
+  <nav class="categories dark-zone" aria-label="Categorias">
+    <div class="container categories-inner">
+      <ul>
+        <li>
+          <a
+            [routerLink]="catalogPath"
+            [class.active]="allProducts()"
+            [attr.aria-current]="allProducts() && location.isCatalog() ? 'page' : null"
+          >
+            Todos os produtos
+          </a>
+        </li>
+        @for (category of facets.categories(); track category) {
+          @let current = location.isCatalog() && location.category() === category;
+          <li>
+            <a
+              [routerLink]="catalogPath"
+              [queryParams]="{ categoria: category }"
+              [class.active]="current"
+              [attr.aria-current]="current ? 'page' : null"
+            >
+              {{ category }}
+            </a>
+          </li>
+        }
+      </ul>
+      <a class="by-car" [routerLink]="catalogPath" fragment="carro">Encontre peças para seu carro</a>
     </div>
-  </div>
+  </nav>
 
   @if (auth.user()?.mustChangePassword) {
     <div class="password-banner" role="status">
@@ -40,15 +57,42 @@
     <router-outlet />
   </main>
 
-  <footer class="footer pit-wall">
-    <div class="checker flag" aria-hidden="true"></div>
-    <div class="container footer-inner">
-      <span class="footer-brand">AutoParts<span class="slash">/</span>Loja</span>
-      <span>Peças e acessórios automotivos · Retirada na loja</span>
-      <span class="muted">© {{ year }}</span>
+  <footer class="footer dark-zone">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <span class="wordmark">{{ brand.wordmark }}</span>
+          <p class="tagline">{{ brand.tagline }}</p>
+        </div>
+        <nav aria-label="Explore">
+          <h2 class="footer-title">Explore</h2>
+          <a [routerLink]="catalogPath">Todos os produtos</a>
+          <a [routerLink]="catalogPath" fragment="carro">Busca por veículo</a>
+          <a [routerLink]="catalogPath" [queryParams]="{ carro: genericVehicle }">Peças universais</a>
+        </nav>
+        <nav aria-label="Sua conta">
+          <h2 class="footer-title">Sua conta</h2>
+          <a routerLink="/store/orders">Meus pedidos</a>
+          <a routerLink="/store/cart">Carrinho</a>
+          <a routerLink="/store/profile">Meu perfil</a>
+        </nav>
+        @if (brand.social.length > 0) {
+          <nav aria-label="Acompanhe">
+            <h2 class="footer-title">Acompanhe</h2>
+            @for (link of brand.social; track link.url) {
+              <a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+            }
+          </nav>
+        }
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ year }} {{ brand.name }}. Todos os direitos reservados.</span>
+        <span>Retirada na loja</span>
+      </div>
     </div>
   </footer>
 
-  <!-- Popup "entre para comprar": um só para a loja inteira (card de produto e carrinho). -->
+  <!-- Um só de cada para a loja inteira: aviso "foi para o carrinho" e popup "entre para comprar". -->
+  <app-cart-toast />
   <app-login-prompt />
 </div>

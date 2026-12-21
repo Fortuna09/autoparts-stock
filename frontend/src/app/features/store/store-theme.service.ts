@@ -7,8 +7,8 @@ const STORAGE_KEY = 'autoparts.store-theme';
 type DocumentWithTransitions = Document & { startViewTransition?: (update: () => void) => unknown };
 
 /**
- * Tema da loja online (claro/escuro). Começa pela preferência do sistema e, depois que o
- * cliente escolhe, lembra a escolha no navegador. Vale para visitantes também.
+ * Tema da loja online (claro/escuro). A loja abre no claro, que é a cara da marca; se o cliente
+ * escolher o escuro, lembra a escolha no navegador. Vale para visitantes também.
  */
 @Injectable({ providedIn: 'root' })
 export class StoreTheme {
@@ -57,9 +57,9 @@ function initialMode(): StoreThemeMode {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    // storage bloqueado: segue a preferência do sistema
+    // storage bloqueado: abre no claro
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 function save(mode: StoreThemeMode): void {
