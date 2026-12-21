@@ -96,32 +96,33 @@ São três perfis, cada um com a sua área no front: a **gestão** (menu lateral
   enviado por ele é ignorado) e não acessa a lista nem os dados dos colegas; o admin vê tudo.
 - **Peças por carro:** cada peça pode servir em um ou mais modelos (Polo, Gol, Ka, Fox, Jetta,
   Astra, Civic, Sandero — tabela `vehicle_models`, criada pela migration 009); a que não serve em
-  nenhum específico é **genérica** (universal). Na loja, "Escolha seu carro" filtra a vitrine
-  (`/store?carro=gol` ou `?carro=generic`, e o navegador lembra o último carro); cada card diz
-  "Serve em Gol · Fox" ou "Universal". O admin marca a compatibilidade no cadastro do produto e o
+  nenhum específico é **genérica** (universal). Na loja, "Qual o seu carro?" filtra os produtos
+  (`/store/products?carro=gol` ou `?carro=generic`) e a página inicial oferece voltar às peças do
+  último carro escolhido; cada card diz "Serve em Gol · Fox" ou "Universal". A busca por texto
+  também encontra pelo carro ("honda" traz as peças do Civic). O admin marca a compatibilidade no cadastro do produto e o
   vendedor filtra pelo carro do cliente na busca do balcão.
-- **Loja online:** a vitrine é pública e é a página inicial de quem não está logado, com banner
-  e fotos dos produtos (sem foto, uma ilustração da categoria). O visitante navega à vontade; ao
-  tentar comprar, um popup leva ao login ou ao cadastro e, na volta, o produto já está no
-  carrinho (`/store?comprar=<id>`). O cabeçalho tem só dois ícones: o **carrinho** (quantidade e
-  total) e a **conta**, que reúne Meu perfil, Meus pedidos e Sair (ou Entrar/Criar conta, para o
-  visitante) e o seletor de aparência claro/escuro. Em *Meu perfil* o cliente edita nome,
-  telefone e foto, vê o resumo das compras, os pedidos recentes e troca a senha.
-- **Visual:** a loja fala a língua do automobilismo ("cartaz de pit lane"): tipografia Barlow
-  Condensed em itálico, cartaz com a manchete gigante e o produto em destaque com número de
-  corrida, categorias como torre de cronometragem (P1, P2…), cards com "roundel" numerado e fita
-  zebrada no esgotado, ticker com as garantias da loja e bandeira quadriculada no rodapé. Modo
-  claro (papel de cartaz) e escuro (asfalto), começando pelo do sistema e lembrando a escolha.
-  Sem gradientes decorativos, brilhos, sombras flutuantes nem cantos arredondados. A gestão e o
-  balcão são propositalmente neutros e sem enfeites. O CSS global
-  fica em `frontend/src/styles/` (`tokens.css`, `base.css`, `components.css`, `store-theme.css`):
-  todos usam os mesmos tokens e a loja só troca os valores dentro de `.store-theme`.
+- **Loja online:** é pública e é a página inicial de quem não está logado. `/store` tem o banner,
+  as peças em destaque (SKUs em `home-page/highlights.ts`) e a chamada para buscar pelo carro;
+  `/store/products` tem todos os produtos. Os filtros ficam na URL (`?busca=`, `?categoria=`,
+  `?carro=`), então o campo de busca do cabeçalho funciona em qualquer página e todo resultado vira
+  link. O visitante navega à vontade; ao tentar comprar, um popup leva ao login ou ao cadastro e, na
+  volta, o produto já está no carrinho (`?comprar=<id>`). O cabeçalho tem a busca, o **carrinho** e a
+  **conta**, que reúne Meu perfil, Meus pedidos e Sair (ou Entrar/Criar conta, para o visitante) e o
+  seletor de aparência claro/escuro. Em *Meu perfil* o cliente edita nome, telefone e foto, vê o
+  resumo das compras, os pedidos recentes e troca a senha.
+- **Visual:** a loja é grafite, vinho e âmbar sobre fundo claro, com DM Sans nos textos e Instrument
+  Serif só na marca. Abre no modo claro; o escuro é opcional e a escolha fica lembrada. Nome, logotipo
+  e redes sociais ficam num arquivo só: `frontend/src/app/core/brand.ts`. O banner é
+  `frontend/public/store/hero.jpg` (com `CREDITS.md`). A gestão e o balcão são propositalmente neutros
+  e sem enfeites. O CSS global fica em `frontend/src/styles/` (`tokens.css`, `base.css`,
+  `components.css`, `store-theme.css`): todos usam os mesmos tokens e a loja só troca os valores
+  dentro de `.store-theme`.
 - **Imagens** (foto de vendedor, de cliente e de produto) seguem uma regra única: PNG/JPEG/WEBP,
   assinatura binária conferida (SVG recusado), guardadas no banco e servidas com `?v=<versão>`.
   Os produtos do seed já vêm com **fotos reais de peças** (`backend/database/seed-images/`, do
   Wikimedia Commons com licença livre; autores e licenças em `CREDITS.md`). As peças de um modelo
   mostram o próprio carro na área da peça (não há foto livre da peça avulsa de fabricante); as
-  fotos do "Escolha seu carro" ficam em `frontend/public/vehicles/` (com `CREDITS.md`). Rodar o
+  fotos do "Qual o seu carro?" ficam em `frontend/public/vehicles/` (com `CREDITS.md`). Rodar o
   seed num banco existente acrescenta os produtos do seed que faltam e as fotos que faltam.
 - **Balcão do vendedor:** a página inicial é a *Nova venda*. O topo tem só *Nova venda* e
   *Produtos* — uma busca simples (nome, SKU ou marca, com categorias como atalho) onde cada peça é
