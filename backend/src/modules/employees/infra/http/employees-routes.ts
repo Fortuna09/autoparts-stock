@@ -18,7 +18,7 @@ const commissionRate = z.number().min(0).max(100);
 const email = z.string().trim().toLowerCase().pipe(z.email('E-mail inválido.')).nullish();
 const password = z.string().min(8, 'A senha deve ter ao menos 8 caracteres.').max(72);
 
-const createEmployeeSchema = z.object({
+export const createEmployeeSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email,
   commissionRate,
@@ -27,31 +27,31 @@ const createEmployeeSchema = z.object({
   password: password.nullish(),
 });
 
-const updateEmployeeSchema = z.object({
+export const updateEmployeeSchema = z.object({
   name: z.string().trim().min(2).max(120).optional(),
   email,
   commissionRate: commissionRate.optional(),
   active: z.boolean().optional(),
 });
 
-const grantLoginSchema = z.object({ password });
+export const grantLoginSchema = z.object({ password });
 
-const updateMyProfileSchema = z.object({
+export const updateMyProfileSchema = z.object({
   phone: z.string().trim().max(20).nullable(),
 });
 
-const goalMonthParamSchema = z.object({
+export const goalMonthParamSchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Mês inválido. Use o formato AAAA-MM.'),
 });
 
 /** `targetCents: null` remove a meta do mês. */
-const setGoalSchema = z.object({
+export const setGoalSchema = z.object({
   targetCents: z.number().int('A meta deve estar em centavos (inteiro).').positive().nullable(),
 });
 
-const listEmployeesQuerySchema = pageQuerySchema.extend({
+export const listEmployeesQuerySchema = pageQuerySchema.extend({
   search: z.string().trim().max(100).optional(),
-  includeInactive: z.stringbool().optional(),
+  includeInactive: z.stringbool().optional().describe('`true` = inclui os desativados.'),
 });
 
 export interface EmployeesRoutesDeps {
