@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { toServerError } from '@core/api/api-error';
 import type { LoginCredentials } from '@core/auth/auth.models';
 import { AuthService } from '@core/auth/auth.service';
+import { BRAND } from '@core/brand';
 import { FieldErrors } from '@shared/components/field-errors/field-errors';
 
 @Component({
@@ -15,6 +16,7 @@ import { FieldErrors } from '@shared/components/field-errors/field-errors';
 export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  protected readonly brand = BRAND;
 
   // Query params chegam como inputs graças ao withComponentInputBinding().
   readonly returnUrl = input<string>();

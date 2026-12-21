@@ -1,9 +1,9 @@
-<div class="auth-page">
+<div class="auth-page store-theme" data-theme="light">
+  <a class="wordmark" routerLink="/store" [attr.aria-label]="brand.name + ' — ir para a loja'">{{ brand.wordmark }}</a>
   <form class="card auth-card" [formRoot]="loginForm">
     <header>
-      <span class="brand-mark">AutoParts</span>
       <h1>Entrar</h1>
-      <p>Loja online e gestão da AutoParts.</p>
+      <p>Acesse sua conta na {{ brand.name }}.</p>
     </header>
 
     @if (expired()) {
