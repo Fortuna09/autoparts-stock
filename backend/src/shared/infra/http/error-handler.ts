@@ -25,7 +25,17 @@ function isPgError(err: unknown): err is PgLikeError {
   return typeof err === 'object' && err !== null && 'code' in err && 'severity' in err;
 }
 
-function send(res: Parameters<ErrorRequestHandler>[2], status: number, body: ErrorResponseBody) {
+/** Erro do leitor de corpo do Express; `limit` é o limite daquela rota, em bytes. */
+function isPayloadTooLarge(err: unknown): err is { type: 'entity.too.large'; limit: number } {
+  return typeof err === 'object' && err !== null && 'type' in err && err.type === 'entity.too.large';
+}
+
+function formatBytes(bytes: number): string {
+  const kilobytes = bytes / 1024;
+  return kilobytes >= 1024 ? `${kilobytes / 1024} MB` : `${kilobytes} kB`;
+}
+
+function send(res:Parameters<ErrorRequestHandler>[2], status: number, body: ErrorResponseBody) {
   res.status(status).json(body);
 }
 
@@ -57,6 +67,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   // JSON malformado no corpo da requisição (lançado pelo express.json()).
   if (typeof err === 'object' && err !== null && 'type' in err && err.type === 'entity.parse.failed') {
     send(res, 400, { error: { code: 'INVALID_JSON', message: 'JSON inválido no corpo da requisição.' } });
+    return;
+  }
+
+  // Corpo acima do limite (foto ou JSON): o Express recusa antes de a rota rodar.
+  if (isPayloadTooLarge(err)) {
+    const message = `O conteúdo enviado é grande demais. O máximo é ${formatBytes(err.limit)}.`;
+    send(res, 413, { error: { code: 'PAYLOAD_TOO_LARGE', message } });
     return;
   }
 

@@ -7,7 +7,7 @@ import type { ErrorResponseBody } from '../error-handler.js';
 export const IMAGE = 'image';
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
-export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429;
+export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429;
 
 /**
  * Descrição de uma rota para o Swagger. A entrada (`params`, `query`, `body`) usa os MESMOS
@@ -27,7 +27,7 @@ export interface RouteDoc {
   status?: 200 | 201 | 204;
   /** Corpo da resposta de sucesso; ausente = sem corpo. */
   response?: z.ZodType | typeof IMAGE;
-  /** Erros além dos que o gerador já inclui sozinho (400, 401, 403 e 404 quando se aplicam). */
+  /** Erros além dos que o gerador já inclui sozinho (400, 401, 403, 404 e 413 quando se aplicam). */
   errors?: readonly ErrorStatus[];
 }
 
