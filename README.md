@@ -330,6 +330,21 @@ src/app/
 
 ## Endpoints
 
+**Swagger:** a referência completa, com os campos de cada rota e o botão para testar, fica em
+[`/api/docs`](http://localhost:3333/api/docs), e o documento OpenAPI 3.1, em `/api/openapi.json` (dá para importar
+no Postman). Para testar rotas protegidas, execute `POST /auth/login` ali mesmo: o cookie de sessão vale para as
+próximas chamadas. `API_DOCS=false` desliga os dois.
+
+A documentação não é escrita à parte:
+
+- A **entrada** vem dos mesmos schemas zod que validam a requisição; as **respostas** têm um schema conferido pelo
+  TypeScript contra o DTO. Fica ao lado das rotas de cada módulo (`*-docs.ts`), e `HttpModule` exige `docs`.
+- Um teste unitário compara as rotas registradas no Express com as documentadas.
+- Nos testes de integração, **toda resposta** da API é comparada com o Swagger (campo a mais, a menos ou erro não
+  previsto falha), e o acesso escrito em cada rota é conferido com os três perfis.
+
+Resumo das rotas:
+
 | Método | Rota                                   | Acesso   |
 | ------ | -------------------------------------- | -------- |
 | POST   | `/api/auth/register` · `/login` · `/logout` | público (register cria `CUSTOMER`) |
