@@ -19,7 +19,7 @@ export const saleItemsSchema = z
   .min(1, 'Adicione ao menos um item.')
   .max(100);
 
-const createSaleSchema = z.object({
+export const createSaleSchema = z.object({
   // Obrigatório só para o admin; o vendedor logado vende sempre em seu próprio nome.
   employeeId: z.uuid('Selecione o vendedor.').nullish(),
   customerId: z.uuid('Cliente inválido.').nullish(),
@@ -27,11 +27,11 @@ const createSaleSchema = z.object({
   items: saleItemsSchema,
 });
 
-const cancelSaleSchema = z.object({
+export const cancelSaleSchema = z.object({
   reason: z.string().trim().min(3, 'Informe o motivo do cancelamento.').max(255),
 });
 
-const listSalesQuerySchema = pageQuerySchema.extend(periodQuerySchema.shape).extend({
+export const listSalesQuerySchema = pageQuerySchema.extend(periodQuerySchema.shape).extend({
   employeeId: z.uuid().optional(),
   status: z.enum(['COMPLETED', 'CANCELLED']).optional(),
   channel: z.enum(SALE_CHANNELS).optional(),

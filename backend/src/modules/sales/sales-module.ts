@@ -9,6 +9,7 @@ import { CustomerOrdersUseCase } from './application/use-cases/customer-orders.j
 import { GetSaleUseCase } from './application/use-cases/get-sale.js';
 import { ListSalesUseCase } from './application/use-cases/list-sales.js';
 import { PlaceOnlineOrderUseCase } from './application/use-cases/place-online-order.js';
+import { salesDocs, storeOrdersDocs } from './infra/http/sales-docs.js';
 import { createSalesRouter } from './infra/http/sales-routes.js';
 import { createStoreOrdersRouter } from './infra/http/store-orders-routes.js';
 import { PgSaleRepository } from './infra/persistence/pg-sale-repository.js';
@@ -40,7 +41,7 @@ export function createSalesModule({ db, uow, guards, inventory, sellers, custome
   });
 
   return [
-    { basePath: '/sales', router: salesRouter },
-    { basePath: '/store/orders', router: storeOrdersRouter },
+    { basePath: '/sales', router: salesRouter, docs: salesDocs },
+    { basePath: '/store/orders', router: storeOrdersRouter, docs: storeOrdersDocs },
   ];
 }

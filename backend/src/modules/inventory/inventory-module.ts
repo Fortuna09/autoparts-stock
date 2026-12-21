@@ -16,6 +16,7 @@ import { createCatalogRouter, createVehiclesRouter } from './infra/http/catalog-
 import { ListVehicleModelsUseCase } from './application/use-cases/list-vehicle-models.js';
 import { PgVehicleModelRepository } from './infra/persistence/pg-vehicle-model-repository.js';
 import { createProductsRouter } from './infra/http/products-routes.js';
+import { catalogDocs, productsDocs, vehiclesDocs } from './infra/http/inventory-docs.js';
 import { PgProductRepository } from './infra/persistence/pg-product-repository.js';
 import { PgStockMovementRepository } from './infra/persistence/pg-stock-movement-repository.js';
 
@@ -54,10 +55,11 @@ export function createInventoryModule({ db, uow, guards }: InventoryModuleDeps):
 
   return {
     http: [
-      { basePath: '/products', router },
-      { basePath: '/store/products', router: catalogRouter },
+      { basePath: '/products', router, docs: productsDocs },
+      { basePath: '/store/products', router: catalogRouter, docs: catalogDocs },
       {
         basePath: '/store/vehicles',
+        docs: vehiclesDocs,
         router: createVehiclesRouter(new ListVehicleModelsUseCase(new PgVehicleModelRepository(db))),
       },
     ],
