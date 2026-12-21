@@ -6,6 +6,7 @@ import { GetSalesReportUseCase } from './application/use-cases/get-sales-report.
 import { GetSellerPerformanceUseCase } from './application/use-cases/get-seller-performance.js';
 import { GetStockReportUseCase } from './application/use-cases/get-stock-report.js';
 import { PgReportQueries } from './infra/pg-report-queries.js';
+import { reportsDocs, sellerReportsDocs } from './infra/reports-docs.js';
 import { createReportsRouter } from './infra/reports-routes.js';
 import { createSellerReportsRouter } from './infra/seller-reports-routes.js';
 
@@ -32,7 +33,7 @@ export function createReportsModule({ db, guards, timezone }: ReportsModuleDeps)
 
   // A ORDEM importa: "/reports/me" precisa ser montado antes de "/reports" (que exige ADMIN).
   return [
-    { basePath: '/reports/me', router: sellerRouter },
-    { basePath: '/reports', router },
+    { basePath: '/reports/me', router: sellerRouter, docs: sellerReportsDocs },
+    { basePath: '/reports', router, docs: reportsDocs },
   ];
 }

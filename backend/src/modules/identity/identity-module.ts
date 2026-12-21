@@ -14,6 +14,7 @@ import { UpdateUserUseCase } from './application/use-cases/update-user.js';
 import { PgImageStore } from '../../shared/infra/database/pg-image-store.js';
 import { CustomerProfileUseCase } from './application/use-cases/customer-profile.js';
 import { createCustomerProfileRouter } from './infra/http/customer-profile-routes.js';
+import { authDocs, customerProfileDocs, customersDocs, usersDocs } from './infra/http/identity-docs.js';
 import { PgCustomerProfileRepository } from './infra/persistence/pg-customer-profile-repository.js';
 import { createAuthRouter } from './infra/http/auth-routes.js';
 import { createCustomersRouter } from './infra/http/customers-routes.js';
@@ -65,18 +66,22 @@ export function createIdentityModule(deps: IdentityModuleDeps): IdentityModule {
     http: [
       {
         basePath: '/users',
+        docs: usersDocs,
         router: createUsersRouter({ listUsers, registerUser, updateUser, guards: deps.guards }),
       },
       {
         basePath: '/customers',
+        docs: customersDocs,
         router: createCustomersRouter({ listUsers, registerCustomerAtCounter, guards: deps.guards }),
       },
       {
         basePath: '/store/profile',
+        docs: customerProfileDocs,
         router: createCustomerProfileRouter({ customerProfile, guards: deps.guards }),
       },
       {
         basePath: '/auth',
+        docs: authDocs,
         router: createAuthRouter({
           registerUser,
           authenticateUser,

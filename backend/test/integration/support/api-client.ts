@@ -1,4 +1,5 @@
 import type { ErrorResponseBody } from '../../../src/shared/infra/http/error-handler.js';
+import { assertMatchesDocs } from './api-contract.js';
 
 export type ApiError = ErrorResponseBody['error'];
 
@@ -13,6 +14,7 @@ export interface ApiResponse<T> {
 /**
  * Cliente HTTP mínimo (fetch nativo do Node) para falar com a API de verdade, pela rede.
  * Guarda o cookie de sessão como o navegador faria: `login()` devolve um cliente autenticado.
+ * Toda resposta é conferida com a documentação da API (ver api-contract.ts).
  */
 export class ApiClient {
   constructor(
@@ -48,6 +50,7 @@ export class ApiClient {
 
     const text = await response.text();
     const json: unknown = text ? JSON.parse(text) : null;
+    assertMatchesDocs(method, path, response.status, json);
     const failed = response.status >= 400;
 
     return {
@@ -67,6 +70,7 @@ export class ApiClient {
     });
     const text = await response.text();
     const json: unknown = text ? JSON.parse(text) : null;
+    assertMatchesDocs(method, path, response.status, json);
     const failed = response.status >= 400;
     return {
       status: response.status,

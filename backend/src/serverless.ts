@@ -23,6 +23,7 @@ const app = composeApp(db, {
   allowPublicSignup: env.ALLOW_PUBLIC_SIGNUP,
   secureCookies: env.NODE_ENV === 'production',
   trustProxyHops: env.TRUST_PROXY_HOPS,
+  apiDocs: env.API_DOCS,
 });
 
 export default app;

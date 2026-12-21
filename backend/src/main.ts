@@ -21,6 +21,7 @@ async function bootstrap() {
     allowPublicSignup: env.ALLOW_PUBLIC_SIGNUP,
     secureCookies: env.NODE_ENV === 'production',
     trustProxyHops: env.TRUST_PROXY_HOPS,
+    apiDocs: env.API_DOCS,
   });
 
   const server = app.listen(env.PORT, () => {

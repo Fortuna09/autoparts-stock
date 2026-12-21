@@ -6,7 +6,7 @@ import type { CustomerOrdersUseCase } from '../../application/use-cases/customer
 import type { PlaceOnlineOrderUseCase } from '../../application/use-cases/place-online-order.js';
 import { saleItemsSchema } from './sales-routes.js';
 
-const placeOrderSchema = z.object({ items: saleItemsSchema });
+export const placeOrderSchema = z.object({ items: saleItemsSchema });
 
 export interface StoreOrdersRoutesDeps {
   placeOnlineOrder: PlaceOnlineOrderUseCase;
