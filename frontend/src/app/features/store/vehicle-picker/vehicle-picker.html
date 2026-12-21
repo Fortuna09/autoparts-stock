@@ -1,15 +1,17 @@
 @let list = vehicles();
 @let current = selected();
 
-<section class="garage" aria-labelledby="garage-title">
+<section class="garage dark-zone" aria-labelledby="garage-title">
   <header class="garage-head">
-    <h2 id="garage-title">Escolha seu carro</h2>
-    <p>Filtre as peças pelo modelo. As genéricas servem em qualquer carro.</p>
+    <h2 id="garage-title">Qual o seu carro?</h2>
+    <p>Escolha o modelo para ver as peças compatíveis. As universais servem em qualquer carro.</p>
   </header>
 
   <div class="slots" role="group" aria-label="Modelos de carro">
-    <button type="button" class="slot all" [class.active]="current === ''" [attr.aria-pressed]="current === ''" (click)="select.emit('')">
-      <span class="art" aria-hidden="true"></span>
+    <button type="button" class="slot" [class.active]="current === ''" [attr.aria-pressed]="current === ''" (click)="select.emit('')">
+      <span class="art" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" /></svg>
+      </span>
       <span class="info">
         <span class="make">Catálogo</span>
         <span class="name">Todos</span>
@@ -46,7 +48,7 @@
 
     <button
       type="button"
-      class="slot generic"
+      class="slot"
       [class.active]="current === generic"
       [attr.aria-pressed]="current === generic"
       (click)="choose(generic)"
@@ -61,7 +63,7 @@
       </span>
       <span class="info">
         <span class="make">Qualquer carro</span>
-        <span class="name">Genéricos</span>
+        <span class="name">Universais</span>
         <span class="count">{{ list.genericCount }} peças</span>
       </span>
     </button>

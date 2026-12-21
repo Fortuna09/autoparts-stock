@@ -2,41 +2,35 @@
 <article class="product" [class.unavailable]="!item.available">
   <div class="cover">
     <app-product-image [src]="imageUrl()" [category]="item.category" [name]="item.name" />
-    @if (raceNumber(); as n) {
-      <span class="roundel" aria-hidden="true">{{ n }}</span>
-    }
+    <span class="badge-category">{{ item.category }}</span>
     @if (!item.available) {
-      <!-- Fita zebrada atravessando a foto. -->
-      <div class="tape" aria-hidden="true"><span>Esgotado · Esgotado · Esgotado · Esgotado</span></div>
+      <span class="sold-out">Esgotado</span>
     }
   </div>
 
-  <div class="body">
-    <span class="meta">{{ item.category }} <code>{{ item.sku }}</code></span>
-    <h3>{{ item.name }}</h3>
-    <span class="brand">{{ item.brand ?? 'AutoParts' }}</span>
-    <!-- Em quais carros serve: placa amarela para específica, contorno para universal. -->
-    @if (fits().length > 0) {
-      <span class="fits"><span class="fits-label">Serve em</span> {{ fits().join(' · ') }}</span>
-    } @else {
-      <span class="fits universal">Universal · qualquer carro</span>
-    }
-  </div>
+  <h3>{{ item.name }}</h3>
+  <p class="details">{{ item.brand ?? 'Sem marca' }} · {{ item.sku }}</p>
 
-  <footer class="footer">
+  <div class="buy">
     <strong class="price">{{ item.priceCents | cents }}</strong>
     @if (item.available) {
-      <button class="btn btn-primary btn-sm" type="button" [disabled]="reachedLimit()" (click)="addToCart.emit(item)">
-        @if (inCart() > 0) {
-          {{ reachedLimit() ? 'Limite' : '+ Mais um (' + inCart() + ')' }}
+      <button
+        class="btn btn-sm"
+        type="button"
+        [disabled]="reachedLimit()"
+        [attr.aria-label]="'Adicionar ' + item.name + ' ao carrinho'"
+        (click)="addToCart.emit(item)"
+      >
+        @if (reachedLimit()) {
+          Limite ({{ inCart() }})
+        } @else if (inCart() > 0) {
+          Mais um ({{ inCart() }})
         } @else {
-          + Carrinho
+          Adicionar
         }
       </button>
-    } @else {
-      <span class="out">Esgotado</span>
     }
-  </footer>
-
-  <span class="livery-bar" aria-hidden="true"></span>
+  </div>
+  <!-- Aplicação: em quais carros serve. -->
+  <p class="fits">{{ fits().length > 0 ? 'Serve em ' + fits().join(' · ') : 'Universal, serve em qualquer carro' }}</p>
 </article>
