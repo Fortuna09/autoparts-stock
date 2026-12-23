@@ -10,7 +10,7 @@ export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429;
 
 /**
- * Descrição de uma rota para o Swagger. A entrada (`params`, `query`, `body`) usa os MESMOS
+ * Descrição de uma rota para o Swagger. A entrada (`params`, `query`, `headers`, `body`) usa os MESMOS
  * schemas zod que validam a requisição, então a documentação não tem como ficar para trás.
  */
 export interface RouteDoc {
@@ -22,6 +22,7 @@ export interface RouteDoc {
   access: 'PUBLIC' | readonly UserRole[];
   params?: z.ZodObject;
   query?: z.ZodObject;
+  headers?: z.ZodObject;
   body?: z.ZodType | typeof IMAGE;
   /** Status de sucesso (padrão 200). */
   status?: 200 | 201 | 204;

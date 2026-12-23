@@ -1,13 +1,18 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage } from '@core/api/api-error';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { CartService } from '../cart.service';
+import type { CatalogProduct } from '../store.models';
 import { StoreService } from '../store.service';
+
+const pickCurrent = ({ priceCents, maxQuantity }: CatalogProduct) => ({ priceCents, maxQuantity });
 
 /**
  * Carrinho e checkout. Ao finalizar, a API recalcula preços e confere o estoque com lock de
- * linha: se faltar UM item, nada é cobrado e o carrinho continua aqui para ajuste.
+ * linha: se faltar UM item, nada é comprado e o carrinho marca o que precisa de ajuste.
+ * Repetir o envio é seguro: a chave da tentativa impede que o mesmo carrinho vire dois pedidos.
  */
 @Component({
   selector: 'app-cart-page',
@@ -31,15 +36,44 @@ export class CartPage {
     this.placing.set(true);
     this.error.set(null);
     try {
-      const order = await this.store.placeOrder({
-        items: this.cart.lines().map(({ productId, quantity }) => ({ productId, quantity })),
-      });
+      const order = await this.store.placeOrder(
+        { items: this.cart.lines().map(({ productId, quantity }) => ({ productId, quantity })) },
+        this.cart.checkoutKey(),
+      );
       this.cart.clear();
       await this.router.navigate(['/store/orders', order.id], { queryParams: { placed: true } });
     } catch (error) {
-      this.error.set(getErrorMessage(error));
+      await this.explain(error);
     } finally {
       this.placing.set(false);
     }
+  }
+
+  private async explain(error: unknown): Promise<void> {
+    const status = error instanceof HttpErrorResponse ? error.status : null;
+    if (status === 0 || (status !== null && status >= 500)) {
+      // A resposta se perdeu: não dá para saber se o pedido foi gravado, mas repetir não duplica.
+      this.error.set('Não recebemos a confirmação do pedido. Tente de novo: se ele já foi feito, não será repetido.');
+      return;
+    }
+    if (status === 422) {
+      await this.refreshLines();
+      if (this.cart.hasShortage()) return; // a tela marca os itens e explica
+    }
+    this.error.set(getErrorMessage(error));
+  }
+
+  /** Outra pessoa pode ter comprado antes: busca de novo preço e disponibilidade de cada item. */
+  private async refreshLines(): Promise<void> {
+    await Promise.all(
+      this.cart.lines().map(async ({ productId }) => {
+        try {
+          this.cart.refreshLine(productId, pickCurrent(await this.store.getProduct(productId)));
+        } catch (error) {
+          const removed = error instanceof HttpErrorResponse && error.status === 404;
+          if (removed) this.cart.refreshLine(productId, { maxQuantity: 0 });
+        }
+      }),
+    );
   }
 }

@@ -7,6 +7,12 @@ import type { PlaceOnlineOrderUseCase } from '../../application/use-cases/place-
 import { saleItemsSchema } from './sales-routes.js';
 
 export const placeOrderSchema = z.object({ items: saleItemsSchema });
+export const placeOrderHeadersSchema = z.object({
+  'idempotency-key': z
+    .uuid('Idempotency-Key deve ser um UUID.')
+    .optional()
+    .describe('UUID da tentativa de compra. Repetir a chave devolve o mesmo pedido, sem comprar de novo.'),
+});
 
 export interface StoreOrdersRoutesDeps {
   placeOnlineOrder: PlaceOnlineOrderUseCase;
@@ -35,7 +41,8 @@ export function createStoreOrdersRouter(deps: StoreOrdersRoutesDeps): Router {
 
   router.post('/', async (req, res) => {
     const { items } = placeOrderSchema.parse(req.body);
-    const order = await deps.placeOnlineOrder.execute({ customerId: currentUser(req).id, items });
+    const { 'idempotency-key': idempotencyKey } = placeOrderHeadersSchema.parse(req.headers);
+    const order = await deps.placeOnlineOrder.execute({ customerId: currentUser(req).id, items, idempotencyKey });
     res.status(201).json(order);
   });
 

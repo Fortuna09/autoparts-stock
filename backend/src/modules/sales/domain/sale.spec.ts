@@ -52,6 +52,17 @@ describe('Sale', () => {
     expect(sale.customerId).toBe('cust-1');
   });
 
+  it('reconhece os mesmos itens em qualquer ordem, e só com as mesmas quantidades', () => {
+    const sale = Sale.create({ seller, createdBy: 'u', items: [item('a', 1, 100), item('b', 2, 100)] });
+    const a = { productId: 'a', quantity: 1 };
+    const b = { productId: 'b', quantity: 2 };
+
+    expect(sale.hasSameItems([b, a])).toBe(true);
+    expect(sale.hasSameItems([a])).toBe(false);
+    expect(sale.hasSameItems([a, { ...b, quantity: 3 }])).toBe(false);
+    expect(sale.hasSameItems([a, { ...b, productId: 'c' }])).toBe(false);
+  });
+
   it('não permite cancelar duas vezes', () => {
     const sale = Sale.create({ seller, createdBy: 'u', items: [item('a', 1, 100)] });
     sale.cancel('admin', 'Cliente desistiu');

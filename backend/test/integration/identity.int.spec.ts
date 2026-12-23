@@ -67,7 +67,6 @@ describe('identidade: login, cadastro e gestão de usuários', () => {
 
     // O JWT é stateless: o logout manda o navegador apagar o cookie, mas um token copiado antes
     // continua válido até expirar. Por isso o cliente `admin` segue funcionando nos testes abaixo.
-    // Revogar sessões no servidor é um dos próximos passos sugeridos no README.
     it('logout apaga o cookie de sessão', async () => {
       const response = await admin.post('/auth/logout');
 

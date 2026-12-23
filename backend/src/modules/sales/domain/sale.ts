@@ -170,6 +170,15 @@ export class Sale {
   get cancelledBy() { return this.props.cancelledBy; }
   get cancelReason() { return this.props.cancelReason; }
 
+  /** Mesmos produtos e quantidades, em qualquer ordem. */
+  hasSameItems(items: { productId: string; quantity: number }[]): boolean {
+    const quantities = new Map(items.map((item) => [item.productId, item.quantity]));
+    return (
+      quantities.size === this.props.items.length &&
+      this.props.items.every((item) => quantities.get(item.productId) === item.quantity)
+    );
+  }
+
   cancel(userId: string, reason: string): void {
     if (this.props.status === 'CANCELLED') {
       throw new BusinessRuleError('Esta venda já foi cancelada.');

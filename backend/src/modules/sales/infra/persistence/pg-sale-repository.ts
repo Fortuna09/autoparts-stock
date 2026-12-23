@@ -83,14 +83,14 @@ function toDomain(row: SaleRow, items: SaleItemRow[]): Sale {
 export class PgSaleRepository implements SaleRepository {
   constructor(private readonly db: Database) {}
 
-  async create(sale: Sale): Promise<void> {
+  async create(sale: Sale, idempotencyKey?: string): Promise<void> {
     await this.db.query(
-      `INSERT INTO sales (${SALE_COLUMNS})
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      `INSERT INTO sales (${SALE_COLUMNS}, idempotency_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
       [
         sale.id, sale.channel, sale.employeeId, sale.sellerName, sale.createdBy, sale.customerId,
         sale.customerName, sale.status, sale.totalCents, sale.commissionRate, sale.commissionCents,
-        sale.createdAt, sale.cancelledAt, sale.cancelledBy, sale.cancelReason,
+        sale.createdAt, sale.cancelledAt, sale.cancelledBy, sale.cancelReason, idempotencyKey ?? null,
       ],
     );
 
@@ -117,6 +117,16 @@ export class PgSaleRepository implements SaleRepository {
 
   findByIdForUpdate(id: string): Promise<Sale | null> {
     return this.load(id, true);
+  }
+
+  async findByIdempotencyKeyForUpdate(createdBy: string, idempotencyKey: string): Promise<Sale | null> {
+    // Ainda não há linha para travar com FOR UPDATE, então a trava é na própria chave.
+    await this.db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`sale:${createdBy}:${idempotencyKey}`]);
+    const row = await this.db.queryOne<{ id: string }>(
+      'SELECT id FROM sales WHERE created_by = $1 AND idempotency_key = $2',
+      [createdBy, idempotencyKey],
+    );
+    return row ? this.load(row.id, false) : null;
   }
 
   async update(sale: Sale): Promise<void> {

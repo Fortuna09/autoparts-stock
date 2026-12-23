@@ -41,7 +41,7 @@ Módulo novo `subscriptions` (`domain` / `application` / `infra`), montado no `c
 portas de que precisa (estoque, cliente e pagamento), como `sales` faz em `application/ports/gateways.ts`.
 O Stripe fica atrás de uma porta `PaymentGateway`, com um *fake* nos testes.
 
-Tabelas previstas (migration `010`):
+Tabelas previstas (migration `011`):
 
 | Tabela                    | Para quê                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------- |

@@ -1,13 +1,12 @@
-# AutoParts Stock — Frontend
+# Front da AutoParts
 
-SPA em Angular 22 (Signal Forms, signals, `httpResource`, componentes standalone).
+Loja, balcão e gestão em Angular 22.
 
 ```bash
 npm install
-npm start        # http://localhost:4200 (proxy /api -> http://localhost:3333)
-npm test         # Vitest
-npm run build    # produção em dist/
+npm start        # http://localhost:4200, com /api encaminhado para http://localhost:3333
+npm test
+npm run build
 ```
 
-A documentação completa (arquitetura, permissões, como subir o backend e o banco) está no
-[README da raiz](../README.md).
+Para subir o banco e a API, veja o [README da raiz](../README.md).

@@ -1,5 +1,5 @@
 import type { UnitOfWork } from '../../../../shared/application/ports/unit-of-work.js';
-import { ForbiddenError } from '../../../../shared/domain/errors.js';
+import { ConflictError, ForbiddenError } from '../../../../shared/domain/errors.js';
 import { assertValidSaleItems, Sale } from '../../domain/sale.js';
 import type { SaleRepository } from '../../domain/sale-repository.js';
 import type { CustomerGateway, InventoryGateway, StockItemRequest } from '../ports/gateways.js';
@@ -8,6 +8,8 @@ import { toOrderDetailsDto, type OrderDetailsDto } from '../sale-dtos.js';
 export interface PlaceOnlineOrderInput {
   customerId: string;
   items: StockItemRequest[];
+  /** Repetir a chave devolve o pedido já feito, sem comprar de novo. */
+  idempotencyKey?: string;
 }
 
 /**
@@ -31,6 +33,16 @@ export class PlaceOnlineOrderUseCase {
         throw new ForbiddenError('Apenas clientes com conta ativa podem comprar na loja online.');
       }
 
+      // Antes do estoque: se a primeira tentativa levou a última unidade, a repetição precisa
+      // receber esse pedido, e não "estoque insuficiente".
+      if (input.idempotencyKey) {
+        const placed = await this.sales.findByIdempotencyKeyForUpdate(customer.id, input.idempotencyKey);
+        if (placed && !placed.hasSameItems(input.items)) {
+          throw new ConflictError('Esta chave já foi usada em um pedido com outros itens.');
+        }
+        if (placed) return toOrderDetailsDto(placed);
+      }
+
       const saleId = Sale.nextId();
       // O preço vem do estoque, nunca do carrinho do navegador: o cliente não escolhe o preço.
       const reserved = await this.inventory.withdraw(input.items, {
@@ -40,7 +52,7 @@ export class PlaceOnlineOrderUseCase {
       });
 
       const sale = Sale.createOnline({ id: saleId, customer, items: reserved });
-      await this.sales.create(sale);
+      await this.sales.create(sale, input.idempotencyKey);
 
       return toOrderDetailsDto(sale);
     });

@@ -35,7 +35,13 @@ export interface SaleSummary {
 }
 
 export interface SaleRepository {
-  create(sale: Sale): Promise<void>;
+  /** `idempotencyKey`: identifica a tentativa de compra; a mesma chave nunca grava duas vendas. */
+  create(sale: Sale, idempotencyKey?: string): Promise<void>;
+  /**
+   * Venda já gravada com esta chave, ou null. Trava a chave até o fim da transação: uma repetição
+   * simultânea espera aqui e encontra a venda pronta.
+   */
+  findByIdempotencyKeyForUpdate(createdBy: string, idempotencyKey: string): Promise<Sale | null>;
   findById(id: string): Promise<Sale | null>;
   /** Trava a venda (FOR UPDATE) — evita cancelamento duplo concorrente. */
   findByIdForUpdate(id: string): Promise<Sale | null>;

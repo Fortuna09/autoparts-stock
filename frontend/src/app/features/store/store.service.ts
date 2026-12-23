@@ -58,8 +58,10 @@ export class StoreService {
     return httpResource<CustomerSummary>(() => `${this.ordersUrl}/summary`);
   }
 
-  placeOrder(payload: PlaceOrderPayload): Promise<OrderDetails> {
-    return firstValueFrom(this.http.post<OrderDetails>(this.ordersUrl, payload));
+  /** Repetir a mesma `idempotencyKey` devolve o pedido já feito, sem comprar de novo. */
+  placeOrder(payload: PlaceOrderPayload, idempotencyKey: string): Promise<OrderDetails> {
+    const headers = { 'Idempotency-Key': idempotencyKey };
+    return firstValueFrom(this.http.post<OrderDetails>(this.ordersUrl, payload, { headers }));
   }
 
   // ---------- Perfil ----------

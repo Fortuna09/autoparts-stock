@@ -6,7 +6,7 @@ import type { OrderDetailsDto, OrderSummaryDto, SaleDetailsDto, SaleSummaryDto }
 import type { CustomerSummaryDto } from '../../application/use-cases/customer-orders.js';
 import { SALE_CHANNELS, type SaleItem } from '../../domain/sale.js';
 import { cancelSaleSchema, createSaleSchema, listSalesQuerySchema } from './sales-routes.js';
-import { placeOrderSchema } from './store-orders-routes.js';
+import { placeOrderHeadersSchema, placeOrderSchema } from './store-orders-routes.js';
 
 const channel = z.enum(SALE_CHANNELS).describe('STORE = balcão; ONLINE = loja online.');
 const status = z.enum(['COMPLETED', 'CANCELLED']);
@@ -114,12 +114,14 @@ export const storeOrdersDocs: ModuleDocs = {
       method: 'post',
       path: '/',
       summary: 'Finaliza a compra',
-      description: 'Preço e estoque são conferidos na hora. Se um item não tem estoque, nada é gravado.',
+      description:
+        'Preço e estoque são conferidos na hora. Se um item não tem estoque, nada é gravado (422). Com `Idempotency-Key`, repetir a chamada devolve o mesmo pedido; a mesma chave com outros itens é recusada (409).',
       access: ['CUSTOMER'],
+      headers: placeOrderHeadersSchema,
       body: placeOrderSchema,
       status: 201,
       response: orderDetails,
-      errors: [422],
+      errors: [409, 422],
     },
     { method: 'get', path: '/summary', summary: 'Resumo das minhas compras', access: ['CUSTOMER'], response: customerSummary },
     { method: 'get', path: '/{id}', summary: 'Detalhe do pedido', access: ['CUSTOMER'], params: idParamSchema, response: orderDetails },

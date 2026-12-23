@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 /** Contas do seed de teste (TEST_USERS em backend/test/integration/support/test-app.ts). */
 export const USERS = {
+  admin: { email: 'admin@autoparts.test', password: 'TestAdmin123' },
   customer: { email: 'cliente@autoparts.test', password: 'TestCliente123' },
   seller: { email: 'vendedor@autoparts.test', password: 'TestVendas123' },
 };

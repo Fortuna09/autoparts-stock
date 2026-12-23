@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { UserDto } from '../../src/modules/identity/application/user-dto.js';
 import type { CatalogProductDto } from '../../src/modules/inventory/application/use-cases/browse-catalog.js';
-import type { ProductDto } from '../../src/modules/inventory/application/inventory-dtos.js';
+import type { ProductDto, StockMovementDto } from '../../src/modules/inventory/application/inventory-dtos.js';
 import type {
   OrderDetailsDto,
   OrderSummaryDto,
@@ -19,7 +20,7 @@ interface CounterSignup {
 /*
  * Perfis CLIENTE e VENDEDOR: cadastro no balcão com senha temporária, troca de senha,
  * loja online (catálogo + checkout) e isolamento de acesso entre os perfis.
- * Atenção ao rate limit de login (10 por IP): este arquivo usa 7 tentativas.
+ * Atenção ao rate limit de login (10 por IP): este arquivo usa 8 tentativas.
  */
 describe('loja online e perfis de acesso', () => {
   let app: TestApp;
@@ -207,6 +208,103 @@ describe('loja online e perfis de acesso', () => {
 
       const other = await app.api.login('marcos@autoparts.test', 'MinhaSenha123');
       expect((await other.get(`/store/orders/${order.id}`)).status).toBe(404);
+    });
+  });
+
+  describe('disputa pela última unidade e pedido repetido', () => {
+    let rival: ApiClient;
+
+    beforeAll(async () => {
+      const account = { name: 'Rita Rival', email: 'rita@autoparts.test', password: 'SenhaRita123' };
+      await app.api.post('/auth/register', account);
+      rival = await app.api.login(account.email, account.password);
+    });
+
+    async function createProduct(sku: string, initialStock: number): Promise<ProductDto> {
+      const response = await admin.post<ProductDto>('/products', {
+        sku,
+        name: `Peça ${sku}`,
+        category: 'Teste',
+        priceCents: 10_000,
+        costCents: 5_000,
+        minStock: 0,
+        initialStock,
+      });
+      return response.body;
+    }
+
+    const buy = (client: ApiClient, productId: string, idempotencyKey: string = randomUUID(), quantity = 1) =>
+      client.post<OrderDetailsDto>(
+        '/store/orders',
+        { items: [{ productId, quantity }] },
+        { 'idempotency-key': idempotencyKey },
+      );
+    const stockOf = async (id: string) => (await admin.get<ProductDto>(`/products/${id}`)).body.stockQuantity;
+    const salesOf = async (id: string) =>
+      (await admin.get<Page<StockMovementDto>>(`/products/${id}/stock-movements`)).body.items.filter(
+        (movement) => movement.type === 'SALE',
+      );
+    const ordersOf = async (client: ApiClient) => (await client.get<Page<OrderSummaryDto>>('/store/orders')).body.total;
+
+    it('dois clientes, uma unidade: um compra e o outro é avisado, sem pedido gravado', async () => {
+      const last = await createProduct('DISPUTA-ULTIMA', 1);
+      const before = (await ordersOf(customer)) + (await ordersOf(rival));
+
+      const responses = await Promise.all([buy(customer, last.id), buy(rival, last.id)]);
+
+      expect(responses.map((response) => response.status).sort()).toEqual([201, 422]);
+      const refused = responses.find((response) => response.status === 422)!;
+      expect(refused.error?.details).toEqual({ problems: ['"Peça DISPUTA-ULTIMA": disponível 0, solicitado 1.'] });
+
+      expect(await stockOf(last.id)).toBe(0);
+      expect(await salesOf(last.id)).toHaveLength(1);
+      expect((await ordersOf(customer)) + (await ordersOf(rival))).toBe(before + 1);
+    });
+
+    it('o mesmo pedido enviado várias vezes ao mesmo tempo compra uma vez só, mesmo sendo a última unidade', async () => {
+      const last = await createProduct('REPETE-ULTIMA', 1);
+      const key = randomUUID();
+
+      const responses = await Promise.all(Array.from({ length: 4 }, () => buy(customer, last.id, key)));
+
+      // Ninguém recebe "sem estoque": todas as respostas são o MESMO pedido.
+      expect(responses.map((response) => response.status)).toEqual([201, 201, 201, 201]);
+      expect(new Set(responses.map((response) => response.body.id)).size).toBe(1);
+      expect(await salesOf(last.id)).toHaveLength(1);
+    });
+
+    it('a chave é de cada cliente: outro cliente com a mesma chave faz o próprio pedido', async () => {
+      const item = await createProduct('REPETE-CLIENTES', 5);
+      const key = randomUUID();
+
+      const [mine, theirs] = [await buy(customer, item.id, key), await buy(rival, item.id, key)];
+
+      expect(theirs.status).toBe(201);
+      expect(theirs.body.id).not.toBe(mine.body.id);
+      expect(await stockOf(item.id)).toBe(3);
+    });
+
+    it('a mesma chave com outros itens é recusada (409), sem mexer no estoque', async () => {
+      const item = await createProduct('REPETE-OUTROS', 5);
+      const key = randomUUID();
+      await buy(customer, item.id, key);
+
+      expect((await buy(customer, item.id, key, 2)).status).toBe(409);
+      expect(await stockOf(item.id)).toBe(4);
+    });
+
+    it('um pedido recusado não gasta a chave: com estoque de novo, a mesma tentativa funciona', async () => {
+      const item = await createProduct('REPETE-REPOSTO', 0);
+      const key = randomUUID();
+      expect((await buy(customer, item.id, key)).status).toBe(422);
+
+      await admin.post(`/products/${item.id}/stock-movements`, { type: 'IN', quantity: 1, reason: 'Reposição' });
+
+      expect((await buy(customer, item.id, key)).status).toBe(201);
+    });
+
+    it('recusa uma chave que não é UUID (400)', async () => {
+      expect((await buy(customer, product.id, 'qualquer-coisa')).status).toBe(400);
     });
   });
 });
