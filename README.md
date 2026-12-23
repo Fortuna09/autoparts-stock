@@ -1,5 +1,7 @@
 # AutoParts Stock
 
+[![CI](https://github.com/Fortuna09/autoparts-stock/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fortuna09/autoparts-stock/actions/workflows/ci.yml)
+
 Sistema de gestão de **estoque e vendas** para uma loja de peças automotivas de customização,
 com controle de acesso por perfil, relatórios gerenciais e **comissão por funcionário**.
 
@@ -8,13 +10,14 @@ com controle de acesso por perfil, relatórios gerenciais e **comissão por func
 | Backend  | Node.js 22+ · TypeScript · Express 5 · Zod · JWT (jose) · `pg`             |
 | Banco    | PostgreSQL 17 (Docker) · migrations em SQL puro                            |
 | Frontend | Angular 22 · **Signal Forms** · signals · `httpResource` · standalone/zoneless |
-| Testes   | Vitest (backend e frontend)                                                |
+| Testes   | Vitest (backend e frontend) · Playwright (navegador) · GitHub Actions      |
 
 ```
 autoparts-stock/
 ├── docker-compose.yml   # PostgreSQL
 ├── backend/             # API REST (Clean Architecture, monólito modular)
-└── frontend/            # SPA Angular
+├── frontend/            # SPA Angular
+└── e2e/                 # testes de navegador (Playwright)
 ```
 
 ---
@@ -64,6 +67,7 @@ Troque-os em qualquer ambiente que não seja a sua máquina.
 | frontend | `npm start`          | dev server com proxy para a API             |
 | frontend | `npm test`           | testes (Vitest)                             |
 | frontend | `npm run build`      | build de produção em `dist/`                |
+| e2e      | `npm test`           | fluxos de venda no navegador (sobe API e front sozinho) |
 
 ---
 
@@ -232,6 +236,7 @@ implementações por clients HTTP/gRPC (e a transação local por uma saga).
 | Unitários             | backend · `npm test`                   | entidades e casos de uso com *fakes* em memória (sem banco, < 1 s) |
 | Integração            | backend · `npm run test:integration`   | API HTTP completa + PostgreSQL real em memória, ponta a ponta |
 | Frontend              | frontend · `npm test`                  | formulários (Signal Forms) e utilitários                 |
+| Navegador             | e2e · `npm test`                       | compra na loja e venda no balcão, do clique ao banco     |
 
 **Como funcionam os testes de integração** (`backend/test/integration/`):
 
@@ -245,10 +250,25 @@ Cada arquivo tem o próprio banco, então as suítes rodam em paralelo sem inter
 Elas cobrem migrations e constraints, login/cadastro/rate limit, produtos e livro-razão de estoque,
 vendas (tudo ou nada, comissão, cancelamento, permissões) e os relatórios conferidos contra o banco.
 
-**Limite conhecido:** o PGlite tem uma única conexão, então as transações rodam em fila. O teste de
-pedidos simultâneos garante a regra (nunca vender sem saldo), mas a disputa de *locks* do
-`SELECT ... FOR UPDATE` entre conexões só acontece num PostgreSQL com pool. Para isso, basta trocar o
-`PgliteDatabase` por um `PgDatabase` apontando para o Postgres do Docker (ex.: no CI).
+**PostgreSQL de verdade:** o PGlite tem uma única conexão, então nele as transações rodam em fila e a
+disputa de *locks* do `SELECT ... FOR UPDATE` não acontece. Com `TEST_DATABASE_URL` apontando para um
+servidor, os mesmos testes usam o `PgDatabase` de produção, e entra também o teste em que uma venda
+espera outra transação. Cada arquivo cria e apaga o próprio banco (`autoparts_test_*`), sem tocar no
+banco da URL:
+
+```bash
+TEST_DATABASE_URL=postgres://autoparts:autoparts@localhost:5432/autoparts npm run test:integration
+```
+
+**Testes de navegador** (`e2e/`): na primeira vez, `npm install` e `npx playwright install chromium`. Para
+usar o navegador já instalado, sem baixar outro, defina `PW_CHANNEL=msedge` ou `PW_CHANNEL=chrome`. Eles
+usam as portas 3334 e 4201 e um banco descartável, então podem rodar junto com o ambiente de desenvolvimento.
+
+### CI (GitHub Actions)
+
+Todo PR e todo push na `main` rodam em paralelo ([ci.yml](.github/workflows/ci.yml)): tipos, unitários e build
+do backend; integração no PGlite **e** no PostgreSQL 17; testes e build do front; e os fluxos no navegador.
+Se um fluxo falhar, o relatório do Playwright fica anexado à execução.
 
 ---
 
@@ -381,8 +401,6 @@ Erros seguem sempre o formato `{ "error": { "code", "message", "details?" } }`.
 
 ## Próximos passos sugeridos
 
-- Rodar as suítes de integração também contra o PostgreSQL do Docker (ex.: Testcontainers no CI).
 - Refresh token / revogação de sessão e auditoria de ações administrativas.
 - Categorias e fornecedores como entidades; pedidos de compra gerando entradas de estoque.
 - Eventos de domínio (`SaleCompleted`, `StockLow`) — primeiro passo para microserviços e notificações.
-- CI (GitHub Actions) rodando typecheck, testes e build dos dois projetos.
