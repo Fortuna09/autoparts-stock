@@ -159,6 +159,10 @@ Variáveis configuradas na Vercel: `DATABASE_URL` (a do pooler do Supabase), `JW
 `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, `DB_POOL_MAX` e `APP_TIMEZONE`. Com `SEED_ON_BUILD=true`, o
 build também roda o seed.
 
+Os previews das branches usam o mesmo banco da produção, então o build deles não roda migrations nem seed. Um
+preview que dependa de uma migration nova só funciona por completo depois do merge, e uma compra feita nele
+baixa o estoque de verdade.
+
 O acesso direto às tabelas pela Data API do Supabase fica fechado; tudo passa pela API do projeto.
 
 ## Fotos
