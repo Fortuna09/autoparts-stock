@@ -194,6 +194,30 @@ tbody tr:hover {
   background: var(--color-surface-2);
 }
 
+/* Coluna de botões presa à direita: continua à vista quando a tabela rola para o lado.
+   O -1px cobre o arredondamento de pixel, que podia deixar uma fresta com o texto de baixo. */
+.col-actions {
+  --col-actions-bg: var(--color-surface);
+  position: sticky;
+  right: -1px;
+  background: var(--col-actions-bg);
+}
+
+tbody tr:hover .col-actions {
+  --col-actions-bg: var(--color-surface-2);
+}
+
+/* Esmaece o texto que passa por baixo. A largura é a do padding da célula vizinha, então nada
+   é coberto quando a tabela cabe inteira. */
+.col-actions::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 0.75rem;
+  background: linear-gradient(to right, transparent, var(--col-actions-bg));
+  pointer-events: none;
+}
+
 /* ---------- Barra de participação (relatórios) ---------- */
 .share {
   display: flex;

@@ -73,7 +73,7 @@
               <th>Perfil</th>
               <th>Status</th>
               <th>Criado em</th>
-              <th></th>
+              <th class="col-actions"></th>
             </tr>
           </thead>
           <tbody>
@@ -107,7 +107,7 @@
                   }
                 </td>
                 <td>{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
-                <td>
+                <td class="col-actions">
                   @if (!isSelf) {
                     <div class="actions">
                       <button

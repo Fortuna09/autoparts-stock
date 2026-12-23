@@ -81,7 +81,7 @@
                   <th class="text-right">Comissão</th>
                 }
                 <th>Status</th>
-                <th></th>
+                <th class="col-actions"></th>
               </tr>
             </thead>
             <tbody>
@@ -112,7 +112,7 @@
                       {{ statusLabels[sale.status] }}
                     </span>
                   </td>
-                  <td><a class="btn btn-sm" [routerLink]="['/sales', sale.id]">Detalhes</a></td>
+                  <td class="col-actions"><a class="btn btn-sm" [routerLink]="['/sales', sale.id]">Detalhes</a></td>
                 </tr>
               }
             </tbody>
