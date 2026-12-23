@@ -1,6 +1,7 @@
 # AutoParts
 
 [![CI](https://github.com/Fortuna09/autoparts-stock/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fortuna09/autoparts-stock/actions/workflows/ci.yml)
+[![Build](https://github.com/Fortuna09/autoparts-stock/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Fortuna09/autoparts-stock/actions/workflows/build.yml)
 
 Sistema para uma loja de peças e acessórios de carro. Reúne a loja online, a tela de venda do balcão e a
 gestão de estoque, funcionários e comissões, todos usando o mesmo estoque.
@@ -140,7 +141,8 @@ Os testes de navegador sobem a API e o front sozinhos. Na primeira vez, rode `np
 `npx playwright install chromium` dentro de `e2e/`. Para usar um navegador já instalado, defina
 `PW_CHANNEL=chrome` ou `PW_CHANNEL=msedge`.
 
-A [CI](.github/workflows/ci.yml) roda tudo a cada PR e a cada push na `main`, com a integração nos dois bancos.
+A [CI](.github/workflows/ci.yml) roda todos os testes a cada PR e a cada push na `main`, com a integração nos
+dois bancos. O [build](.github/workflows/build.yml) da API e do front roda junto, em um workflow separado.
 
 ## API
 
