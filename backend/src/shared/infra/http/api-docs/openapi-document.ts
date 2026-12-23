@@ -110,7 +110,11 @@ function toOperation(route: RouteDoc, tag: string, toSchema: ToSchema): Json {
     summary: route.summary,
     description: [`**${accessLabel}.**`, route.description].filter(Boolean).join(' '),
     ...(isPublic ? {} : { security: [{ session: [] }] }),
-    parameters: [...toParameters(route.params, 'path', toSchema), ...toParameters(route.query, 'query', toSchema)],
+    parameters: [
+      ...toParameters(route.params, 'path', toSchema),
+      ...toParameters(route.query, 'query', toSchema),
+      ...toParameters(route.headers, 'header', toSchema),
+    ],
     ...(route.body ? { requestBody: { required: true, content: toContent(route.body, 'input', toSchema) } } : {}),
     responses: {
       [status]: {
@@ -130,14 +134,14 @@ function toOperation(route: RouteDoc, tag: string, toSchema: ToSchema): Json {
 /** Erros que decorrem do formato da rota, mais os que ela declara. */
 export function expectedErrors(route: RouteDoc): ErrorStatus[] {
   const errors = new Set<ErrorStatus>(route.errors);
-  if (route.params || route.query || route.body) errors.add(400);
+  if (route.params || route.query || route.headers || route.body) errors.add(400);
   if (route.access !== 'PUBLIC') errors.add(401).add(403);
   if (route.params) errors.add(404);
   if (route.body === IMAGE) errors.add(413);
   return [...errors].sort((a, b) => a - b);
 }
 
-function toParameters(schema: z.ZodObject | undefined, location: 'path' | 'query', toSchema: ToSchema): Json[] {
+function toParameters(schema: z.ZodObject | undefined, location: 'path' | 'query' | 'header', toSchema: ToSchema): Json[] {
   if (!schema) return [];
   const { properties = {}, required = [] } = toSchema(schema, 'input') as {
     properties?: Record<string, Json>;

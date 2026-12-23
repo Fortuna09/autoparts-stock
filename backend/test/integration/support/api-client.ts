@@ -26,8 +26,8 @@ export class ApiClient {
     return this.request<T>('GET', path);
   }
 
-  post<T = unknown>(path: string, body?: unknown) {
-    return this.request<T>('POST', path, body);
+  post<T = unknown>(path: string, body?: unknown, headers?: Record<string, string>) {
+    return this.request<T>('POST', path, body, headers);
   }
 
   put<T = unknown>(path: string, body: unknown) {
@@ -38,10 +38,16 @@ export class ApiClient {
     return this.request<T>('PATCH', path, body);
   }
 
-  async request<T>(method: string, path: string, body?: unknown): Promise<ApiResponse<T>> {
+  async request<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<ApiResponse<T>> {
     const response = await fetch(this.baseUrl + path, {
       method,
       headers: {
+        ...headers,
         'content-type': 'application/json',
         ...(this.cookie ? { cookie: this.cookie } : {}),
       },

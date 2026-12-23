@@ -40,6 +40,13 @@ describe('Swagger e permissões documentadas', () => {
     expect(bundle.contentType).toMatch(/javascript/);
   });
 
+  it('documenta o cabeçalho opcional que evita pedido repetido', async () => {
+    const { body } = await app.api.get<{ paths: Record<string, { post: { parameters: unknown[] } }> }>('/openapi.json');
+    expect(body.paths['/store/orders']!.post.parameters).toEqual([
+      expect.objectContaining({ name: 'idempotency-key', in: 'header', required: false }),
+    ]);
+  });
+
   // As demais rotas já têm uma resposta de sucesso conferida pelos outros testes (o ApiClient
   // compara cada resposta com o Swagger); estas só apareciam em casos de erro.
   it('respostas de sucesso no formato documentado: funcionário, metas, pedido e novo admin', async () => {

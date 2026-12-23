@@ -11,6 +11,7 @@ class InMemorySaleRepository implements SaleRepository {
   async create(sale: Sale) { this.saved.push(sale); }
   async findById() { return null; }
   async findByIdForUpdate() { return null; }
+  async findByIdempotencyKeyForUpdate() { return null; }
   async update() {}
   async list() { return { items: [], total: 0 }; }
   async customerSummary() { return { ordersCount: 0, totalSpentCents: 0, lastOrderAt: null }; }
