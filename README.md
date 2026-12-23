@@ -163,6 +163,10 @@ Os previews das branches usam o mesmo banco da produção, então o build deles 
 preview que dependa de uma migration nova só funciona por completo depois do merge, e uma compra feita nele
 baixa o estoque de verdade.
 
+O build descobre em qual ambiente está pela `VERCEL_ENV`, que a própria Vercel preenche. Se ela não vier, o
+build para com erro e o site continua na versão anterior, em vez de publicar código novo com o banco
+desatualizado. Essa verificação é o script `vercel-build:db`, em [backend/package.json](backend/package.json).
+
 O acesso direto às tabelas pela Data API do Supabase fica fechado; tudo passa pela API do projeto.
 
 ## Fotos
