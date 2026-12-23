@@ -52,6 +52,16 @@
   font-size: 0.85rem;
 }
 
+/* Item que a loja não consegue mais entregar nessa quantidade. */
+.line.short {
+  background: var(--color-danger-soft);
+}
+
+.info .shortage {
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
 .qty {
   display: flex;
   align-items: center;

@@ -15,10 +15,19 @@
   <div class="layout">
     <div class="card lines">
       @for (line of cart.lines(); track line.productId) {
-        <div class="line">
+        <div class="line" [class.short]="line.quantity > line.maxQuantity">
           <div class="info">
             <strong>{{ line.name }}</strong>
             <span class="muted"><code>{{ line.sku }}</code> · {{ line.priceCents | cents }} cada</span>
+            @if (line.quantity > line.maxQuantity) {
+              <span class="shortage">
+                @if (line.maxQuantity === 0) {
+                  Esgotado. Remova para continuar.
+                } @else {
+                  Só {{ line.maxQuantity }} em estoque. Diminua a quantidade.
+                }
+              </span>
+            }
           </div>
           <div class="qty">
             <button
@@ -67,11 +76,15 @@
         <strong>{{ cart.totalCents() | cents }}</strong>
       </div>
 
-      @if (error(); as message) {
+      @if (cart.hasShortage()) {
+        <div class="alert alert-error" role="alert">
+          O estoque mudou antes de você finalizar, e nenhum pedido foi feito. Ajuste os itens marcados.
+        </div>
+      } @else if (error(); as message) {
         <div class="alert alert-error" role="alert">{{ message }}</div>
       }
 
-      <button class="btn btn-primary btn-block" type="button" [disabled]="placing()" (click)="checkout()">
+      <button class="btn btn-primary btn-block" type="button" [disabled]="placing() || cart.hasShortage()" (click)="checkout()">
         {{ placing() ? 'Finalizando...' : 'Finalizar compra' }}
       </button>
       <p class="muted note">Preço e disponibilidade são confirmados no momento da finalização.</p>

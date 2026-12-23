@@ -1,8 +1,9 @@
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import type { CartLine, CatalogProduct } from './store.models';
 
 const STORAGE_PREFIX = 'autoparts.cart.';
+const CHECKOUT_PREFIX = 'autoparts.checkout.';
 
 /**
  * Carrinho da loja online em signals. É só uma conveniência do navegador: fica salvo no
@@ -17,7 +18,14 @@ export class CartService {
     return user ? STORAGE_PREFIX + user.id : null;
   });
 
+  private readonly checkoutStorageKey = computed(() => {
+    const user = this.auth.user();
+    return user ? CHECKOUT_PREFIX + user.id : null;
+  });
+
   private readonly linesState = signal<CartLine[]>([]);
+  /** Cópia em memória da chave de compra, para quando o navegador bloqueia o storage. */
+  private attempt: string | null = null;
 
   readonly lines = this.linesState.asReadonly();
   readonly itemsCount = computed(() => this.linesState().reduce((sum, line) => sum + line.quantity, 0));
@@ -25,18 +33,42 @@ export class CartService {
     this.linesState().reduce((sum, line) => sum + line.priceCents * line.quantity, 0),
   );
   readonly isEmpty = computed(() => this.linesState().length === 0);
+  /** Algum item pede mais do que há em estoque: a compra seria recusada. */
+  readonly hasShortage = computed(() => this.linesState().some((line) => line.quantity > line.maxQuantity));
 
   constructor() {
     // Ao trocar de usuário (login/logout), carrega o carrinho daquele usuário.
-    effect(() => this.linesState.set(this.read(this.storageKey())));
+    effect(() => this.reload(this.storageKey()));
+
+    // Outra aba comprou ou mexeu no carrinho: sem isto, esta poderia comprar os mesmos itens de novo.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key === this.storageKey()) this.reload(event.key);
+    };
+    window.addEventListener('storage', onStorage);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage));
+  }
+
+  /**
+   * Identifica a tentativa de comprar ESTE carrinho. É a mesma ao repetir o envio (clique duplo,
+   * internet que caiu, página recarregada) e muda quando o carrinho muda.
+   */
+  checkoutKey(): string {
+    const storageKey = this.checkoutStorageKey();
+    this.attempt = this.load(storageKey) ?? this.attempt ?? crypto.randomUUID();
+    this.save(storageKey, this.attempt);
+    return this.attempt;
   }
 
   add(product: CatalogProduct, quantity = 1): void {
     this.update((lines) => {
       const existing = lines.find((line) => line.productId === product.id);
       if (existing) {
+        // O produto acabou de vir da API: o limite e o preço dele valem mais que os guardados.
+        const { priceCents, maxQuantity } = product;
         return lines.map((line) =>
-          line === existing ? { ...line, quantity: Math.min(line.quantity + quantity, line.maxQuantity) } : line,
+          line === existing
+            ? { ...line, priceCents, maxQuantity, quantity: Math.min(line.quantity + quantity, maxQuantity) }
+            : line,
         );
       }
       return [
@@ -63,6 +95,11 @@ export class CartService {
     );
   }
 
+  /** Preço e limite atuais. Não mexe na quantidade: quem decide levar menos é o cliente. */
+  refreshLine(productId: string, current: Partial<Pick<CartLine, 'priceCents' | 'maxQuantity'>>): void {
+    this.update((lines) => lines.map((line) => (line.productId === productId ? { ...line, ...current } : line)));
+  }
+
   quantityOf(productId: string): number {
     return this.linesState().find((line) => line.productId === productId)?.quantity ?? 0;
   }
@@ -77,25 +114,38 @@ export class CartService {
 
   private update(change: (lines: CartLine[]) => CartLine[]): void {
     const next = change(this.linesState());
+    this.attempt = null;
+    this.save(this.checkoutStorageKey(), null);
     this.linesState.set(next);
-    this.write(next);
+    this.save(this.storageKey(), JSON.stringify(next));
   }
 
-  private read(key: string | null): CartLine[] {
-    if (!key) return [];
+  private reload(storageKey: string | null): void {
+    this.attempt = null;
+    this.linesState.set(this.parse(this.load(storageKey)));
+  }
+
+  private parse(raw: string | null): CartLine[] {
     try {
-      const raw = localStorage.getItem(key);
       return raw ? (JSON.parse(raw) as CartLine[]) : [];
     } catch {
-      return []; // modo privado, storage bloqueado ou conteúdo corrompido
+      return []; // conteúdo corrompido
     }
   }
 
-  private write(lines: CartLine[]): void {
-    const key = this.storageKey();
+  private load(key: string | null): string | null {
+    try {
+      return key && localStorage.getItem(key);
+    } catch {
+      return null; // modo privado ou storage bloqueado
+    }
+  }
+
+  private save(key: string | null, value: string | null): void {
     if (!key) return;
     try {
-      localStorage.setItem(key, JSON.stringify(lines));
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
     } catch {
       // Sem storage o carrinho continua funcionando, só não sobrevive a um recarregamento.
     }
