@@ -62,7 +62,7 @@
                 <th class="text-right">Estoque</th>
                 <th>Status</th>
                 @if (auth.isAdmin()) {
-                  <th></th>
+                  <th class="col-actions"></th>
                 }
               </tr>
             </thead>
@@ -100,7 +100,7 @@
                     }
                   </td>
                   @if (auth.isAdmin()) {
-                    <td>
+                    <td class="col-actions">
                       <div class="actions">
                         <a class="btn btn-sm" [routerLink]="['/products', product.id, 'edit']">Editar</a>
                         <a class="btn btn-sm" [routerLink]="['/products', product.id, 'stock']">Estoque</a>
