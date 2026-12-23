@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { EmployeeDto } from '../../src/modules/employees/application/employee-dto.js';
 import type { UserDto } from '../../src/modules/identity/application/user-dto.js';
 import type { ProductDto, StockMovementDto } from '../../src/modules/inventory/application/inventory-dtos.js';
@@ -6,6 +6,7 @@ import type { SaleDetailsDto, SaleSummaryDto } from '../../src/modules/sales/app
 import type { Page } from '../../src/shared/application/pagination.js';
 import type { ApiClient } from './support/api-client.js';
 import { startTestApp, type TestApp } from './support/test-app.js';
+import { HAS_REAL_LOCKS } from './support/test-database.js';
 
 describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   let app: TestApp;
@@ -352,9 +353,8 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
   describe('pedidos simultâneos', () => {
     /*
      * 6 pedidos ao mesmo tempo disputando 3 unidades: exatamente 3 vendem e o saldo termina em 0.
-     * Observação: o PGlite tem uma única conexão e executa as transações em fila, então aqui
-     * validamos a REGRA (nunca vender sem saldo, nunca ficar negativo). A disputa real de locks
-     * do `SELECT ... FOR UPDATE` entre conexões só acontece num PostgreSQL com pool.
+     * O PGlite tem uma única conexão e roda as transações em fila, então nele só a REGRA é testada.
+     * A disputa de locks entre conexões acontece com TEST_DATABASE_URL (é assim que a CI roda).
      */
     it('nunca vende mais do que o estoque disponível', async () => {
       const scarce = await createProduct('VENDA-ULTIMAS', 10_000, 3);
@@ -368,6 +368,55 @@ describe('vendas: baixa de estoque, comissão e cancelamento', () => {
 
       expect(statuses).toEqual([201, 201, 201, 422, 422, 422]);
       expect(await stockOf(scarce.id)).toBe(0);
+    });
+
+    it('pedidos com os mesmos itens em ordem trocada não travam um ao outro (deadlock)', async () => {
+      const first = await createProduct('VENDA-ORDEM-A', 1_000, 10);
+      const second = await createProduct('VENDA-ORDEM-B', 1_000, 10);
+      const items = [first, second].map((product) => ({ productId: product.id, quantity: 1 }));
+
+      const responses = await Promise.all(
+        Array.from({ length: 8 }, (_, i) =>
+          admin.post('/sales', { employeeId: seller.id, items: i % 2 ? items : items.toReversed() }),
+        ),
+      );
+
+      expect(responses.map((r) => r.status)).toEqual(Array(8).fill(201));
+      expect([await stockOf(first.id), await stockOf(second.id)]).toEqual([2, 2]);
+    });
+
+    it.runIf(HAS_REAL_LOCKS)('a venda espera quem travou o produto e enxerga o saldo novo', async () => {
+      const last = await createProduct('VENDA-LOCK', 10_000, 1);
+      let commit = () => {};
+      const mayCommit = new Promise<void>((resolve) => (commit = resolve));
+
+      // Outra transação trava o produto e leva a última unidade, mas ainda não deu COMMIT.
+      let rival = Promise.resolve();
+      await new Promise<void>((locked, failed) => {
+        rival = app.db.transaction(async () => {
+          await app.db.query('UPDATE products SET stock_quantity = 0 WHERE id = $1', [last.id]);
+          locked();
+          await mayCommit;
+        });
+        rival.catch(failed);
+      });
+
+      const sale = admin.post('/sales', { employeeId: seller.id, items: [{ productId: last.id, quantity: 1 }] });
+      try {
+        await vi.waitFor(async () => {
+          const waiting = await app.db.query(
+            `SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          );
+          expect(waiting).toHaveLength(1);
+        }, 5_000);
+      } finally {
+        commit();
+        await rival;
+      }
+
+      // Sem o FOR UPDATE, a venda teria lido o saldo antigo (1) e vendido a mesma unidade de novo.
+      expect((await sale).status).toBe(422);
+      expect(await stockOf(last.id)).toBe(0);
     });
   });
 });

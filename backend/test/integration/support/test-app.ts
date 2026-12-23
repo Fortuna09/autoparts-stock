@@ -2,15 +2,16 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { resolve } from 'node:path';
 import { composeApp } from '../../../src/compose-app.js';
+import type { Database } from '../../../src/shared/infra/database/database.js';
 import { runMigrations } from '../../../src/shared/infra/database/migrator.js';
 import { runSeed, type SeedCredentials } from '../../../src/scripts/seed-runner.js';
 import { ApiClient } from './api-client.js';
-import { PgliteDatabase } from './pglite-database.js';
+import { createTestDatabase } from './test-database.js';
 
 export const MIGRATIONS_DIR = resolve(import.meta.dirname, '../../../database/migrations');
 export const TEST_TIMEZONE = 'America/Sao_Paulo';
 
-/** Usuários criados pelo seed em cada banco de teste (valores só de teste, banco em memória). */
+/** Usuários criados pelo seed em cada banco de teste (valores só de teste, banco descartável). */
 export const TEST_USERS: SeedCredentials = {
   adminEmail: 'admin@autoparts.test',
   adminPassword: 'TestAdmin123',
@@ -21,7 +22,7 @@ export const TEST_USERS: SeedCredentials = {
 };
 
 export interface TestApp {
-  db: PgliteDatabase;
+  db: Database;
   /** Cliente anônimo (sem cookie). */
   api: ApiClient;
   loginAsAdmin(): Promise<ApiClient>;
@@ -31,11 +32,12 @@ export interface TestApp {
 }
 
 /**
- * Sobe a API completa (mesma `composeApp` do `main.ts`) sobre um PostgreSQL novo em memória:
- * aplica as migrations, roda o seed e escuta numa porta livre do 127.0.0.1.
+ * Sobe a API completa (mesma `composeApp` do `main.ts`) sobre um banco novo e descartável
+ * (ver test-database.ts): aplica as migrations, roda o seed e escuta no 127.0.0.1, numa porta
+ * livre se nenhuma for pedida.
  */
-export async function startTestApp({ seed = true }: { seed?: boolean } = {}): Promise<TestApp> {
-  const db = await PgliteDatabase.create({ timezone: TEST_TIMEZONE });
+export async function startTestApp({ seed = true, port: requestedPort = 0 } = {}): Promise<TestApp> {
+  const db = await createTestDatabase(TEST_TIMEZONE);
   await runMigrations(db, MIGRATIONS_DIR, () => undefined);
   if (seed) {
     await runSeed(db, TEST_USERS, () => undefined);
@@ -50,7 +52,7 @@ export async function startTestApp({ seed = true }: { seed?: boolean } = {}): Pr
     secureCookies: false,
   });
 
-  const server = app.listen(0, '127.0.0.1');
+  const server = app.listen(requestedPort, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address() as AddressInfo;
   const api = new ApiClient(`http://127.0.0.1:${port}/api`);
