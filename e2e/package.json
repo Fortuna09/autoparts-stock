@@ -1,0 +1,14 @@
+{
+  "name": "@autoparts/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Testes de navegador (Playwright) dos fluxos de venda",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
