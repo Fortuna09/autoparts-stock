@@ -1,0 +1,16 @@
+{
+  "titulo": "AutoParts - Loja, balcão e estoque de autopeças",
+  "objetivo": "Sistema para uma loja de peças e acessórios de carro que reúne a loja online, a tela de venda do balcão e a gestão de estoque, funcionários e comissões, todos usando o mesmo estoque. Na loja, a busca aceita nome, código ou modelo do carro, e os filtros ficam na URL.",
+  "desafio": "Impedir que dois clientes comprem a última peça ao mesmo tempo e que um pedido reenviado baixe o estoque duas vezes, mantendo as regras de negócio separadas do Express e do banco em um monólito modular.",
+  "tecnologia": "Angular 22, TypeScript, Node.js, Express 5, PostgreSQL 17, Playwright, Vercel",
+  "imagem": "/docs/loja.jpg",
+  "gif": "/docs/preview.gif",
+  "linkDemo": "https://autoparts-stock.vercel.app",
+  "tags": ["Angular", "TypeScript", "Node.js", "PostgreSQL", "Full-stack"],
+  "pontosFortes": [
+    "Loja, balcão e gestão em um só sistema, cada um com seu layout, e a permissão decidida sempre pela API",
+    "Venda trava as linhas do estoque com SELECT ... FOR UPDATE, então a última peça nunca é vendida duas vezes",
+    "Pedido com chave de idempotência: se a internet cai e o cliente tenta de novo, o estoque não baixa duas vezes",
+    "Testes de regras, de API com banco e de navegador com Playwright, rodando no GitHub Actions"
+  ]
+}
