@@ -6,15 +6,15 @@
   <a class="btn" routerLink="/store">Continuar comprando</a>
 </header>
 
-@if (cart.isEmpty()) {
+@if (view().lines.length === 0) {
   <div class="card empty">
     <p>Seu carrinho está vazio.</p>
     <a class="btn btn-primary" routerLink="/store">Ver produtos</a>
   </div>
 } @else {
   <div class="layout">
-    <div class="card lines">
-      @for (line of cart.lines(); track line.productId) {
+    <div class="card lines" [inert]="placing()">
+      @for (line of view().lines; track line.productId) {
         <div class="line" [class.short]="line.quantity > line.maxQuantity">
           <div class="info">
             <strong>{{ line.name }}</strong>
@@ -67,13 +67,13 @@
       <h2>Resumo do pedido</h2>
       <dl>
         <dt>Itens</dt>
-        <dd>{{ cart.itemsCount() }}</dd>
+        <dd>{{ view().itemsCount }}</dd>
         <dt>Frete</dt>
         <dd>Retirada na loja</dd>
       </dl>
       <div class="total">
         <span>Total</span>
-        <strong>{{ cart.totalCents() | cents }}</strong>
+        <strong>{{ view().totalCents | cents }}</strong>
       </div>
 
       @if (cart.hasShortage()) {
@@ -84,9 +84,13 @@
         <div class="alert alert-error" role="alert">{{ message }}</div>
       }
 
-      <button class="btn btn-primary btn-block" type="button" [disabled]="placing() || cart.hasShortage()" (click)="checkout()">
-        {{ placing() ? 'Finalizando...' : 'Finalizar compra' }}
-      </button>
+      <app-checkout-button
+        label="Finalizar compra"
+        busyLabel="Finalizando..."
+        [busy]="placing()"
+        [disabled]="cart.hasShortage()"
+        (pressed)="checkout()"
+      />
       <p class="muted note">Preço e disponibilidade são confirmados no momento da finalização.</p>
     </aside>
   </div>

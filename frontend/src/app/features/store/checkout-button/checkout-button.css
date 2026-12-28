@@ -1,0 +1,166 @@
+/*
+ * Compra aceita, em 1,3s: o "confirmado" aparece, o carrinho se desenha em volta dele, recua e
+ * sai acelerando pela direita. Quem pede menos movimento vai direto para a próxima tela
+ * (regra em store-theme.css).
+ */
+:host {
+  display: block;
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 2.75rem;
+}
+
+/* Desabilitado por ter dado certo: não pode parecer apagado. */
+.launching:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.launching .label {
+  animation: label-out 0.18s ease-in both;
+}
+
+/* A pista ocupa o botão inteiro: as distâncias abaixo usam a largura dela (cqw). */
+.track {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+}
+
+.cart {
+  position: relative;
+  display: block;
+  width: 2.4rem;
+  animation: drive 1.3s linear both;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check {
+  stroke: var(--color-yellow);
+  stroke-width: 2.4;
+  stroke-dasharray: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    draw 0.25s 0.1s ease-out both,
+    settle 0.3s 0.4s var(--ease-out) both;
+}
+
+.frame {
+  stroke-dasharray: 1;
+  animation: draw 0.35s 0.4s ease-out both;
+}
+
+/* O tracejado deixa ver a roda girando. */
+.wheel {
+  stroke-dasharray: 3.2 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    appear 0.15s 0.6s both,
+    spin 0.28s 0.75s linear 2;
+}
+
+.trail {
+  position: absolute;
+  top: 20%;
+  right: calc(100% + 0.35rem);
+  display: grid;
+  gap: 0.35rem;
+  justify-items: end;
+}
+
+.trail i {
+  width: 3.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-yellow));
+  transform-origin: right;
+  animation: streak 0.35s 0.92s ease-out both;
+}
+
+.trail i:nth-child(2) {
+  width: 5.5rem;
+  animation-delay: 0.88s;
+}
+
+.trail i:nth-child(3) {
+  width: 2.5rem;
+  animation-delay: 0.96s;
+}
+
+@keyframes label-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A confirmação encolhe até virar a carga do carrinho. */
+@keyframes settle {
+  from {
+    transform: scale(1.7);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes streak {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+/* Parado enquanto se desenha, recua para pegar impulso e acelera até sair do botão. */
+@keyframes drive {
+  0%,
+  56% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  68% {
+    transform: translateX(-0.7rem) rotate(-7deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.45);
+  }
+  100% {
+    transform: translateX(calc(50cqw + 8rem)) skewX(-10deg);
+  }
+}
