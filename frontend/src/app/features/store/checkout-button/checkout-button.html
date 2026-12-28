@@ -1,0 +1,23 @@
+<button
+  class="btn btn-primary btn-block"
+  type="button"
+  [class.launching]="launching()"
+  [disabled]="disabled() || busy() || launching()"
+  (click)="pressed.emit()"
+>
+  <span class="label">{{ busy() || launching() ? busyLabel() : label() }}</span>
+
+  @if (launching()) {
+    <span class="track" aria-hidden="true">
+      <span class="cart" (animationend)="onAnimationEnd($event)">
+        <span class="trail"><i></i><i></i><i></i></span>
+        <svg viewBox="0 0 32 24">
+          <path class="frame" pathLength="1" d="M1.5 3.5H6L9.8 16.5H25L28 7.5H7.2" />
+          <circle class="wheel" cx="12.5" cy="20.5" r="2" />
+          <circle class="wheel" cx="22.5" cy="20.5" r="2" />
+          <path class="check" pathLength="1" d="M13.6 11.8L16.4 14.4L21.4 9.4" />
+        </svg>
+      </span>
+    </span>
+  }
+</button>

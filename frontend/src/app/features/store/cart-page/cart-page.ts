@@ -1,11 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { getErrorMessage } from '@core/api/api-error';
 import { CentsPipe } from '@shared/pipes/cents.pipe';
 import { CartService } from '../cart.service';
-import type { CatalogProduct } from '../store.models';
+import { CheckoutButton } from '../checkout-button/checkout-button';
+import type { CartLine, CatalogProduct } from '../store.models';
 import { StoreService } from '../store.service';
+
+interface CartView {
+  lines: CartLine[];
+  itemsCount: number;
+  totalCents: number;
+}
 
 const pickCurrent = ({ priceCents, maxQuantity }: CatalogProduct) => ({ priceCents, maxQuantity });
 
@@ -16,7 +23,7 @@ const pickCurrent = ({ priceCents, maxQuantity }: CatalogProduct) => ({ priceCen
  */
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, CentsPipe],
+  imports: [RouterLink, CentsPipe, CheckoutButton],
   templateUrl: './cart-page.html',
   styleUrl: './cart-page.css',
 })
@@ -27,6 +34,18 @@ export class CartPage {
 
   protected readonly placing = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  private readonly checkoutButton = viewChild(CheckoutButton);
+  /** O que foi comprado: continua na tela enquanto o botão se anima, com o carrinho já vazio. */
+  private readonly bought = signal<CartView | null>(null);
+  protected readonly view = computed<CartView>(
+    () =>
+      this.bought() ?? {
+        lines: this.cart.lines(),
+        itemsCount: this.cart.itemsCount(),
+        totalCents: this.cart.totalCents(),
+      },
+  );
 
   protected changeQuantity(productId: string, value: string): void {
     this.cart.setQuantity(productId, Number(value));
@@ -40,11 +59,14 @@ export class CartPage {
         { items: this.cart.lines().map(({ productId, quantity }) => ({ productId, quantity })) },
         this.cart.checkoutKey(),
       );
+      this.bought.set(this.view());
       this.cart.clear();
+      await this.checkoutButton()?.launch();
       await this.router.navigate(['/store/orders', order.id], { queryParams: { placed: true } });
     } catch (error) {
       await this.explain(error);
     } finally {
+      this.bought.set(null);
       this.placing.set(false);
     }
   }
